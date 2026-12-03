@@ -446,6 +446,12 @@ footer .links a:hover{color:var(--neon)}
   .ticker .track{transform:none}
 }
 </style>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','40765515849729214');fbq('track','PageView');
+function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({currency:'EGP'}, data||{})); } catch(e){} }
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=40765515849729214&ev=PageView&noscript=1" alt=""></noscript>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -1102,11 +1108,11 @@ function route(){
     howFor('itunes');
     return show('prices');
   }
-  if (key === 'itunes' || key === 'countries'){ howFor('itunes'); return show('countries'); }
+  if (key === 'itunes' || key === 'countries'){ howFor('itunes'); px('ViewContent',{content_category:'itunes'}); return show('countries'); }
   if (key === 'tiktok'){
     $g('tiktokGrid').innerHTML = customCard() + (TIKTOK.length ? TIKTOK.map(([n,p]) => coinCard(n,p)).join('') : coinRequestCard());
     bindCustom();
-    howFor('tiktok');
+    howFor('tiktok'); px('ViewContent',{content_category:'tiktok'});
     return show('tiktok');
   }
   howFor('all');
@@ -1175,19 +1181,20 @@ function contactStep(itemHtml, btnText, onGo, confirmTxt){
 
 // ---- تيك توك: الطلب بيتعمل وبيحوّل على صفحة الدفع والشحن الأوتوماتيك ----
 function buyTikTok(coins, price){
-  track(`/checkout/tiktok/${coins}`);
+  track(`/checkout/tiktok/${coins}`); px('InitiateCheckout',{value:+price,content_category:'tiktok'});
   contactStep(`<div class="item"><img src="coin.svg" alt=""><div><b>${fmt(coins)} عملة تيك توك</b><span>${fmt(price)} ج.م</span></div></div>`,
     'كمّل للدفع', async (ph, fail) => {
       const r = await rpc('tiktok_web_order', { p_coins: +coins, p_contact: ph });
       if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
-      location.href = `${TOPUP_URL}?order=${r.id}&t=${r.token}`;
+      px('AddPaymentInfo',{value:+price,content_category:'tiktok'});
+      setTimeout(() => { location.href = `${TOPUP_URL}?order=${r.id}&t=${r.token}`; }, 300);
     });
 }
 
 // ---- ايتونز: الدفع هنا والتسليم يدوي على الواتساب ----
 function buyItunes(key, value, price){
   const c = COUNTRIES.find(x => x.key === key);
-  track(`/checkout/itunes/${key}-${value}`);
+  track(`/checkout/itunes/${key}-${value}`); px('InitiateCheckout',{value:+price,content_category:'itunes'});
   const item = `<div class="item"><span class="ic"></span><div><b>كارت ايتونز ${valAr(c,value)}</b><span>${fmt(price)} ج.م</span></div></div>`;
   contactStep(item, 'كمّل للدفع', async (ph, fail) => {
     const r = await rpc('itunes_web_order', { p_country: key, p_value: +value, p_contact: ph });
@@ -1239,7 +1246,7 @@ function payStep(item, ord, st){
       const r = await rpc('itunes_web_pay', { p_id: ord.id, p_token: ord.token,
         p_phone: mode === 'wallet' ? v.replace(/\D/g,'') : null, p_proof: proof, p_ipa: mode === 'instapay' ? v : null });
       if (!r.ok){ $('pErr').textContent = ERR[r.error] || ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; return; }
-      track('/checkout/itunes/paid'); if (ord.cart) clearCart();
+      track('/checkout/itunes/paid'); px('Purchase',{value:+st.price,content_category:'itunes'}); if (ord.cart) clearCart();
       ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
         <p>أول ما التحويل يتأكد هنبعتلك كود الايتونز على واتساب <b>${st.contact}</b>.<br>عادةً في دقايق.</p></div>`;
       if (window.burst) burst();
@@ -1299,7 +1306,7 @@ function cartSheet(){
 }
 function cartCheckout(){
   const keys = Object.keys(cart); if (!keys.length) return;
-  track('/checkout/itunes/cart');
+  track('/checkout/itunes/cart'); px('InitiateCheckout',{value:cartTotal(),content_category:'itunes'});
   const rows = keys.map(k => { const it = priceOf(k); return `<div><span>${cart[k]} × ${lineName(it.co, it.v)}</span><span class="num">${fmt(it.price * cart[k])} ج.م</span></div>`; }).join('');
   const item = `<div class="item cartsum">${rows}<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>الإجمالي</b><b class="num" style="color:var(--mint)">${fmt(cartTotal())} ج.م</b></div></div>`;
   const stores = [...new Set(keys.map(k => priceOf(k).co.name))].join(' و');
