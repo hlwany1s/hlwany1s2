@@ -387,8 +387,12 @@ footer .links a:hover{color:var(--neon)}
   .nav{display:none}
 }
 @media(max-width:640px){
-  .portals{gap:11px}.portal{border-radius:20px}
-  .portal .pm{padding:11px 12px 13px}.portal .pm b{font-size:15px}.portal .pm .cnt{font-size:12.5px}.portal .go{width:32px;height:32px}.portal .go svg{width:17px;height:17px}
+  .portals{gap:10px}.portal{border-radius:18px}
+  .portal .pv{aspect-ratio:1.5}.portal.sc .pv{aspect-ratio:3}
+  .portal .fan{width:46%}.portal .bigcoin{width:34%}
+  .portal .apps{height:76%}.portal .apps img{width:clamp(34px,10.5vw,46px)}.portal .apps img:nth-child(3){width:clamp(40px,12.5vw,54px)}
+  .portal .flags img{width:20px;height:20px}.portal .tt-word{font-size:12px;bottom:8px}
+  .portal .pm{padding:9px 11px 10px}.portal .pm b{font-size:14px}.portal .pm .cnt{font-size:12px}.portal .go{width:30px;height:30px}.portal .go svg{width:17px;height:17px}
   .countries{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   .tkt{border-radius:18px}.tkt .face{margin:8px 8px 0;padding:8px 10px}
