@@ -54,7 +54,7 @@ button{font-family:inherit}
 
 /* ===== Hero ===== */
 .hero[hidden],.ticker[hidden]{display:none}
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:min(600px,78vh);padding:56px 0 40px;isolation:isolate}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:min(520px,68vh);padding:56px 0 36px;isolation:isolate}
 .hero .sky,.hero .aur{position:absolute;top:-64px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none}
 .hero .sky{z-index:-1;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .hero .aur{z-index:-2;overflow:hidden}
@@ -81,7 +81,6 @@ button{font-family:inherit}
 .rw b.on{transform:none;opacity:1;position:relative;inset:auto}
 .rw b.out{transform:translateY(-110%);opacity:0}
 .hero p.lead{color:var(--muted);font-size:clamp(14.5px,1.5vw,17px);max-width:34em;margin:14px auto 0;line-height:1.85}
-.hero .cta{justify-content:center;margin-top:26px}
 .chips{position:absolute;inset:0;z-index:1;pointer-events:none}
 .chip{position:absolute;left:var(--x);top:var(--y);width:var(--s,74px);aspect-ratio:1;border-radius:24%;padding:7px;background:rgba(15,37,56,.55);border:1px solid rgba(167,243,208,.22);
   box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);will-change:transform}
@@ -476,9 +475,6 @@ footer .links a:hover{color:var(--neon)}
       <h1><span class="ln"><span>كل الشحن اللي محتاجه</span></span><span class="ln"><span>في مكان واحد</span></span></h1>
       <p class="rot"><span>اشحن</span><span class="rw" id="rw"><b class="on">كروت ايتونز</b><b>عملات تيك توك</b><b>ألعاب سوبر سيل</b></span><span>بالجنيه المصري</span></p>
       <p class="lead">أكواد أصلية من مصادر رسمية. بتدفع من الموقع وبتستلم في دقايق، ودعم الواتساب معاك في أي وقت.</p>
-      <div class="cta">
-        <a class="btn main" href="#products">اختار منتجك<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a>
-      </div>
     </div>
   </section>
 
@@ -719,7 +715,6 @@ footer .links a:hover{color:var(--neon)}
       .from('.hero h1 .ln > span', { yPercent:115, duration:.95, stagger:.12 }, .08)
       .from('.rot', { y:16, opacity:0, duration:.7 }, .4)
       .from('.hero p.lead', { y:16, opacity:0, duration:.7 }, .5)
-      .from('.hero .cta .btn', { y:18, opacity:0, duration:.6 }, .6)
       .from(chips, { scale:0, rotation:() => G.utils.random(-40,40), opacity:0, duration:1, ease:'back.out(1.7)', stagger:{ each:.08, from:'random' } }, .35)
       .from('#sky', { opacity:0, duration:1.6, ease:'none' }, .2)
       .from('.ticker', { opacity:0, duration:.6 }, 1);
