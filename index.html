@@ -1186,7 +1186,7 @@ function payStep(item, ord, st){
 
 // ---- سلة الايتونز: السعر النهائي بيتحسب في السيرفر، الأرقام هنا للعرض بس ----
 var cart = null;
-const CART_KEY = '7l_cart', MAXQ = 10, MAXTOTAL = 20;
+const CART_KEY = '7l_cart', MAXQ = 100, MAXTOTAL = 300;
 function priceOf(k){ const [c, v] = k.split(':'); const co = COUNTRIES.find(x => x.key === c); const r = co && co.prices.find(p => String(p[0]) === v && p[1]); return r ? { co, v, price: r[1] } : null; }
 function loadCart(){
   let o = {}; try { o = JSON.parse(localStorage.getItem(CART_KEY) || '{}') || {}; } catch(e){}
