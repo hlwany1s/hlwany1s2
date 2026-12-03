@@ -348,6 +348,45 @@ footer .links a:hover{color:var(--neon)}
   .help .btn{width:100%}
   .support a{width:48px;height:48px;padding:0 4px}.support a span:last-child{display:none}
 }
+
+/* ===== حركة إضافية (موبايل أولاً) ===== */
+.pbar{position:fixed;top:0;inset-inline:0;height:3px;z-index:80;transform-origin:100% 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--neon),var(--emerald),var(--gold));box-shadow:0 0 12px rgba(46,242,194,.7);pointer-events:none}
+.bgc{position:fixed;z-index:-1;pointer-events:none;opacity:.16;filter:blur(1.5px);will-change:transform}
+.bgc img{width:100%;display:block}
+.bgc.a{width:120px;top:18%;inset-inline-start:-30px}.bgc.b{width:90px;top:55%;inset-inline-end:-24px}.bgc.c{width:60px;top:80%;inset-inline-start:12%}
+.rain{position:absolute;inset:-6% 0;overflow:hidden;pointer-events:none;mask-image:radial-gradient(closest-side,#000 60%,transparent);-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent)}
+.rain i{position:absolute;top:-12%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 55%,#b8860b);opacity:0;animation:fall var(--t,7s) linear var(--d,0s) infinite}
+.rain i.sp{width:6px;height:6px;background:radial-gradient(circle,#fff,var(--neon) 60%,transparent 70%);animation-name:twk}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.85}90%{opacity:.6}100%{transform:translate3d(var(--x,20px),120vh,0) rotate(540deg);opacity:0}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.3)}}
+.brand img{animation:ring 3.2s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 1.5px rgba(46,242,194,.9),0 0 26px rgba(46,242,194,.7)}}
+.buy,.btn.main{position:relative;overflow:hidden}
+.buy::after,.btn.main::after{content:"";position:absolute;inset-block:0;width:40%;inset-inline-start:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:swp 4.2s ease-in-out infinite}
+@keyframes swp{0%,55%{inset-inline-start:-60%}100%{inset-inline-start:130%}}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(167,243,208,.35);transform:scale(0);animation:rp .6s ease-out forwards}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.tkt,.country,.portal,.step{-webkit-tap-highlight-color:transparent}
+.tkt:active,.country:active{transform:scale(.97)}
+.portal:active{transform:scale(.975)}
+.tkt .face::after{animation:fsw 5.5s ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes fsw{0%,60%{transform:translateX(130%)}100%{transform:translateX(-130%)}}
+@media (hover:none){
+  .portal .fan i:nth-child(1){animation:fan1 4.5s ease-in-out infinite}
+  .portal .fan i:nth-child(2){animation:fan2 4.5s ease-in-out infinite}
+  .portal .fan i:nth-child(3){animation:fan3 4.5s ease-in-out infinite}
+  .country .badgef img{animation:bob 3.6s ease-in-out infinite}
+  .country .arr{animation:nudge 1.8s ease-in-out infinite}
+  .portal .go{animation:nudge 1.8s ease-in-out infinite}
+}
+@keyframes fan1{50%{transform:rotate(-24deg) translate(-30%,8%)}}
+@keyframes fan2{50%{transform:rotate(-10deg) translate(-12%,3%)}}
+@keyframes fan3{50%{transform:rotate(7deg) translate(4%,-3%)}}
+@keyframes bob{50%{transform:scale(1.14) rotate(3deg)}}
+@keyframes nudge{50%{transform:translateX(-5px)}}
+.tl li > b{transition:transform .4s var(--ease)}.tl li.on > b{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.rain,.bgc,.pbar{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .ticker .track{transform:none}
@@ -357,6 +396,8 @@ footer .links a:hover{color:var(--neon)}
 </head>
 <body>
 
+<div class="pbar" id="pbar"></div>
+<div class="bgc a" data-s="-.35"><img src="coin.svg" alt=""></div><div class="bgc b" data-s=".5"><img src="coin.svg" alt=""></div><div class="bgc c" data-s="-.2"><img src="coin.svg" alt=""></div>
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="#"><img src="logo.webp" alt="7lwany Store" width="38" height="38"><span><b>7lwany</b> Store</span></a>
@@ -375,7 +416,7 @@ footer .links a:hover{color:var(--neon)}
       <p class="lead">أكواد أصلية من مصادر رسمية. بتدفع من الموقع وبتستلم على طول، ودعم الواتساب معاك في أي وقت.</p>
     </div>
     <div class="stage" id="stage" aria-hidden="true">
-      <div class="glow"></div>
+      <div class="glow"></div><div class="rain" id="rain"></div>
       <div class="stack" id="stack">
         <div class="cardB"></div>
         <div class="cardA"><span class="sheen" id="sheen"></span>
@@ -623,8 +664,10 @@ footer .links a:hover{color:var(--neon)}
         G.fromTo(el, { y:24, opacity:0 }, { y:0, opacity:1, duration:.55, ease:'power3.out', clearProps:'transform,opacity' });
         return;
       }
-      const kids = el.querySelectorAll('.back, .sec-head, .country, .tkt, .custom');
-      G.fromTo(kids, { y:28, opacity:0, scale:.97 }, { y:0, opacity:1, scale:1, duration:.55, ease:'power3.out', stagger:{ each:.03, amount:.55 }, clearProps:'transform,opacity' });
+      const kids = el.querySelectorAll('.back, .sec-head');
+      G.fromTo(kids, { y:28, opacity:0 }, { y:0, opacity:1, duration:.55, ease:'power3.out', stagger:.08, clearProps:'transform,opacity' });
+      const h2 = el.querySelector('.sec-head h2'); if (h2) G.fromTo(h2, { clipPath:'inset(0 0 0 100%)' }, { clipPath:'inset(0 0 0 0%)', duration:.7, ease:'power3.out', clearProps:'clipPath' });
+      if (window.revealBatch) revealBatch(el);
     });
     if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 50);
   };
@@ -641,6 +684,94 @@ footer .links a:hover{color:var(--neon)}
   };
   document.querySelectorAll('details.guide').forEach(d => d.addEventListener('toggle', () => { if (d.open) playTl(d); }));
 
+
+  // ================= حركة إضافية =================
+  const fmtN = n => Number(n).toLocaleString('en');
+  // مطر عملات ولمعات خلف الكارت
+  (function(){
+    const r = $('rain'); if (!r || RM) return;
+    let h = '';
+    for (let i = 0; i < 14; i++){
+      const sp = i % 3 === 2;
+      h += `<i class="${sp ? 'sp' : ''}" style="left:${(i*7.3+3)%96}%;--t:${sp ? 2.4+(i%4)*.7 : 6+(i%5)*1.3}s;--d:${-(i*.9)}s;--x:${(i%2?-1:1)*(10+i*3)}px;${sp ? 'top:'+((i*13)%80)+'%' : ''}"></i>`;
+    }
+    r.innerHTML = h;
+  })();
+
+  // شريط تقدم السكرول
+  if (!RM && G){
+    G.to('#pbar', { scaleX:1, ease:'none', scrollTrigger:{ trigger:document.body, start:'top top', end:'bottom bottom', scrub:.3 } });
+    document.querySelectorAll('.bgc').forEach(el => G.to(el, { y: () => (parseFloat(el.dataset.s) * innerHeight * 1.2), rotation: parseFloat(el.dataset.s) * 140, ease:'none', scrollTrigger:{ trigger:document.body, start:'top top', end:'bottom bottom', scrub:1 } }));
+  }
+
+  // لمس الكارت في الهيرو: بيتحرك مع صباعك
+  if (!RM && !FINE){
+    let idle = true;
+    const ry = G.quickTo(stack, 'rotationY', { duration:.5, ease:'power3' }), rx = G.quickTo(stack, 'rotationX', { duration:.5, ease:'power3' });
+    const sx = G.quickTo(sheen, 'xPercent', { duration:.5, ease:'power3' });
+    const mv = e => {
+      if (idle){ idle = false; G.killTweensOf(stack, 'rotationY,rotationX'); }
+      const r = stage.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2));
+      ry(nx * 28); rx(-ny * 18); sx(nx * 120);
+    };
+    stage.addEventListener('pointerdown', mv);
+    stage.addEventListener('pointermove', mv);
+    const end = () => { ry(0); rx(0); sx(-130); };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    // لمسة = قفزة للعملات
+    stage.addEventListener('pointerdown', () => coins.forEach((c,i) => G.fromTo(c.firstElementChild, { scale:1 }, { scale:1.35, duration:.18, yoyo:true, repeat:1, delay:i*.05, ease:'power2.out' })));
+  }
+
+  // موجة ضغط (ripple) + اهتزاز خفيف على الموبايل
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.buy, .btn, .country, .portal, .seg button, .back, .chips button');
+    if (!t) return;
+    if (navigator.vibrate && e.pointerType === 'touch' && t.matches('.buy')) { try { navigator.vibrate(12); } catch(_){} }
+    if (RM) return;
+    const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const sp = document.createElement('span'); sp.className = 'rip';
+    sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px`;
+    if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+    t.style.overflow = t.matches('.country, .portal, .buy, .btn, .seg button, .back, .chips button') ? 'hidden' : t.style.overflow;
+    t.appendChild(sp); setTimeout(() => sp.remove(), 650);
+  }, { passive:true });
+
+  // أزرار الدعم بتلفت النظر كل شوية
+  if (!RM){
+    const wig = G.timeline({ repeat:-1, repeatDelay:6, delay:5 });
+    wig.to('.support .ic', { rotation:-14, duration:.08, yoyo:true, repeat:5, ease:'sine.inOut', stagger:.12 })
+       .to('.support .ic', { rotation:0, duration:.1 });
+  }
+
+  // أي عنصر جاي بالسكرول بيدخل بحركة (بدل ما كلهم يظهروا مرة واحدة)
+  window.revealBatch = function(root){
+    if (!window.ScrollTrigger) return;
+    const items = root.querySelectorAll('.country, .tkt, .custom');
+    if (!items.length) return;
+    G.set(items, { opacity:0, y:60, rotationX:-28, scale:.9, transformPerspective:700, transformOrigin:'50% 100%' });
+    ScrollTrigger.batch(items, {
+      start:'top 96%', once:true,
+      onEnter: batch => {
+        G.to(batch, { opacity:1, y:0, rotationX:0, scale:1, duration:.7, ease:'back.out(1.4)', stagger:.07, overwrite:true, clearProps:'transform' });
+        batch.forEach((el,i) => {
+          const f = el.querySelector('.face'); if (f) f.style.setProperty('--fd', (i*.35) + 's');
+          const pr = el.querySelector('.price.num'); if (!pr || !pr.firstChild || pr.firstChild.nodeType !== 3) return;
+          const to = parseInt(pr.firstChild.nodeValue.replace(/,/g,''), 10); if (!to) return;
+          const o = { v:0 };
+          G.to(o, { v:to, duration:.9, delay:.1 + i*.07, ease:'power2.out', onUpdate:() => { pr.firstChild.nodeValue = fmtN(Math.round(o.v)); }, onComplete:() => { pr.firstChild.nodeValue = fmtN(to); } });
+        });
+      }
+    });
+  };
+
+  // خطوات طريقة الشراء: الأيقونة بتنط لما توصلها
+  document.querySelectorAll('.step').forEach(st => {
+    if (RM || !window.ScrollTrigger) return;
+    ScrollTrigger.create({ trigger:st, start:'top 82%', onEnter:() => G.fromTo(st.querySelector('.si'), { scale:.4, rotation:-25 }, { scale:1, rotation:0, duration:.7, ease:'back.out(2.2)' }) });
+  });
+
   // ---- small helpers the store code calls ----
   window.burst = function(){
     if (RM || !window.confetti) return;
@@ -652,7 +783,8 @@ footer .links a:hover{color:var(--neon)}
   window.sheetIn = function(box, wrap){
     if (RM) return;
     G.fromTo(wrap, { opacity:0 }, { opacity:1, duration:.25, ease:'none' });
-    G.fromTo(box, { y:70, opacity:0, scale:.96 }, { y:0, opacity:1, scale:1, duration:.5, ease:'expo.out', clearProps:'transform,opacity' });
+    G.fromTo(box, { y:90, opacity:0, scale:.95 }, { y:0, opacity:1, scale:1, duration:.55, ease:'expo.out', clearProps:'transform,opacity' });
+    G.from(box.querySelectorAll('.hd, .item, label, input, .agree, .hint, .go'), { y:18, opacity:0, duration:.45, ease:'power3.out', stagger:.045, delay:.12, clearProps:'transform,opacity' });
   };
   window.countTo = function(el, to, from){
     if (RM || !el) { el.innerHTML = Number(to).toLocaleString('en') + ' <span>ج.م</span>'; return; }
