@@ -104,7 +104,7 @@ a{color:inherit;text-decoration:none}
 .product:hover{transform:translateY(-4px);border-color:rgba(16,185,129,.5);box-shadow:0 16px 40px rgba(16,185,129,.18)}
 .pface{position:relative;aspect-ratio:1.58;border-radius:14px;overflow:hidden;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .pface.itunes{background:#fff url(card.webp) center/cover no-repeat}
-.pface.tiktok,.gift.tt{background:
+.gift.tt{background:
   radial-gradient(120% 90% at 0% 0%,rgba(37,244,238,.45),transparent 55%),
   radial-gradient(120% 90% at 100% 100%,rgba(254,44,85,.55),transparent 55%),#0b0b10}
 .pface .coins{width:78%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
@@ -147,10 +147,15 @@ a{color:inherit;text-decoration:none}
 .coinbox .ico{font-size:30px;line-height:1}
 .coinbox strong{font-weight:800;font-size:28px;color:#fff}
 .coinbox small{display:block;font-size:11px;font-weight:800;letter-spacing:2px;color:#FFE58A}
-.pface.tiktok{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff}
-.pface.tiktok .ico{font-size:52px;line-height:1}
-.pface.tiktok b{font-weight:800;font-size:20px;direction:ltr}
-@media(max-width:640px){.coinbox strong{font-size:21px}.coinbox .ico{font-size:22px}.pface.tiktok .ico{font-size:38px}.pface.tiktok b{font-size:15px}}
+.pface.tiktok{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#0F2538}
+.pface.tiktok img{width:44%;aspect-ratio:1;animation:coinSpin 5s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(154,91,0,.35))}
+.pface.tiktok b{font-weight:800;font-size:18px;direction:ltr;color:#0F2538}
+@keyframes coinSpin{0%,100%{transform:translateY(0) rotateY(0)}40%{transform:translateY(-6px) rotateY(0)}55%{transform:translateY(-6px) rotateY(180deg)}70%{transform:translateY(0) rotateY(360deg)}}
+.coinbox img{width:40px;height:40px;animation:coinBob 3s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(154,91,0,.4))}
+.card:hover .coinbox img{animation:coinFlip .8s ease-in-out}
+@keyframes coinBob{50%{transform:translateY(-4px)}}
+@keyframes coinFlip{to{transform:rotateY(360deg)}}
+@media(max-width:640px){.coinbox strong{font-size:21px}.coinbox img{width:28px;height:28px}.pface.tiktok b{font-size:14px}}
 
 /* ===== Product card ===== */
 .card{position:relative;border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(15,37,56,.9),rgba(7,21,37,.95));
@@ -183,6 +188,54 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(135deg,var(--emerald),var(--deep));color:var(--white);box-shadow:0 6px 18px rgba(16,185,129,.3);transition:.2s;white-space:nowrap}
 .buy:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .buy svg{width:16px;height:16px}
+button.buy{border:0;font-family:inherit;cursor:pointer}
+.buy[aria-disabled=true]{opacity:.45;pointer-events:none}
+
+/* ===== Motion ===== */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.grid .card{animation:cardIn .5s both}
+.grid .card:nth-child(2){animation-delay:.04s}.grid .card:nth-child(3){animation-delay:.08s}.grid .card:nth-child(4){animation-delay:.12s}.grid .card:nth-child(n+5){animation-delay:.16s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ===== Checkout ===== */
+.ck{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;background:rgba(3,10,18,.7);backdrop-filter:blur(6px);animation:fadeIn .2s}
+.ck[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}}
+.ck .box{width:min(480px,100%);max-height:92vh;overflow:auto;background:var(--navy2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px 26px;animation:up .3s ease}
+@media(min-width:640px){.ck{place-items:center}.ck .box{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ck .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ck .hd h3{font-weight:800;font-size:18px}
+.ck .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--white);font-size:18px;cursor:pointer}
+.ck .item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(7,21,37,.7);border:1px solid var(--line);margin-bottom:14px}
+.ck .item img{width:44px;height:44px}
+.ck .item .ic{width:56px;height:36px;border-radius:6px;background:#fff url(card.webp) center/cover}
+.ck .item b{display:block;font-weight:800}
+.ck .item span{color:var(--mint);font-weight:800}
+.ck label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.ck input[type=tel],.ck input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:var(--white);
+  font-family:inherit;font-size:16px;direction:ltr;text-align:left;outline:none}
+.ck input:focus{border-color:var(--emerald)}
+.ck .hint{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.6}
+.ck .err{color:#ff8a8a;font-size:13px;font-weight:700;min-height:18px;margin-top:8px}
+.ck .go{width:100%;justify-content:center;margin-top:12px;font-size:16px;padding:14px}
+.ck .tabs{display:flex;gap:8px;margin:4px 0 10px}
+.ck .tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-weight:800;cursor:pointer}
+.ck .tabs button.on{background:rgba(16,185,129,.15);color:var(--white);border-color:var(--emerald)}
+.ck .pay{padding:14px;border-radius:14px;background:rgba(16,185,129,.08);border:1px dashed rgba(16,185,129,.5);text-align:center}
+.ck .pay small{color:var(--muted);display:block}
+.ck .pay .num{font-weight:800;font-size:24px;direction:ltr;letter-spacing:1px;margin:4px 0}
+.ck .pay .amt{font-weight:800;color:var(--mint)}
+.ck .copy{margin-top:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--navy);color:var(--white);font-family:inherit;font-weight:700;cursor:pointer}
+.ck .file{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;border:1px dashed var(--line);cursor:pointer;color:var(--muted);font-weight:700}
+.ck .file img{max-height:120px;border-radius:8px}
+.ck .done{text-align:center;padding:10px 0}
+.ck .done .big{font-size:52px}
+.ck .done h3{font-weight:800;font-size:20px;margin:6px 0}
+.ck .done p{color:var(--muted);line-height:1.8}
+
 
 /* ===== Info ===== */
 .info{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:8px}
@@ -326,19 +379,19 @@ footer .links a:hover{color:var(--emerald)}
       <div class="sec-head"><h2>طريقة الشراء — كروت ايتونز</h2></div>
       <div class="how">
         <div class="step"><b>1</b><h3>اختار الفئة</h3><p>اختار دولة حسابك، وبعدين الفئة اللي محتاجها.</p></div>
-        <div class="step"><b>2</b><h3>اضغط شراء</h3><p>هيفتحلك الواتساب برسالة جاهزة فيها طلبك، ابعتها بس.</p></div>
-        <div class="step"><b>3</b><h3>استلم الكود</h3><p>بعد الدفع هيوصلك الكود فوراً مع لينك الاسترداد المباشر.</p></div>
+        <div class="step"><b>2</b><h3>ادفع من الموقع</h3><p>اضغط شراء، حوّل المبلغ على المحفظة أو إنستاباي، وارفع صورة التحويل.</p></div>
+        <div class="step"><b>3</b><h3>استلم الكود</h3><p>أول ما التحويل يتأكد هيوصلك الكود على رقم الواتساب اللي كتبته.</p></div>
       </div>
     </div>
     <div class="how-group" id="howTiktok">
       <div class="sec-head"><h2>طريقة الشحن — عملات تيك توك</h2></div>
       <div class="how how4">
-        <div class="step"><b>1</b><h3>اختار الباقة</h3><p>اختار عدد العملات واضغط شراء، هيفتحلك الواتساب برسالة طلبك.</p></div>
-        <div class="step"><b>2</b><h3>افتح اللينك</h3><p>هنبعتلك لينك على الواتساب، افتحه واضغط «نعم، أنا».</p></div>
-        <div class="step"><b>3</b><h3>ابعتلنا الكود</h3><p>هيوصلك كود على رقمك أو إيميلك، ابعتهولنا على الواتساب.</p></div>
-        <div class="step"><b>4</b><h3>استلم العملات</h3><p>بنشحن العملات على حسابك على طول، وخلاص كده.</p></div>
+        <div class="step"><b>1</b><h3>اختار الباقة وادفع</h3><p>اختار عدد العملات واضغط شراء، وحوّل على المحفظة أو إنستاباي من الموقع.</p></div>
+        <div class="step"><b>2</b><h3>افتح تيك توك</h3><p>بعد تأكيد الدفع هيظهرلك زرار «افتح تيك توك»، افتحه واضغط «نعم، أنا».</p></div>
+        <div class="step"><b>3</b><h3>اكتب الكود</h3><p>لو تيك توك بعتلك كود على رقمك أو إيميلك، اكتبه في نفس الصفحة.</p></div>
+        <div class="step"><b>4</b><h3>استلم العملات</h3><p>العملات بتتشحن أوتوماتيك وبيظهرلك رصيدك قبل وبعد.</p></div>
       </div>
-      <p class="how-note">🔒 ابعت الكود لينا بس على رقمنا الرسمي 01080236574، ومتشاركهوش مع أي حد تاني.</p>
+      <p class="how-note">🔒 اكتب الكود في صفحة الشحن بتاعتنا بس، ومتشاركهوش مع أي حد تاني.</p>
     </div>
   </section>
 </main>
@@ -352,6 +405,8 @@ footer .links a:hover{color:var(--emerald)}
     © <span id="yr"></span> 7lwany Store — جميع الحقوق محفوظة
   </div>
 </footer>
+
+<div class="ck" id="ck" hidden role="dialog" aria-modal="true"><div class="box" id="ckBox"></div></div>
 
 <div class="support" aria-label="الدعم">
   <a class="wa" href="https://wa.me/201080236574?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%AC%D8%A7%D9%8A%20%D9%85%D9%86%20%D9%85%D9%88%D9%82%D8%B9%207lwany%20Store%20%D9%88%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D9%83%D8%B1%D9%88%D8%AA%20%D8%A7%D9%84%D8%A7%D9%8A%D8%AA%D9%88%D9%86%D8%B2" target="_blank" rel="noopener" aria-label="واتساب">
@@ -367,6 +422,9 @@ footer .links a:hover{color:var(--emerald)}
 <script>
 // ============ عدّل الدول والفئات والأسعار من هنا ============
 const WHATSAPP = '201080236574';
+const SB_URL = 'https://yigedrshfiftehckksil.supabase.co';
+const SB_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
+const TOPUP_URL = 'https://tiktok-topup.vercel.app/';
 
 // prices: [الفئة, السعر بالجنيه] — اكتب null بدل السعر لو السعر على الواتس
 // لو prices فاضية [] الدولة بتظهر "بالطلب" وزرار واحد للواتس
@@ -434,7 +492,8 @@ function priceCard(c, value, price){
     <div class="name">كارت ايتونز ${valAr(c,value)}</div>
     <div class="sub">متجر ${c.name}</div>
     <div class="row">${priceHtml}
-      <a class="buy" data-track="buy-${c.key}-${value}" href="${waLink(msg)}" target="_blank" rel="noopener">${waIcon}شراء</a>
+      ${price ? `<button class="buy" type="button" data-it="${c.key}" data-v="${value}" data-p="${price}">شراء</button>`
+              : `<a class="buy" href="${waLink(msg)}" target="_blank" rel="noopener">${waIcon}اطلب</a>`}
     </div>
   </article>`;
 }
@@ -464,19 +523,19 @@ function coinCard(coins, price){
   const msg = `السلام عليكم كنت محتاج شحن ${fmt(coins)} عملة تيك توك`;
   return `
   <article class="card">
-    <div class="coinbox"><span class="ico">🪙</span><div><strong>${fmt(coins)}</strong><small>COINS</small></div></div>
+    <div class="coinbox"><img src="coin.svg" alt=""><div><strong>${fmt(coins)}</strong><small>COINS</small></div></div>
     <span class="badge"><i></i>متوفر</span>
     <div class="name">${fmt(coins)} عملة تيك توك</div>
     <div class="sub">شحن مباشر لحسابك</div>
     <div class="row"><div class="price">${fmt(price)}<small>ج.م</small></div>
-      <a class="buy" data-track="buy-tiktok-${coins}" href="${waLink(msg)}" target="_blank" rel="noopener">${waIcon}شراء</a>
+      <button class="buy" type="button" data-tt="${coins}" data-p="${price}">شراء</button>
     </div>
   </article>`;
 }
 function coinRequestCard(){
   return `
   <article class="card">
-    <div class="coinbox"><span class="ico">🪙</span><div><strong>كل الباقات</strong></div></div>
+    <div class="coinbox"><img src="coin.svg" alt=""><div><strong>كل الباقات</strong></div></div>
     <span class="badge"><i></i>متاح بالطلب</span>
     <div class="name">عملات تيك توك</div>
     <div class="sub">كلمنا ونحددلك الباقة</div>
@@ -508,7 +567,7 @@ function customCard(){
       <small>السعر</small>
       <div class="big" id="cPrice">—</div>
       <div class="err" id="cErr"></div>
-      <a class="buy" id="cBuy" data-track="buy-tiktok-custom" aria-disabled="true" href="#" target="_blank" rel="noopener">${waIcon}اطلب العدد ده</a>
+      <button class="buy" id="cBuy" type="button" aria-disabled="true">اطلب العدد ده</button>
     </div>
   </div>`;
 }
@@ -524,7 +583,7 @@ function bindCustom(){
       buy.setAttribute('aria-disabled','true'); return; }
     const p = customPrice(n);
     out.innerHTML = `${fmt(p)} <span>ج.م</span>`; err.textContent = '';
-    buy.href = waLink(`السلام عليكم كنت محتاج شحن ${fmt(n)} عملة تيك توك (عدد مخصص) بسعر ${fmt(p)} جنيه`);
+    buy.dataset.tt = n; buy.dataset.p = p;
     buy.removeAttribute('aria-disabled');
   }
   inp.addEventListener('input', upd);
@@ -561,11 +620,152 @@ function route(){
 document.querySelectorAll('.product').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.back; }));
 document.getElementById('itunesCnt').textContent = COUNTRIES.length + ' دول';
-document.getElementById('ttFace').innerHTML = '<span class="ico">🪙</span><b>TikTok Coins</b>';
+document.getElementById('ttFace').innerHTML = '<img src="coin.svg" alt=""><b>TikTok Coins</b>';
 document.getElementById('tiktokCnt').textContent = TIKTOK.length ? TIKTOK.length + ' باقة' : 'متاح بالطلب';
 window.addEventListener('hashchange', route);
 route();
 document.getElementById('yr').textContent = new Date().getFullYear();
+
+// ================= الدفع من الموقع (بدل الواتساب) =================
+const ck = document.getElementById('ck'), ckBox = document.getElementById('ckBox');
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST',
+    headers:{ apikey:SB_KEY, Authorization:`Bearer ${SB_KEY}`, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+const ERR = {
+  bad_phone:'اكتب رقم واتساب مصري صحيح (11 رقم يبدأ بـ 01)', bad_coins:'العدد لازم يكون من 70 لحد 250,000',
+  too_many:'عندك طلبات كتير مستنية الدفع، كمّل واحد منهم الأول', closed:'الطلبات متوقفة دلوقتي، جرّب بعد شوية',
+  bad_item:'الفئة دي مش متاحة دلوقتي', bad_ipa:'اكتب يوزر إنستاباي صحيح', bad_proof:'ارفع صورة التحويل',
+  not_waiting:'الطلب ده اتبعت قبل كده', net:'حصلت مشكلة في الاتصال، جرّب تاني'
+};
+const toEnD = v => String(v||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function openCk(html){ ckBox.innerHTML = html; ck.hidden = false; document.body.style.overflow = 'hidden'; }
+function closeCk(){ ck.hidden = true; document.body.style.overflow = ''; }
+ck.addEventListener('click', e => { if (e.target === ck || e.target.closest('.x')) closeCk(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ck.hidden) closeCk(); });
+const head = t => `<div class="hd"><h3>${t}</h3><button class="x" type="button" aria-label="إغلاق">✕</button></div>`;
+const savedPhone = () => { try { return localStorage.getItem('7l_phone') || ''; } catch(e){ return ''; } };
+const keepPhone = v => { try { localStorage.setItem('7l_phone', v); } catch(e){} };
+
+function contactStep(itemHtml, btnText, onGo){
+  openCk(`${head('تأكيد الطلب')}${itemHtml}
+    <label for="ckPhone">رقم واتساب للتواصل</label>
+    <input id="ckPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="${savedPhone()}">
+    <div class="hint">بنستخدمه بس لو احتجنا نتواصل معاك بخصوص الطلب.</div>
+    <div class="err" id="ckErr"></div>
+    <button class="buy go" id="ckGo" type="button">${btnText}</button>`);
+  const inp = document.getElementById('ckPhone'), err = document.getElementById('ckErr'), go = document.getElementById('ckGo');
+  setTimeout(() => inp.focus(), 250);
+  const run = async () => {
+    const ph = toEnD(inp.value).replace(/\D/g,'');
+    if (!/^01[0125]\d{8}$/.test(ph)){ err.textContent = ERR.bad_phone; return; }
+    err.textContent = ''; go.setAttribute('aria-disabled','true'); go.textContent = 'لحظة…';
+    try { keepPhone(ph); await onGo(ph, m => { err.textContent = m; go.removeAttribute('aria-disabled'); go.textContent = btnText; }); }
+    catch(e){ err.textContent = ERR.net; go.removeAttribute('aria-disabled'); go.textContent = btnText; }
+  };
+  go.addEventListener('click', run);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+}
+
+// ---- تيك توك: الطلب بيتعمل وبيحوّل على صفحة الدفع والشحن الأوتوماتيك ----
+function buyTikTok(coins, price){
+  track(`/checkout/tiktok/${coins}`);
+  contactStep(`<div class="item"><img src="coin.svg" alt=""><div><b>${fmt(coins)} عملة تيك توك</b><span>${fmt(price)} ج.م</span></div></div>`,
+    'كمّل للدفع', async (ph, fail) => {
+      const r = await rpc('tiktok_web_order', { p_coins: +coins, p_contact: ph });
+      if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
+      location.href = `${TOPUP_URL}?order=${r.id}&t=${r.token}`;
+    });
+}
+
+// ---- ايتونز: الدفع هنا والتسليم يدوي على الواتساب ----
+function buyItunes(key, value, price){
+  const c = COUNTRIES.find(x => x.key === key);
+  track(`/checkout/itunes/${key}-${value}`);
+  const item = `<div class="item"><span class="ic"></span><div><b>كارت ايتونز ${valAr(c,value)}</b><span>${fmt(price)} ج.م</span></div></div>`;
+  contactStep(item, 'كمّل للدفع', async (ph, fail) => {
+    const r = await rpc('itunes_web_order', { p_country: key, p_value: +value, p_contact: ph });
+    if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
+    const st = await rpc('itunes_web_status', { p_id: r.id, p_token: r.token });
+    payStep(item, r, st);
+  });
+}
+function payStep(item, ord, st){
+  const prov = { vodafone:'فودافون كاش', orange:'أورنج كاش', etisalat:'اتصالات كاش', we:'وي باي' }[st.vf_provider] || 'محفظة';
+  const hasIp = !!st.instapay;
+  let mode = 'wallet', proof = null;
+  openCk(`${head('الدفع')}${item}
+    ${hasIp ? `<div class="tabs"><button type="button" data-m="wallet" class="on">${prov}</button><button type="button" data-m="instapay">إنستاباي</button></div>` : ''}
+    <div class="pay"><small id="pLbl">حوّل المبلغ على ${prov}</small>
+      <div class="num" id="pNum">${st.vf_to}</div>
+      <div class="amt">المبلغ: ${fmt(st.price)} ج.م بالظبط</div>
+      <button class="copy" type="button" id="pCopy">نسخ الرقم</button></div>
+    <label for="pFrom" id="pFromLbl">الرقم اللي حوّلت منه</label>
+    <input id="pFrom" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx">
+    <label>صورة التحويل</label>
+    <label class="file" id="pFile"><input type="file" accept="image/*" hidden id="pImg"><span>📷 اختار صورة التحويل</span></label>
+    <div class="err" id="pErr"></div>
+    <button class="buy go" id="pGo" type="button">حوّلت — أكّد الطلب</button>
+    <div class="hint">الكود بيتبعتلك على واتساب ${st.contact} بعد ما التحويل يتأكد.</div>`);
+  const $ = id => document.getElementById(id);
+  const setMode = m => {
+    mode = m;
+    ckBox.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    $('pLbl').textContent = m === 'instapay' ? 'حوّل المبلغ بإنستاباي على' : `حوّل المبلغ على ${prov}`;
+    $('pNum').textContent = m === 'instapay' ? st.instapay : st.vf_to;
+    $('pFromLbl').textContent = m === 'instapay' ? 'يوزر إنستاباي بتاعك' : 'الرقم اللي حوّلت منه';
+    $('pFrom').placeholder = m === 'instapay' ? 'name@instapay' : '01xxxxxxxxx';
+    $('pFrom').type = m === 'instapay' ? 'text' : 'tel'; $('pFrom').value = '';
+  };
+  ckBox.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+  $('pCopy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('pNum').textContent); $('pCopy').textContent = 'اتنسخ ✓'; });
+  $('pImg').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { proof = await shrink(f); $('pFile').innerHTML = `<img src="${proof}" alt="">`; } catch(_){ $('pErr').textContent = ERR.bad_proof; }
+  });
+  $('pGo').addEventListener('click', async () => {
+    const v = toEnD($('pFrom').value).trim();
+    if (mode === 'wallet' && !/^01[0125]\d{8}$/.test(v.replace(/\D/g,''))) return $('pErr').textContent = ERR.bad_phone;
+    if (mode === 'instapay' && v.length < 2) return $('pErr').textContent = ERR.bad_ipa;
+    if (!proof) return $('pErr').textContent = ERR.bad_proof;
+    $('pErr').textContent = ''; $('pGo').setAttribute('aria-disabled','true'); $('pGo').textContent = 'بنبعت…';
+    try {
+      const r = await rpc('itunes_web_pay', { p_id: ord.id, p_token: ord.token,
+        p_phone: mode === 'wallet' ? v.replace(/\D/g,'') : null, p_proof: proof, p_ipa: mode === 'instapay' ? v : null });
+      if (!r.ok){ $('pErr').textContent = ERR[r.error] || ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; return; }
+      track('/checkout/itunes/paid');
+      ckBox.innerHTML = `${head('')}<div class="done"><div class="big">✅</div><h3>طلبك وصل — رقم ${st.no}</h3>
+        <p>أول ما التحويل يتأكد هنبعتلك كود الايتونز على واتساب <b>${st.contact}</b>.<br>عادةً في دقايق.</p></div>`;
+    } catch(_){ $('pErr').textContent = ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; }
+  });
+}
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height; const m = 1280;
+      if (Math.max(w,h) > m){ const k = m / Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img,0,0,w,h);
+      let q = .8, d = cv.toDataURL('image/jpeg', q);
+      while (d.length > 650000 && q > .3){ q -= .15; d = cv.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(url); d.length > 690000 ? rej() : res(d);
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.buy[data-tt], button.buy[data-it]');
+  if (!b || b.getAttribute('aria-disabled') === 'true') return;
+  if (b.dataset.tt) buyTikTok(b.dataset.tt, b.dataset.p); else buyItunes(b.dataset.it, b.dataset.v, b.dataset.p);
+});
+
+// ---- موشن: العناصر بتظهر وهي داخلة الشاشة ----
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold:.12 }) : null;
+document.querySelectorAll('.hero h1, .hero p, .trust, .info > div, .products .product, .step').forEach((el,i) => {
+  if (!io) return; el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el);
+});
 
 // ---- تتبع الضغطات (بيظهر في Vercel Analytics تحت Pages بمسار /click/...) ----
 function track(path){ try { window.va && window.va('pageview', { path }); } catch(e){} }
