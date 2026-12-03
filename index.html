@@ -239,22 +239,34 @@ button.buy{border:0;font-family:inherit;cursor:pointer}
 .ck .done p{color:var(--muted);line-height:1.8}
 
 
-/* ===== Info ===== */
-.info{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
-.info > div{padding:20px;border-radius:18px;background:rgba(15,37,56,.6);border:1px solid var(--line)}
-.info h3{font-weight:800;font-size:17px;margin-bottom:10px}
-.info ul{list-style:none;display:grid;gap:8px}
-.info li{display:flex;gap:8px;align-items:flex-start;color:#d6e2ee;font-size:15px;line-height:1.6}
-.info li svg{width:18px;height:18px;color:var(--emerald);flex-shrink:0;margin-top:3px}
-.info .note{border-color:rgba(16,185,129,.4);background:linear-gradient(180deg,rgba(16,185,129,.10),rgba(15,37,56,.6))}
-.info .note p{color:#d6e2ee;font-size:15px;line-height:1.8}
-.info .note b{color:var(--mint)}
-@media(max-width:640px){.info{grid-template-columns:1fr}}
+/* ===== Guide (تعليمات) ===== */
+.guide{margin-top:8px;border-radius:20px;border:1px solid rgba(16,185,129,.38);background:linear-gradient(180deg,rgba(16,185,129,.08),rgba(15,37,56,.72));overflow:hidden}
+.guide .gh{display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(16,185,129,.13);cursor:pointer;list-style:none}
+.guide .gh::-webkit-details-marker{display:none}
+.guide .gi{flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--emerald);color:var(--navy)}
+.guide .gi svg{width:22px;height:22px}
+.guide .gt{flex:1;min-width:0}
+.guide .gt em{display:inline-block;font-style:normal;font-weight:800;font-size:12px;color:var(--navy);background:var(--mint);border-radius:999px;padding:1px 10px;margin-bottom:3px}
+.guide .gt h3{font-weight:800;font-size:17px;line-height:1.4}
+.guide .gt small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.guide .chev{flex-shrink:0;width:22px;height:22px;color:var(--mint);transition:transform .2s}
+.guide:not([open]) .chev{transform:rotate(90deg)}
+.guide .gb{padding:18px 18px 20px;border-top:1px solid rgba(16,185,129,.25)}
+.chk{list-style:none;display:grid;gap:10px}
+.chk li{display:flex;gap:8px;align-items:flex-start;color:#d6e2ee;font-size:15px;line-height:1.6}
+.chk li svg{width:18px;height:18px;color:var(--emerald);flex-shrink:0;margin-top:3px}
+.tl{list-style:none;display:grid}
+.tl li{position:relative;display:flex;gap:14px;padding-bottom:20px}
+.tl li:last-child{padding-bottom:0}
+.tl li:not(:last-child)::after{content:"";position:absolute;top:38px;bottom:2px;inset-inline-start:17px;width:2px;background:rgba(16,185,129,.35)}
+.tl li > b{flex-shrink:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(16,185,129,.16);border:2px solid var(--emerald);color:var(--mint);font-weight:800}
+.tl li > div{min-width:0;padding-top:1px}
+.tl h4{font-weight:800;font-size:15.5px;line-height:1.5}
+.tl p{color:var(--muted);font-size:14px;line-height:1.75;margin-top:2px}
+.guide .gnote{margin:0 18px 18px;padding:12px 14px;border-radius:12px;background:rgba(16,185,129,.10);color:var(--mint);font-weight:700;font-size:14px;line-height:1.7}
 
 /* ===== How ===== */
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0 34px}
-.how.how4{grid-template-columns:repeat(4,1fr);margin-bottom:12px}
-.how-note{color:var(--mint);font-size:14px;font-weight:700;margin-bottom:40px}
 .step{padding:20px;border-radius:18px;background:rgba(15,37,56,.6);border:1px solid var(--line)}
 .step b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,.15);color:var(--emerald);font-weight:800;margin-bottom:10px}
 .step h3{font-weight:800;font-size:16px}
@@ -280,7 +292,7 @@ footer .links a:hover{color:var(--emerald)}
   .logo-ring{width:120px;margin-bottom:12px}
   .hero p{font-size:14px;margin-top:8px}
   .trust{margin-top:12px}
-  .how,.how.how4{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
   .card{padding:10px;border-radius:16px}
   .gift-val{font-size:17px}
@@ -336,17 +348,33 @@ footer .links a:hover{color:var(--emerald)}
     </div>
   </section>
 
-  <section class="info" id="info" hidden aria-label="عن الكروت">
-    <div>
-      <h3>كروت iTunes / App Store</h3>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>بطاقات شحن رسمية لإضافة رصيد إلى حساب Apple ID.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>شراء التطبيقات والألعاب.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الاشتراك في خدمات Apple زي iCloud وغيرها.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>أي مشتريات من App Store حسب بلد حسابك.</li>
+  <details class="guide" id="info" hidden open aria-label="تعليمات كروت ايتونز">
+    <summary class="gh"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="gt"><em>تعليمات</em><h3>كروت iTunes / App Store</h3><small>اللي لازم تعرفه قبل ما تشتري</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="gb">
+      <ul class="chk">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>بطاقات شحن رسمية لإضافة رصيد إلى حساب Apple ID.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>شراء التطبيقات والألعاب.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الاشتراك في خدمات Apple زي iCloud وغيرها.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>أي مشتريات من App Store حسب بلد حسابك.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الكارت بيشتغل على نفس دولة الحساب بس، فاختار دولة حسابك صح.</li>
       </ul>
     </div>
-  </section>
+  </details>
+
+  <details class="guide" id="infoTt" hidden open aria-label="تعليمات شحن عملات تيك توك">
+    <summary class="gh"><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="gt"><em>تعليمات</em><h3>شحن عملات تيك توك</h3><small>اللي هيحصل بالترتيب بعد ما تدفع</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="gb">
+      <ol class="tl">
+          <li><b>1</b><div><h4>اختار الباقة أو اكتب العدد</h4><p>اضغط «شراء» واكتب رقم واتساب للتواصل، وهتفتحلك صفحة الدفع.</p></div></li>
+          <li><b>2</b><div><h4>حوّل المبلغ</h4><p>حوّل المبلغ بالظبط على المحفظة أو إنستاباي، واكتب الرقم اللي حوّلت منه وارفع صورة التحويل.</p></div></li>
+          <li><b>3</b><div><h4>بنتأكد من التحويل</h4><p>التأكيد أوتوماتيك وعادةً بياخد دقايق قليلة، ومش محتاج تبعتلنا حاجة تاني.</p></div></li>
+          <li><b>4</b><div><h4>افتح تيك توك</h4><p>أول ما الدفع يتأكد هيظهرلك زرار «افتح تيك توك»: افتحه واضغط «نعم، أنا».</p></div></li>
+          <li><b>5</b><div><h4>اكتب كود التحقق</h4><p>لو تيك توك بعتلك كود على رقمك أو إيميلك، اكتبه في نفس صفحة الشحن بس.</p></div></li>
+          <li><b>6</b><div><h4>العملات بتتشحن لحسابك</h4><p>الشحن أوتوماتيك وبيظهرلك رصيدك قبل وبعد. الطلبات الكبيرة ممكن تتشحن على أكتر من دفعة ورا بعض، وده طبيعي.</p></div></li>
+      </ol>
+    </div>
+    <p class="gnote">🔒 اكتب الكود في صفحة الشحن بتاعتنا بس، ومتشاركهوش مع أي حد تاني.</p>
+  </details>
 
   <section class="sec" id="countries" hidden>
     <button class="back" data-back="products" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>كل المنتجات</button>
@@ -385,16 +413,6 @@ footer .links a:hover{color:var(--emerald)}
         <div class="step"><b>2</b><h3>ادفع من الموقع</h3><p>اضغط شراء، حوّل المبلغ على المحفظة أو إنستاباي، وارفع صورة التحويل.</p></div>
         <div class="step"><b>3</b><h3>استلم الكود</h3><p>أول ما التحويل يتأكد هيوصلك الكود على رقم الواتساب اللي كتبته.</p></div>
       </div>
-    </div>
-    <div class="how-group" id="howTiktok">
-      <div class="sec-head"><h2>طريقة الشحن — عملات تيك توك</h2></div>
-      <div class="how how4">
-        <div class="step"><b>1</b><h3>اختار الباقة وادفع</h3><p>اختار عدد العملات واضغط شراء، وحوّل على المحفظة أو إنستاباي من الموقع.</p></div>
-        <div class="step"><b>2</b><h3>افتح تيك توك</h3><p>بعد تأكيد الدفع هيظهرلك زرار «افتح تيك توك»، افتحه واضغط «نعم، أنا».</p></div>
-        <div class="step"><b>3</b><h3>اكتب الكود</h3><p>لو تيك توك بعتلك كود على رقمك أو إيميلك، اكتبه في نفس الصفحة.</p></div>
-        <div class="step"><b>4</b><h3>استلم العملات</h3><p>العملات بتتشحن أوتوماتيك وبيظهرلك رصيدك قبل وبعد.</p></div>
-      </div>
-      <p class="how-note">🔒 اكتب الكود في صفحة الشحن بتاعتنا بس، ومتشاركهوش مع أي حد تاني.</p>
     </div>
   </section>
 </main>
@@ -520,7 +538,12 @@ function requestCard(c){
 // ---- routing: #products / #itunes / #eg ... / #tiktok ----
 const SECS = ['products','countries','prices','tiktok'].map(id => document.getElementById(id));
 const priceSec = document.getElementById('prices');
-function show(id){ document.getElementById('info').hidden = !(id === 'countries' || id === 'prices'); SECS.forEach(x => x.hidden = x.id !== id); document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+function show(id){
+  const gi = document.getElementById('info'), gt = document.getElementById('infoTt');
+  gi.hidden = !(id === 'countries' || id === 'prices'); gt.hidden = id !== 'tiktok';
+  SECS.forEach(x => x.hidden = x.id !== id);
+  (gi.hidden ? gt.hidden ? document.getElementById(id) : gt : gi).scrollIntoView({behavior:'smooth'});
+}
 
 function coinCard(coins, price){
   const msg = `السلام عليكم كنت محتاج شحن ${fmt(coins)} عملة تيك توك`;
@@ -595,7 +618,6 @@ function bindCustom(){
 
 function howFor(which){
   document.getElementById('howItunes').hidden = which === 'tiktok';
-  document.getElementById('howTiktok').hidden = which === 'itunes';
 }
 function route(){
   const key = location.hash.slice(1);
@@ -617,7 +639,7 @@ function route(){
     return show('tiktok');
   }
   howFor('all');
-  document.getElementById('info').hidden = true;
+  document.getElementById('info').hidden = true; document.getElementById('infoTt').hidden = true;
   SECS.forEach(x => x.hidden = x.id !== 'products');
   if (key === 'products') document.getElementById('products').scrollIntoView({behavior:'smooth'});
 }
