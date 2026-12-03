@@ -71,7 +71,7 @@ button{font-family:inherit}
 .live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--neon);animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite}
 @keyframes ping{75%,100%{transform:scale(2.8);opacity:0}}
 .hero h1{margin-top:18px;font-weight:700;font-size:clamp(32px,5.4vw,70px);line-height:1.12;letter-spacing:-1px}
-.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.1em}
+.hero h1 .ln{display:block;overflow:hidden;padding:.08em 0 .34em;margin-bottom:-.26em}
 .hero h1 .ln > span{display:block;white-space:nowrap}
 .hero h1 .ln:last-child > span{background:linear-gradient(90deg,#fff 0%,var(--mint) 30%,var(--neon) 50%,var(--mint) 70%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
 @keyframes flow{to{background-position:-250% 0}}
@@ -667,14 +667,16 @@ footer .links a:hover{color:var(--neon)}
     const size = () => {
       const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr,0,0,dpr,0,0);
-      const n = Math.round(Math.min(110, Math.max(W < 600 ? 24 : 40, W * H / (W < 600 ? 14000 : 11000))));
-      pts = Array.from({ length:n }, () => ({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28, r:Math.random()*1.6+.6, g:Math.random() < .14 }));
+      const n = Math.round(Math.min(120, Math.max(W < 600 ? 34 : 50, W * H / (W < 600 ? 11000 : 9500))));
+      pts = Array.from({ length:n }, () => ({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28, r:Math.random()*1.8+1, g:Math.random() < .14 }));
     };
     size(); addEventListener('resize', size);
     hero.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
     hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9e3; });
+    hero.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    hero.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setTimeout(() => { mouse.x = mouse.y = -9e3; }, 900); });
     new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(hero);
-    const L = 130;
+    const L = 140, MR = W => W < 600 ? 150 : 230;
     const chipCenters = () => { const r = cv.getBoundingClientRect(); return chips.map(c => { const b = c.getBoundingClientRect(); return { x:b.left - r.left + b.width/2, y:b.top - r.top + b.height/2 }; }); };
     let cc = [], t = 0;
     (function loop(){
@@ -684,26 +686,26 @@ footer .links a:hover{color:var(--neon)}
       cx.clearRect(0,0,W,H);
       for (const p of pts){
         const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx,dy);
-        if (d < 180){ p.vx += dx / d * .012; p.vy += dy / d * .012; }
-        p.vx *= .985; p.vy *= .985;
+        if (d < MR(W) && d > 1){ p.vx += dx / d * .03; p.vy += dy / d * .03; }
+        p.vx *= .975; p.vy *= .975;
         if (Math.abs(p.vx) < .05) p.vx += (Math.random()-.5)*.04; if (Math.abs(p.vy) < .05) p.vy += (Math.random()-.5)*.04;
         p.x += p.vx; p.y += p.vy;
         if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
       }
-      cx.lineWidth = 1;
+      cx.lineWidth = W < 600 ? 1.2 : 1.6;
       for (let a = 0; a < pts.length; a++){
         const p = pts[a];
         for (let b = a + 1; b < pts.length; b++){
           const q = pts[b], d = Math.hypot(p.x-q.x, p.y-q.y);
-          if (d < L){ cx.strokeStyle = `rgba(167,243,208,${(1 - d/L) * .22})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.stroke(); }
+          if (d < L){ cx.strokeStyle = `rgba(167,243,208,${(1 - d/L) * .34})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.stroke(); }
         }
         for (const c of cc){
           const d = Math.hypot(p.x-c.x, p.y-c.y);
-          const CL = W < 600 ? L*.8 : L*1.25;
-          if (d < CL){ cx.strokeStyle = `rgba(46,242,194,${(1 - d/CL) * .3})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(c.x,c.y); cx.stroke(); }
+          const CL = W < 600 ? L : L*1.3;
+          if (d < CL){ cx.strokeStyle = `rgba(46,242,194,${(1 - d/CL) * .4})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(c.x,c.y); cx.stroke(); }
         }
         const md = Math.hypot(p.x-mouse.x, p.y-mouse.y);
-        if (md < 170){ cx.strokeStyle = `rgba(46,242,194,${(1 - md/170) * .45})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(mouse.x,mouse.y); cx.stroke(); }
+        if (md < MR(W)){ cx.strokeStyle = `rgba(46,242,194,${(1 - md/MR(W)) * .75})`; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(mouse.x,mouse.y); cx.stroke(); }
         cx.fillStyle = p.g ? 'rgba(46,242,194,.95)' : 'rgba(207,224,238,.7)';
         if (p.g){ cx.shadowColor = 'rgba(46,242,194,.9)'; cx.shadowBlur = 10; }
         cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill(); cx.shadowBlur = 0;
