@@ -371,15 +371,19 @@ footer .links a:hover{color:var(--neon)}
 .ck .done p{color:var(--muted);line-height:1.85}
 
 @media(min-width:821px){.portal .pv{aspect-ratio:auto;height:300px}.portals{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:820px){.portal.sc{grid-column:1/-1}.portal.sc .pv{aspect-ratio:2.1}}
+@media(max-width:820px){.portal.sc{grid-column:1/-1}.portal.sc .pv{aspect-ratio:2.4}
+  .portal .apps{width:80%;height:70%}
+  .portal .apps img{width:clamp(38px,12vw,56px)}
+  .portal .apps img:nth-child(3){width:clamp(46px,14.5vw,66px)}
+  .portal .fan{width:52%}}
 @media(max-width:820px){
-  .hero{min-height:0;padding:128px 0 22px}
+  .hero{min-height:0;padding:96px 0 22px}
   .hero h1{font-size:clamp(24px,7.2vw,42px);margin-top:14px;letter-spacing:-.5px}
   .rot{font-size:16.5px}
   .hero p.lead{margin-top:10px;font-size:14.5px}
-  .chip.c1{--x:5%;--y:8%;--s:54px}.chip.c2{--x:27%;--y:1%;--s:44px}.chip.c3{--x:2%;--y:-2%;--s:34px}
-  .chip.c4{--x:78%;--y:6%;--s:56px}.chip.c5{--x:60%;--y:0%;--s:40px}.chip.c6{--x:44%;--y:9%;--s:48px}
-  .chip{padding:5px}
+  .chip{padding:4px;border-radius:26%}
+  .chip.c3{--x:5%;--y:7%;--s:38px}.chip.c1{--x:21%;--y:2%;--s:42px}.chip.c2{--x:38%;--y:0%;--s:38px}
+  .chip.c4{--x:54%;--y:0%;--s:44px}.chip.c5{--x:71%;--y:2%;--s:36px}.chip.c6{--x:85%;--y:7%;--s:38px}
   .cta{margin-top:16px}.cta .btn{flex:1;min-width:0;padding:12px 10px;font-size:15px}
   .nav{display:none}
 }
@@ -425,9 +429,9 @@ footer .links a:hover{color:var(--neon)}
   .country .arr{animation:nudge 1.8s ease-in-out infinite}
   .portal .go{animation:nudge 1.8s ease-in-out infinite}
 }
-@keyframes fan1{50%{transform:rotate(-24deg) translate(-30%,8%)}}
-@keyframes fan2{50%{transform:rotate(-10deg) translate(-12%,3%)}}
-@keyframes fan3{50%{transform:rotate(7deg) translate(4%,-3%)}}
+@keyframes fan1{50%{transform:rotate(-19deg) translate(-20%,7%)}}
+@keyframes fan2{50%{transform:rotate(-8deg) translate(-9%,3%)}}
+@keyframes fan3{50%{transform:rotate(5deg) translate(2%,-2%)}}
 @keyframes bob{50%{transform:scale(1.14) rotate(3deg)}}
 @keyframes nudge{50%{transform:translateX(-5px)}}
 .tl li > b{transition:transform .4s var(--ease)}.tl li.on > b{animation:pop .5s var(--ease)}
