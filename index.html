@@ -218,6 +218,8 @@ button.buy{border:0;font-family:inherit;cursor:pointer}
 .ck input[type=tel],.ck input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--navy);color:var(--white);
   font-family:inherit;font-size:16px;direction:ltr;text-align:left;outline:none}
 .ck input:focus{border-color:var(--emerald)}
+.ck .agree{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.4);font-weight:700;font-size:14px;line-height:1.7;margin:0 0 4px;cursor:pointer}
+.ck .agree input{width:20px;height:20px;margin-top:3px;accent-color:var(--emerald);flex-shrink:0}
 .ck .hint{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.6}
 .ck .err{color:#ff8a8a;font-size:13px;font-weight:700;min-height:18px;margin-top:8px}
 .ck .go{width:100%;justify-content:center;margin-top:12px;font-size:16px;padding:14px}
@@ -238,7 +240,7 @@ button.buy{border:0;font-family:inherit;cursor:pointer}
 
 
 /* ===== Info ===== */
-.info{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:8px}
+.info{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
 .info > div{padding:20px;border-radius:18px;background:rgba(15,37,56,.6);border:1px solid var(--line)}
 .info h3{font-weight:800;font-size:17px;margin-bottom:10px}
 .info ul{list-style:none;display:grid;gap:8px}
@@ -274,6 +276,10 @@ footer .links a:hover{color:var(--emerald)}
 
 @media(max-width:640px){
   .nav{display:none}
+  .hero{padding:18px 0 6px}
+  .logo-ring{width:120px;margin-bottom:12px}
+  .hero p{font-size:14px;margin-top:8px}
+  .trust{margin-top:12px}
   .how,.how.how4{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,1fr);gap:12px}
   .card{padding:10px;border-radius:16px}
@@ -312,21 +318,6 @@ footer .links a:hover{color:var(--emerald)}
     </div>
   </section>
 
-  <section class="info" aria-label="عن الكروت">
-    <div>
-      <h3>كروت iTunes / App Store</h3>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>بطاقات شحن رسمية لإضافة رصيد إلى حساب Apple ID.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>شراء التطبيقات والألعاب.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الاشتراك في خدمات Apple زي iCloud وغيرها.</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>أي مشتريات من App Store حسب بلد حسابك.</li>
-      </ul>
-    </div>
-    <div class="note">
-      <h3>📌 قبل الطلب</h3>
-      <p>اتأكد من <b>بلد حساب Apple ID</b> بتاعك (مصر، أمريكا، تركيا، الإمارات، السعودية…)، لأن كل كارت بيشتغل على <b>نفس دولة الحساب فقط</b>.</p>
-    </div>
-  </section>
 
   <section class="sec" id="products">
     <div class="sec-head">
@@ -342,6 +333,18 @@ footer .links a:hover{color:var(--emerald)}
         <span class="pface tiktok" id="ttFace"></span>
         <span class="meta"><span><b>عملات تيك توك</b><span class="cnt" id="tiktokCnt"></span></span><i>‹</i></span>
       </button>
+    </div>
+  </section>
+
+  <section class="info" id="info" hidden aria-label="عن الكروت">
+    <div>
+      <h3>كروت iTunes / App Store</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>بطاقات شحن رسمية لإضافة رصيد إلى حساب Apple ID.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>شراء التطبيقات والألعاب.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>الاشتراك في خدمات Apple زي iCloud وغيرها.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>أي مشتريات من App Store حسب بلد حسابك.</li>
+      </ul>
     </div>
   </section>
 
@@ -517,7 +520,7 @@ function requestCard(c){
 // ---- routing: #products / #itunes / #eg ... / #tiktok ----
 const SECS = ['products','countries','prices','tiktok'].map(id => document.getElementById(id));
 const priceSec = document.getElementById('prices');
-function show(id){ SECS.forEach(x => x.hidden = x.id !== id); document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+function show(id){ document.getElementById('info').hidden = !(id === 'countries' || id === 'prices'); SECS.forEach(x => x.hidden = x.id !== id); document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
 
 function coinCard(coins, price){
   const msg = `السلام عليكم كنت محتاج شحن ${fmt(coins)} عملة تيك توك`;
@@ -614,6 +617,7 @@ function route(){
     return show('tiktok');
   }
   howFor('all');
+  document.getElementById('info').hidden = true;
   SECS.forEach(x => x.hidden = x.id !== 'products');
   if (key === 'products') document.getElementById('products').scrollIntoView({behavior:'smooth'});
 }
@@ -649,8 +653,9 @@ const head = t => `<div class="hd"><h3>${t}</h3><button class="x" type="button" 
 const savedPhone = () => { try { return localStorage.getItem('7l_phone') || ''; } catch(e){ return ''; } };
 const keepPhone = v => { try { localStorage.setItem('7l_phone', v); } catch(e){} };
 
-function contactStep(itemHtml, btnText, onGo){
+function contactStep(itemHtml, btnText, onGo, confirmTxt){
   openCk(`${head('تأكيد الطلب')}${itemHtml}
+    ${confirmTxt ? `<label class="agree"><input type="checkbox" id="ckAgree"> ${confirmTxt}</label>` : ''}
     <label for="ckPhone">رقم واتساب للتواصل</label>
     <input id="ckPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="${savedPhone()}">
     <div class="hint">بنستخدمه بس لو احتجنا نتواصل معاك بخصوص الطلب.</div>
@@ -660,6 +665,8 @@ function contactStep(itemHtml, btnText, onGo){
   setTimeout(() => inp.focus(), 250);
   const run = async () => {
     const ph = toEnD(inp.value).replace(/\D/g,'');
+    const ag = document.getElementById('ckAgree');
+    if (ag && !ag.checked){ err.textContent = 'أكّد بلد حسابك الأول'; return; }
     if (!/^01[0125]\d{8}$/.test(ph)){ err.textContent = ERR.bad_phone; return; }
     err.textContent = ''; go.setAttribute('aria-disabled','true'); go.textContent = 'لحظة…';
     try { keepPhone(ph); await onGo(ph, m => { err.textContent = m; go.removeAttribute('aria-disabled'); go.textContent = btnText; }); }
@@ -690,7 +697,7 @@ function buyItunes(key, value, price){
     if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
     const st = await rpc('itunes_web_status', { p_id: r.id, p_token: r.token });
     payStep(item, r, st);
-  });
+  }, `متأكد إن حساب Apple ID بتاعي على متجر <b>${c.name}</b> — الكارت بيشتغل على نفس دولة الحساب بس`);
 }
 function payStep(item, ord, st){
   const prov = { vodafone:'فودافون كاش', orange:'أورنج كاش', etisalat:'اتصالات كاش', we:'وي باي' }[st.vf_provider] || 'محفظة';
