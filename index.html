@@ -250,6 +250,7 @@ button{font-family:inherit}
 .guide .gnote{margin:0 18px 18px;padding:12px 14px;border-radius:14px;background:rgba(46,242,194,.09);color:var(--mint);font-weight:500;font-size:14px;line-height:1.7}
 
 /* ===== How to buy ===== */
+.seg[hidden],#how[hidden]{display:none}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(15,37,56,.8);border:1px solid var(--line)}
 .seg button{padding:8px 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;transition:background .2s,color .2s}
 .seg button.on{background:var(--mint);color:var(--navy)}
@@ -988,7 +989,12 @@ function bindCustom(){
   document.querySelectorAll('#custom .chips button').forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.v; upd(false); }));
 }
 
-function howFor(which){ if (which === 'all') return; setHow(which === 'tiktok' ? 'tiktok' : 'itunes'); }
+function howFor(which){
+  const seg = document.querySelector('.seg'), sec = $g('how');
+  sec.hidden = which === 'tiktok';          // صفحة تيك توك فيها تعليماتها
+  seg.hidden = which !== 'all';             // التبديل بين المنتجين في الرئيسية بس
+  if (which === 'itunes') setHow('itunes');
+}
 function setHow(k){
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.how === k));
   $g('howItunes').hidden = k !== 'itunes'; $g('howTiktok').hidden = k !== 'tiktok';
