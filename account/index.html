@@ -159,7 +159,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
         <div class="gap"></div><div class="gap"></div>
         <form id="fCode" novalidate>
           <label for="code">كود الدخول</label>
-          <input class="in code" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••" required>
+          <input class="in code" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" required>
           <div class="gap"></div>
           <button class="btn main" id="btnVerify" type="submit">دخول</button>
           <div class="msg" id="mCode" role="alert"></div>
@@ -218,6 +218,8 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   });
 
   const $ = id => document.getElementById(id);
+  // Arabic and Persian digits count as digits: the customer types in any keyboard, we store Latin.
+  const digits = v => String(v).replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0).replace(/\D/g, '');
   const show = (el, on) => { el.hidden = !on; };
   const say = (el, text, ok) => { el.textContent = text || ''; el.classList.toggle('ok', !!ok); };
   const busy = (btn, on, label) => {
@@ -271,7 +273,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   });
 
   const verify = async () => {
-    const token = $('code').value.replace(/\D/g, '');
+    const token = digits($('code').value);
     if (token.length !== CODE_LEN) { say($('mCode'), 'الكود ' + CODE_LEN + ' أرقام.'); return; }
     say($('mCode'), ''); busy($('btnVerify'), true, 'بنتأكد');
     const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
@@ -280,7 +282,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   };
   $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
   $('code').addEventListener('input', () => {
-    const v = $('code').value.replace(/\D/g, '').slice(0, CODE_LEN);
+    const v = digits($('code').value).slice(0, CODE_LEN);
     $('code').value = v;
     if (v.length === CODE_LEN) verify();
   });
