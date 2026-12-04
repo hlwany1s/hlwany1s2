@@ -305,7 +305,7 @@ button.stat:hover{border-color:var(--line2)}
     const mid = el('div'), t = el('div', 't'); t.append(document.createTextNode(svc[1] + ' · ')); t.append(el('span', 'num', '#' + o.order_no)); t.append(document.createTextNode(' · ' + (o.what || '')));
     const d = el('div', 'd'); d.append(document.createTextNode(when(o.created_at))); if (o.phone) { d.append(document.createTextNode(' · ')); d.append(el('span', 'num', o.phone)); }
     mid.append(t, d);
-    const end = el('div', 'end'), st = pill(o.status); end.append(el('div', 't num', money(o.price_egp)), st);
+    const end = el('div', 'end'), st = pill(o.status); end.append(el('div', 't', money(o.price_egp)), st);
     top.append(el('div', 'svc ' + o.service, svc[0]), mid, end); row.append(top);
     let more = null;
     top.onclick = () => {
