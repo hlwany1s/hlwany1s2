@@ -73,6 +73,14 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
 .in:focus{border-color:var(--neon);box-shadow:0 0 0 4px rgba(46,242,194,.14)}
 .in.code{text-align:center;font-size:28px;font-weight:700;letter-spacing:.42em;padding-inline-start:.42em;font-variant-numeric:tabular-nums}
 .gap{height:12px}
+.in.ar{direction:rtl;text-align:right}
+.uwrap{position:relative;direction:ltr}
+.uwrap span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.uwrap .in{padding-left:36px}
+#mUser{color:var(--muted);margin-bottom:12px}
+#mUser.bad{color:var(--bad)}
+#mUser.ok{color:var(--mint)}
+.who #meUser{color:var(--mint);font-weight:600}
 .msg{min-height:22px;margin-top:10px;font-size:14px;color:var(--bad)}
 .msg.ok{color:var(--mint)}
 .hint{font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center}
@@ -192,11 +200,31 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     <div class="card">
       <div class="hello">
         <div class="who">
-          <h1>أهلًا بيك</h1>
+          <h1 id="meHi">أهلًا بيك</h1>
+          <div class="mail" id="meUser" hidden></div>
           <div class="mail" id="meMail"></div>
+          <button class="link" id="btnEdit" type="button" hidden style="margin-top:6px">تعديل بياناتي</button>
         </div>
         <a class="btn main" href="/" style="width:auto;padding:0 22px">اطلب دلوقتي</a>
       </div>
+    </div>
+
+    <div class="card" id="prof" hidden>
+      <h2 id="profT">كمّل بياناتك</h2>
+      <p class="sub" style="margin-top:0">اختار اسم مستخدم خاص بيك. لما تكلّم الدعم قولّهم عليه وهيوصلوا لحسابك في ثانية.</p>
+      <form id="fProf" novalidate>
+        <label for="pName">اسمك</label>
+        <input class="in ar" id="pName" type="text" autocomplete="name" maxlength="40" placeholder="زي ما تحب نناديك">
+        <div class="gap"></div>
+        <label for="pUser">اسم المستخدم</label>
+        <div class="uwrap"><span aria-hidden="true">@</span><input class="in" id="pUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="21" placeholder="ahmed_99"></div>
+        <div class="msg" id="mUser" role="status">حروف إنجليزي وأرقام و _ ، من 3 لـ 20.</div>
+        <label for="pPhone">رقم الموبايل (اختياري)</label>
+        <input class="in" id="pPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="01xxxxxxxxx">
+        <div class="msg" id="mProf" role="alert"></div>
+        <button class="btn main" id="btnProf" type="submit">احفظ</button>
+        <p class="hint"><button class="link" id="btnProfLater" type="button">بعدين</button></p>
+      </form>
     </div>
 
     <div class="card" id="offer" hidden>
@@ -387,6 +415,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   };
   // Sign-in methods. A method that is not linked yet shows its own "link now" button on the same row.
   let tgPoll = 0;
+  let claimed = null;   // phone the customer typed in the profile form, not verified
   const paintIdentities = (user, phone) => {
     clearInterval(tgPoll);
     const box = $('idents'); box.textContent = '';
@@ -395,7 +424,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (phone) have.add('phone');
     const rows = [['email', 'الإيميل', user.email || '', null],
       ['google', 'جوجل', 'ادخل بضغطة من غير كود', linkGoogle],
-      ['phone', 'رقم الموبايل', phone || 'اربطه من تليجرام في ثواني', b => linkPhone(user, b)]];
+      ['phone', 'رقم الموبايل', phone || (claimed ? claimed + ' · لسه متأكدش' : 'اربطه من تليجرام في ثواني'), b => linkPhone(user, b)]];
     for (const [key, name, extra, link] of rows) {
       const r = el('div', 'row');
       const l = el('div', 'who');
@@ -499,13 +528,68 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     show($('offer'), true);
   };
 
+  /* ---------- profile: name, username, optional typed phone ---------- */
+  const PROF_ERR = { too_short: 'اسم المستخدم 3 حروف على الأقل.', too_long: 'اسم المستخدم 20 حرف بالكتير.', start_letter: 'لازم يبدأ بحرف إنجليزي.',
+    bad_chars: 'حروف إنجليزي وأرقام و _ بس، من غير مسافات.', reserved: 'الاسم ده محجوز. اختار غيره.', taken: 'الاسم ده متاخد. جرّب غيره.',
+    name_short: 'اكتب اسمك.', name_long: 'الاسم طويل. 40 حرف بالكتير.', phone_bad: 'رقم الموبايل مش صح. اكتبه 11 رقم يبدأ بـ 01.', locked: 'الحساب موقوف. كلّم الدعم.' };
+  const profErr = d => d && d.error === 'username_wait' ? 'تقدر تغيّر اسم المستخدم بعد ' + d.days + ' يوم.' : (d && PROF_ERR[d.error]) || 'معرفناش نحفظ دلوقتي. جرّب بعد شوية.';
+  const LATER = '7l_prof_later';
+  const userHint = (text, cls) => { const m = $('mUser'); m.textContent = text; m.classList.toggle('ok', cls === 'ok'); m.classList.toggle('bad', cls === 'bad'); };
+  let me = null, userSeq = 0, userTimer = 0;
+
+  const paintProfile = (session, open) => {
+    const name = me && me.display_name, user = me && me.username;
+    $('meHi').textContent = name ? 'أهلًا يا ' + name : 'أهلًا بيك';
+    $('meUser').textContent = user ? '@' + user : ''; show($('meUser'), !!user);
+    show($('btnEdit'), !!user);
+    let later = false; try { later = sessionStorage.getItem(LATER) === session.user.id; } catch (e) {}
+    const on = !!me && me.status !== 'locked' && (open || (!user && !later));
+    show($('prof'), on);
+    if (!on) return;
+    $('profT').textContent = user ? 'بياناتي' : 'كمّل بياناتك';
+    $('pName').value = name || ''; $('pUser').value = user || ''; $('pPhone').value = me.phone_claimed || me.phone || '';
+    say($('mProf'), ''); userHint('حروف إنجليزي وأرقام و _ ، من 3 لـ 20.');
+  };
+
+  $('pUser').addEventListener('input', () => {
+    const v = $('pUser').value.replace(/^@+/, '').toLowerCase().replace(/\s+/g, '');
+    if (v !== $('pUser').value) $('pUser').value = v;
+    clearTimeout(userTimer); const seq = ++userSeq;
+    if (v.length < 3) { userHint('حروف إنجليزي وأرقام و _ ، من 3 لـ 20.'); return; }
+    if (me && v === me.username) { userHint('ده اسمك الحالي.', 'ok'); return; }
+    userTimer = setTimeout(async () => {
+      const r = await sb.rpc('acct_username_available', { p_username: v });
+      if (seq !== userSeq) return;
+      if (r.data && r.data.ok) userHint('@' + r.data.username + ' متاح.', 'ok'); else userHint(profErr(r.data), 'bad');
+    }, 350);
+  });
+  $('pPhone').addEventListener('input', () => { const v = digits($('pPhone').value); if (v !== $('pPhone').value) $('pPhone').value = v; });
+
+  const wireProfile = session => {
+    $('btnEdit').onclick = () => { paintProfile(session, true); $('prof').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    $('btnProfLater').onclick = () => { try { sessionStorage.setItem(LATER, session.user.id); } catch (e) {} show($('prof'), false); };
+    $('fProf').onsubmit = async ev => {
+      ev.preventDefault(); say($('mProf'), '');
+      busy($('btnProf'), true, 'بنحفظ');
+      const r = await sb.rpc('acct_profile_save', { p_name: $('pName').value, p_username: $('pUser').value, p_phone: $('pPhone').value });
+      busy($('btnProf'), false);
+      const d = r.data;
+      if (!d || !d.ok) { say($('mProf'), profErr(d)); return; }
+      me = Object.assign({}, me, { display_name: d.display_name, username: d.username, phone_claimed: d.phone_claimed });
+      claimed = me.phone_claimed; paintProfile(session, false); paintIdentities(session.user, me.phone);
+    };
+  };
+
   const loadAccount = async session => {
     $('meMail').textContent = session.user.email || '';
     paintIdentities(session.user, null);
-    const [me, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
-    show($('locked'), !!(me.data && me.data.status === 'locked'));
-    paintIdentities(session.user, me.data && me.data.phone);
-    if (me.data && !me.data.phone) paintOffer(session.user);
+    me = null; claimed = null; wireProfile(session); paintProfile(session, false);
+    const [mine, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
+    me = mine.data || null; claimed = me && me.phone_claimed;
+    show($('locked'), !!(me && me.status === 'locked'));
+    paintProfile(session, false);
+    paintIdentities(session.user, me && me.phone);
+    if (me && !me.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
   };
