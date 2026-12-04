@@ -119,6 +119,16 @@
   ],
   "redirects": [
     {
+      "source": "/admin-panel",
+      "destination": "https://admin.7lwanystore.com/",
+      "permanent": false
+    },
+    {
+      "source": "/admin-panel/:path*",
+      "destination": "https://admin.7lwanystore.com/",
+      "permanent": false
+    },
+    {
       "source": "/tiktok",
       "destination": "/tiktok/",
       "permanent": true

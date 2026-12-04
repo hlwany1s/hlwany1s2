@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#071525">
+<title>لوحة 7lwany Store</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#071525; --panel:#0C1D30; --card:#10273D; --card2:#14304A; --line:rgba(167,243,208,.12); --line2:rgba(167,243,208,.26);
+  --emerald:#10B981; --deep:#047857; --mint:#A7F3D0; --neon:#2EF2C2; --muted:#93A9BF; --text:#E9F2FA; --gold:#F5C542; --bad:#FF8A8A; --info:#8AB8FF;
+  --side:232px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Readex Pro",system-ui,sans-serif;background:var(--navy);color:var(--text);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+
+/* ---- sign in ---- */
+#gate{min-height:100%;display:grid;place-items:center;padding:24px}
+.signin{width:min(400px,100%);padding:28px 24px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
+.signin img{width:56px;height:56px;border-radius:50%;display:block;margin-bottom:14px}
+.signin h1{margin:0 0 4px;font-size:22px}
+.signin p{margin:0 0 18px;color:var(--muted);font-size:14px}
+.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(7,21,37,.6);outline:none}
+.in:focus{border-color:var(--neon)}
+.in.ltr{direction:ltr;text-align:left}
+.in.code{text-align:center;font-size:26px;font-weight:700;letter-spacing:.4em;padding-inline-start:.4em}
+textarea.in{padding:10px 14px;min-height:70px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:14.5px;background:var(--card2);color:var(--text)}
+.btn.main{background:linear-gradient(135deg,var(--emerald),var(--deep));color:#fff}
+.btn.line{background:none;border-color:var(--line2);color:var(--mint)}
+.btn.bad{background:none;border-color:rgba(255,138,138,.4);color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.5;cursor:default}
+.msg{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--bad)}
+.msg.ok{color:var(--mint)}
+.linkbtn{background:none;border:0;padding:0;color:var(--mint);text-decoration:underline;text-underline-offset:3px;font-size:13.5px}
+
+/* ---- shell ---- */
+#app{min-height:100%;display:grid;grid-template-columns:var(--side) 1fr}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:var(--panel);border-inline-end:1px solid var(--line);overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand img{width:38px;height:38px;border-radius:50%}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand span{font-size:12px;color:var(--muted)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:500;text-align:start}
+nav button svg{width:19px;height:19px;flex:none}
+nav button:hover{background:rgba(167,243,208,.06);color:var(--text)}
+nav button[aria-current=page]{background:rgba(46,242,194,.12);color:var(--neon)}
+nav button .soon{margin-inline-start:auto;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--muted)}
+nav button .cnt{margin-inline-start:auto;min-width:22px;text-align:center;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--gold);color:#201a00}
+nav .sep{margin:12px 12px 4px;font-size:12px;color:var(--muted)}
+.me{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);font-size:13px}
+.me b{display:block}
+.me span{color:var(--muted)}
+main{min-width:0;padding:26px clamp(16px,3vw,36px) 60px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{margin:0;font-size:24px}
+.head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 16px;text-align:start}
+button.stat:hover{border-color:var(--line2)}
+.stat .k{color:var(--muted);font-size:13px}
+.stat .v{font-size:28px;font-weight:700;line-height:1.25}
+.stat .s{color:var(--muted);font-size:12.5px}
+.stat.warn .v{color:var(--gold)}
+.sec{margin-top:22px}
+.sec>h2{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:500}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font-size:13.5px}
+.chips button[aria-pressed=true]{border-color:var(--neon);color:var(--neon);background:rgba(46,242,194,.08)}
+.search{flex:1;min-width:180px;max-width:320px}
+.list{display:grid;gap:8px}
+.row{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.row>button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border:0;background:none;text-align:start}
+.row .t{font-weight:600}
+.row .d{color:var(--muted);font-size:13px}
+.row .end{text-align:end}
+.svc{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;font-size:12px;font-weight:700;color:#06131f}
+.svc.tiktok{background:linear-gradient(135deg,#2EF2C2,#10B981)} .svc.itunes{background:linear-gradient(135deg,#fff,#cfd9e6)} .svc.supercell{background:linear-gradient(135deg,#F5C542,#F59E0B)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;border:1px solid}
+.pill.wait{color:var(--gold);border-color:rgba(245,197,66,.4)} .pill.done{color:var(--neon);border-color:rgba(46,242,194,.4)}
+.pill.bad{color:var(--bad);border-color:rgba(255,138,138,.4)} .pill.idle{color:var(--muted);border-color:var(--line2)} .pill.info{color:var(--info);border-color:rgba(138,184,255,.4)}
+.more{padding:0 14px 14px;border-top:1px dashed var(--line)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 16px;margin:12px 0}
+.kv div span{display:block;color:var(--muted);font-size:12.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:14px}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+.form{display:grid;gap:10px}
+.form label{font-size:13px;color:var(--muted)}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline .in{flex:1;min-width:160px}
+.ev{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ev:last-child{border-bottom:0}
+.ev span{color:var(--muted);white-space:nowrap}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;padding:10px 18px;border-radius:12px;background:#fff;color:#0b1b2b;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.7);z-index:9}
+.soonbox{max-width:560px}
+.soonbox li{margin:6px 0;color:var(--muted)}
+
+@media (max-width:860px){
+  #app{grid-template-columns:1fr}
+  aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0 4px} .brand div,.me,nav .sep{display:none}
+  nav{flex-direction:row}
+  nav button{width:auto;white-space:nowrap;padding:0 11px}
+  .two{grid-template-columns:1fr}
+  .row>button{grid-template-columns:auto 1fr}
+  .row .end{grid-column:2;text-align:start}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.chips button,nav button{transition:background .15s,color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+<!-- ============ sign in ============ -->
+<div id="gate" hidden>
+  <div class="signin">
+    <img src="logo.webp" alt="">
+    <h1>لوحة الإدارة</h1>
+    <p id="gateSub">ادخل بإيميلك المسجّل في فريق 7lwany Store.</p>
+    <form id="fMail" novalidate>
+      <input class="in ltr" id="gMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" aria-label="الإيميل">
+      <div style="height:10px"></div>
+      <button class="btn main wide" id="gSend" type="submit">ابعتلي كود الدخول</button>
+    </form>
+    <form id="fCode" novalidate hidden>
+      <input class="in code" id="gCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود الدخول">
+      <div style="height:10px"></div>
+      <button class="btn main wide" id="gGo" type="submit">دخول</button>
+      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="gBack" type="button">غيّر الإيميل</button></p>
+    </form>
+    <div class="msg" id="gMsg" role="alert"></div>
+  </div>
+</div>
+
+<!-- ============ panel ============ -->
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><img src="logo.webp" alt=""><div><b>7lwany Store</b><span>لوحة الإدارة</span></div></div>
+    <nav id="nav"></nav>
+    <div class="me"><b id="meName"></b><span id="meRole"></span><div style="margin-top:8px"><button class="linkbtn" id="btnOut" type="button">تسجيل خروج</button></div></div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="vendor/supabase.js"></script>
+<script>
+(() => {
+  'use strict';
+  const SB_URL = 'https://yigedrshfiftehckksil.supabase.co';
+  const SB_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
+  const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { detectSessionInUrl: false, storageKey: '7l-admin-auth' } });
+
+  /* ---------- helpers: every piece of data goes in as text, never as markup ---------- */
+  const $ = id => document.getElementById(id);
+  const show = (n, on) => { n.hidden = !on; };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const btn = (cls, text, fn) => { const b = el('button', 'btn ' + cls, text); b.type = 'button'; if (fn) b.onclick = () => fn(b); return b; };
+  const say = (n, text, ok) => { n.textContent = text || ''; n.classList.toggle('ok', !!ok); };
+  const digits = v => String(v).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6F0).replace(/\D/g, '');
+  const money = v => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ج';
+  const when = iso => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; } };
+  let toastT = 0;
+  const toast = text => { const t = $('toast'); t.textContent = text; show(t, true); clearTimeout(toastT); toastT = setTimeout(() => show(t, false), 2600); };
+  const busy = async (b, fn) => { b.disabled = true; try { return await fn(); } finally { b.disabled = false; } };
+  // Calls a panel function. A refused call means the session is not staff any more: back to sign-in.
+  const rpc = async (name, args) => {
+    const r = await sb.rpc(name, args || {});
+    if (r.error) { if (/not_staff|owner_only|JWT/i.test(r.error.message || '')) { await sb.auth.signOut({ scope: 'local' }); } throw new Error('rpc'); }
+    return r.data;
+  };
+  const ICON = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+
+  /* ---------- vocabulary ---------- */
+  const SVC = { tiktok: ['تيك', 'تيك توك'], itunes: ['كارت', 'ايتونز'], supercell: ['SC', 'سوبر سيل'] };
+  const STATUS = {
+    pending_payment: ['مستني الدفع', 'idle'], submitted: ['قيد التنفيذ', 'wait'], review: ['تحت المراجعة', 'info'], paid: ['مدفوع · في الطابور', 'wait'],
+    recharging: ['بيتشحن', 'wait'], needs_review: ['محتاج مراجعة', 'info'], done: ['تم', 'done'], delivered: ['تم التسليم', 'done'],
+    failed: ['فشل', 'bad'], rejected: ['مرفوض', 'bad'], unpaid: ['التحويل موصلش', 'bad'], cancelled: ['ملغي', 'idle'], expired: ['انتهى وقته', 'idle']
+  };
+  const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
+  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
+    telegram_connected: 'ربط تليجرام', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
+  const ACTION = { itunes_status: 'غيّر حالة طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+
+  /* ---------- sections ---------- */
+  let me = null, current = 'home';
+  const SECTIONS = [
+    ['home', 'الرئيسية', ICON('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')],
+    ['orders', 'الطلبات', ICON('<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>')],
+    ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
+    ['-', 'قريب'],
+    ['itunes', 'ايتونز والمخزون', ICON('<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M3 10h18"/>'), 'soon'],
+    ['lines', 'الخطوط والتحويلات', ICON('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/>'), 'soon'],
+    ['tiktokops', 'شحن تيك توك', ICON('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10h5M9.500 14h5"/>'), 'soon'],
+    ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>'), 'soon'],
+    ['reports', 'التقارير', ICON('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), 'soon'],
+    ['-', 'الإدارة', null, 'owner'],
+    ['team', 'الفريق', ICON('<path d="M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6z"/>'), 'owner'],
+    ['log', 'سجل الإدارة', ICON('<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.500"/>'), 'owner']
+  ];
+  const SOON = {
+    itunes: ['ايتونز والمخزون', ['سحب الأكواد ورسالة العميل الجاهزة', 'إضافة مخزون بالجملة (أحمد وطارق بس)', 'البحث عن كود: اتباع امتى ومين باعه', 'المخزون المتاح لكل فئة']],
+    lines: ['الخطوط والتحويلات', ['أرقام الاستقبال (فودافون كاش وإنستاباي) وحدود كل خط', 'الرسايل اللي وصلت ومين اتربطت بأنهي طلب', 'تغيير الرقم المعروض للعملاء']],
+    tiktokops: ['شحن تيك توك', ['حالة الووركر والطابور', 'إعادة المحاولة وتأكيد الدفع وقفل الطلب', 'الفيزا والباي بال المستخدمين في الشحن']],
+    calc: ['الحاسبة والأسعار', ['حاسبة العملات والأسعار للأدمنز', 'تعديل أسعار تيك توك والايتونز من مكان واحد']],
+    reports: ['التقارير', ['مبيعات كل خدمة لأي فترة تختارها', 'أداء كل أدمن', 'التقرير اليومي']]
+  };
+
+  const paintNav = counts => {
+    const nav = $('nav'); nav.textContent = '';
+    for (const [key, label, icon, flag] of SECTIONS) {
+      if (flag === 'owner' && me.role !== 'owner') continue;
+      if (key === '-') { nav.append(el('div', 'sep', label)); continue; }
+      const b = el('button'); b.type = 'button'; b.innerHTML = icon; b.append(el('span', null, label));
+      if (flag === 'soon') b.append(el('span', 'soon', 'قريب'));
+      if (key === 'orders' && counts && counts > 0) b.append(el('span', 'cnt num', String(counts)));
+      if (key === current) b.setAttribute('aria-current', 'page');
+      b.onclick = () => go(key);
+      nav.append(b);
+    }
+  };
+  let waiting = 0;
+  const go = (key, arg) => {
+    current = key; paintNav(waiting);
+    const v = $('view'); v.textContent = '';
+    (VIEWS[key] || (() => viewSoon(v, key)))(v, arg);
+    window.scrollTo(0, 0);
+  };
+  const head = (v, title, sub, extra) => {
+    const h = el('div', 'head'), l = el('div'); l.append(el('h1', null, title)); if (sub) l.append(el('p', null, sub));
+    h.append(l); if (extra) h.append(extra); v.append(h);
+  };
+  const loading = box => { box.textContent = ''; box.append(el('div', 'empty', 'بنحمّل…')); };
+  const failed = (box, retry) => { box.textContent = ''; const e = el('div', 'empty', 'معرفناش نحمّل البيانات. '); e.append(btn('line sm', 'جرّب تاني', retry)); box.append(e); };
+
+  const VIEWS = {};
+
+  /* ---------- home ---------- */
+  VIEWS.home = async v => {
+    head(v, 'أهلًا يا ' + me.name, 'اللي محتاج متابعة دلوقتي، وأرقام النهارده.', btn('line sm', 'تحديث', () => go('home')));
+    const box = el('div'); v.append(box); loading(box);
+    let d; try { d = await rpc('adm_home'); } catch (e) { return failed(box, () => go('home')); }
+    waiting = d.itunes_waiting; paintNav(waiting);
+    box.textContent = '';
+    const stat = (k, val, s, warn, to) => { const n = el(to ? 'button' : 'div', 'stat' + (warn && val > 0 ? ' warn' : '')); if (to) { n.type = 'button'; n.onclick = to; }
+      n.append(el('div', 'k', k), el('div', 'v num', String(val)), el('div', 's', s)); return n; };
+    const g1 = el('div', 'grid');
+    g1.append(stat('طلبات ايتونز مستنية', d.itunes_waiting, 'محتاجة تسليم أو مراجعة', true, () => go('orders', { service: 'itunes', state: 'open' })),
+      stat('تيك توك محتاج مراجعة', d.tiktok_review, 'آخر 7 أيام', true, () => go('orders', { service: 'tiktok', state: 'open' })),
+      stat('سوبر سيل محتاج مراجعة', d.sc_review, 'آخر 7 أيام', true, () => go('orders', { service: 'supercell', state: 'open' })),
+      stat('تيك توك في الطابور', d.tiktok_running, 'مدفوع أو بيتشحن', false, () => go('orders', { service: 'tiktok', state: 'open' })));
+    box.append(g1);
+    const s = el('div', 'sec'); s.append(el('h2', null, 'النهارده')); const t = d.today, g2 = el('div', 'grid');
+    g2.append(stat('تيك توك', t.tiktok_done, money(t.tiktok_egp)), stat('ايتونز', t.itunes_done, money(t.itunes_egp)), stat('سوبر سيل', t.sc_done, money(t.sc_egp)),
+      stat('حسابات جديدة', t.new_accounts, 'من ' + d.accounts + ' حساب', false, () => go('customers')));
+    s.append(g2); box.append(s);
+  };
+
+  /* ---------- orders ---------- */
+  VIEWS.orders = (v, arg) => {
+    const f = Object.assign({ service: 'all', state: 'open', q: '' }, arg || {});
+    head(v, 'الطلبات', 'تيك توك وايتونز وسوبر سيل في مكان واحد.');
+    const bar = el('div', 'bar'), list = el('div', 'list');
+    const chipSet = (opts, key) => { const c = el('div', 'chips'); for (const [val, label] of opts) { const b = el('button', null, label); b.type = 'button';
+      b.setAttribute('aria-pressed', String(f[key] === val)); b.onclick = () => { f[key] = val; for (const x of c.children) x.setAttribute('aria-pressed', String(x === b)); load(); }; c.append(b); } return c; };
+    const q = el('input', 'in search ltr'); q.type = 'search'; q.inputMode = 'numeric'; q.placeholder = 'رقم الطلب أو الموبايل'; q.value = f.q; q.setAttribute('aria-label', 'بحث في الطلبات');
+    let qt = 0; q.oninput = () => { q.value = digits(q.value); clearTimeout(qt); qt = setTimeout(() => { f.q = q.value; load(); }, 350); };
+    bar.append(chipSet([['all', 'كل الخدمات'], ['tiktok', 'تيك توك'], ['itunes', 'ايتونز'], ['supercell', 'سوبر سيل']], 'service'),
+      chipSet([['open', 'محتاج متابعة'], ['done', 'تم'], ['bad', 'مرفوض وفشل'], ['all', 'الكل']], 'state'), q);
+    v.append(bar, list);
+    let seq = 0;
+    const load = async () => {
+      const mine = ++seq; loading(list);
+      let rows; try { rows = await rpc('adm_orders', { p_service: f.service, p_state: f.state, p_q: f.q || null }); } catch (e) { if (mine === seq) failed(list, load); return; }
+      if (mine !== seq) return;
+      list.textContent = '';
+      if (!rows.length) { list.append(el('div', 'empty', f.q ? 'مفيش طلب بالرقم ده.' : 'مفيش طلبات هنا دلوقتي.')); return; }
+      for (const o of rows) list.append(orderRow(o, load));
+      if (rows.length === 60) list.append(el('div', 'empty', 'دول آخر 60 طلب. استخدم البحث عشان توصل لطلب أقدم.'));
+    };
+    load();
+  };
+  const orderRow = (o, reload) => {
+    const row = el('div', 'row'), top = el('button'); top.type = 'button'; top.setAttribute('aria-expanded', 'false');
+    const svc = SVC[o.service] || ['•', o.service];
+    const mid = el('div'), t = el('div', 't'); t.append(document.createTextNode(svc[1] + ' · ')); t.append(el('span', 'num', '#' + o.order_no)); t.append(document.createTextNode(' · ' + (o.what || '')));
+    const d = el('div', 'd'); d.append(document.createTextNode(when(o.created_at))); if (o.phone) { d.append(document.createTextNode(' · ')); d.append(el('span', 'num', o.phone)); }
+    mid.append(t, d);
+    const end = el('div', 'end'), st = pill(o.status); end.append(el('div', 't num', money(o.price_egp)), st);
+    top.append(el('div', 'svc ' + o.service, svc[0]), mid, end); row.append(top);
+    let more = null;
+    top.onclick = () => {
+      if (more) { more.remove(); more = null; top.setAttribute('aria-expanded', 'false'); return; }
+      top.setAttribute('aria-expanded', 'true'); more = el('div', 'more');
+      const kv = el('div', 'kv'), item = (k, val, ltr) => { if (!val) return; const c = el('div'); c.append(el('span', null, k), el('b', ltr ? 'num' : null, String(val))); kv.append(c); };
+      item('موبايل العميل', o.phone, true); item('حوّل من', o.pay_ipa || (o.service === 'itunes' ? o.extra : ''), true); item('حوّل على', o.vf_to, true);
+      item('إيميل الطلب', o.contact_email, true);
+      if (o.service === 'tiktok') { item('حساب تيك توك', o.extra, true); item('ملاحظة النظام', o.note); }
+      if (o.service === 'supercell') { item('إيميل سوبر سيل', o.extra, true); item('ملاحظة النظام', o.note); }
+      if (o.service === 'itunes') item('آخر تعديل بواسطة', o.note);
+      more.append(kv);
+      const acts = el('div', 'acts');
+      if (o.phone) { const a = el('a', 'btn line sm', 'واتساب العميل'); a.href = 'https://wa.me/2' + digits(o.phone).replace(/^2/, ''); a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
+      if (o.account_id) acts.append(btn('line sm', 'حساب العميل', () => go('customers', { open: o.account_id })));
+      if (o.service === 'itunes' && o.status !== 'pending_payment') {
+        const act = (label, code, cls) => acts.append(btn(cls + ' sm', label, b => busy(b, async () => {
+          let r; try { r = await rpc('adm_itunes_set', { p_order_no: o.order_no, p_act: code }); } catch (e) { toast('معرفناش نغيّر الحالة. جرّب تاني.'); return; }
+          toast(r.msg); reload();
+        })));
+        if (o.status === 'submitted' || o.status === 'review') {
+          act('تم التسليم', 'id', 'main'); if (o.status === 'submitted') act('تحت المراجعة', 'iv', 'line'); act('التحويل موصلش', 'in', 'bad'); act('مرفوض', 'ix', 'bad');
+        }
+        if (o.status !== 'submitted') act('رجّعه قيد التنفيذ', 'iu', 'line');
+      }
+      more.append(acts);
+      if (o.service !== 'itunes') more.append(el('p', 'd', 'التحكم في طلبات ' + svc[1] + ' لسه من لوحتها ومن تليجرام. هنا للمتابعة والبحث.'));
+      row.append(more);
+    };
+    return row;
+  };
+
+  /* ---------- customers ---------- */
+  VIEWS.customers = (v, arg) => {
+    head(v, 'العملاء', 'ابحث بالاسم أو اسم المستخدم أو الرقم أو الإيميل.');
+    const q = el('input', 'in search'); q.type = 'search'; q.placeholder = 'مثلًا @ahmed_99 أو 0105…'; q.setAttribute('aria-label', 'بحث في العملاء');
+    const bar = el('div', 'bar'); bar.append(q);
+    const two = el('div', 'two'), list = el('div', 'list'), side = el('div'); two.append(list, side); v.append(bar, two);
+    let seq = 0, qt = 0;
+    const load = async () => {
+      const mine = ++seq; loading(list);
+      let rows; try { rows = await rpc('adm_customers', { p_q: q.value.trim() || null }); } catch (e) { if (mine === seq) failed(list, load); return; }
+      if (mine !== seq) return;
+      list.textContent = '';
+      if (!rows.length) { list.append(el('div', 'empty', 'مفيش عميل بالبحث ده.')); return; }
+      for (const c of rows) {
+        const row = el('div', 'row'), b = el('button'); b.type = 'button';
+        const mid = el('div'), t = el('div', 't', c.display_name || 'من غير اسم'); if (c.username) { t.append(document.createTextNode(' ')); t.append(el('span', 'num d', '@' + c.username)); }
+        mid.append(t, el('div', 'd num', [c.phone || c.phone_claimed, c.email].filter(Boolean).join(' · ') || '—'));
+        const end = el('div', 'end'); end.append(el('div', 'd', c.orders + ' طلب')); if (c.status === 'locked') end.append(el('span', 'pill bad', 'موقوف'));
+        b.append(el('div', 'svc itunes', (c.display_name || c.username || '؟').slice(0, 1).toUpperCase()), mid, end); b.onclick = () => open(c.user_id);
+        row.append(b); list.append(row);
+      }
+    };
+    const open = async id => {
+      side.textContent = ''; const card = el('div', 'card'); side.append(card); loading(card);
+      let d; try { d = await rpc('adm_customer', { p_user: id }); } catch (e) { return failed(card, () => open(id)); }
+      card.textContent = ''; if (!d.ok) { card.append(el('div', 'empty', 'الحساب مش موجود.')); return; }
+      const p = d.profile;
+      const h = el('h2', null, p.display_name || 'من غير اسم'); if (p.status === 'locked') { h.append(document.createTextNode(' ')); h.append(el('span', 'pill bad', 'موقوف')); }
+      card.append(h);
+      const kv = el('div', 'kv'), item = (k, val, ltr) => { const c = el('div'); c.append(el('span', null, k), el('b', ltr ? 'num' : null, val || '—')); kv.append(c); };
+      item('اسم المستخدم', p.username ? '@' + p.username : '', true); item('الإيميل', p.email, true);
+      item('الرقم المربوط', p.phone ? p.phone + (p.phone_via === 'telegram' ? ' · تليجرام' : ' · تحويل') : '', true); item('رقم كتبه من غير تأكيد', p.phone_claimed, true);
+      item('طرق الدخول', [p.email && 'إيميل', p.google && 'جوجل', p.telegram && 'تليجرام'].filter(Boolean).join(' · ')); item('فتح الحساب', when(p.created_at));
+      if (p.lock_reason) item('سبب القفل', p.lock_reason);
+      card.append(kv);
+
+      // lock / unlock
+      const lockBox = el('div', 'form'); lockBox.style.marginBottom = '14px';
+      if (p.status === 'locked') lockBox.append(btn('line', 'افتح الحساب', b => busy(b, async () => {
+        let r; try { r = await rpc('adm_customer_lock', { p_user: id, p_lock: false }); } catch (e) { return toast('معرفناش نفتح الحساب.'); }
+        toast(r.ok ? 'الحساب اتفتح' : r.msg); open(id); load();
+      })));
+      else { const why = el('input', 'in'); why.placeholder = 'سبب القفل (بيتسجل)'; why.maxLength = 200; why.setAttribute('aria-label', 'سبب القفل');
+        const row = el('div', 'inline'); row.append(why, btn('bad', 'اقفل الحساب', b => busy(b, async () => {
+          let r; try { r = await rpc('adm_customer_lock', { p_user: id, p_lock: true, p_reason: why.value }); } catch (e) { return toast('معرفناش نقفل الحساب.'); }
+          toast(r.ok ? 'الحساب اتقفل' : r.msg); if (r.ok) { open(id); load(); }
+        }))); lockBox.append(row); }
+      card.append(lockBox);
+
+      // username control
+      const un = el('input', 'in ltr'); un.placeholder = 'اسم مستخدم جديد'; un.maxLength = 21; un.autocapitalize = 'off'; un.spellcheck = false; un.setAttribute('aria-label', 'اسم مستخدم جديد');
+      const setUser = (val, b) => busy(b, async () => {
+        let r; try { r = await rpc('adm_customer_username', { p_user: id, p_username: val }); } catch (e) { return toast('معرفناش نغيّر اسم المستخدم.'); }
+        if (!r.ok) return toast(r.error === 'bad_shape' ? 'الاسم لازم حروف إنجليزي وأرقام و _ ، من 3 لـ 20، ويبدأ بحرف.' : 'معرفناش نغيّر اسم المستخدم.');
+        toast(r.taken_from ? 'اتغيّر، واتسحب من الحساب اللي كان واخده' : 'اسم المستخدم اتغيّر'); open(id); load();
+      });
+      const urow = el('div', 'inline'); urow.append(un, btn('line', 'غيّر الاسم', b => { if (un.value.trim()) setUser(un.value, b); }));
+      if (p.username) urow.append(btn('bad', 'اسحب الاسم', b => setUser(null, b)));
+      card.append(urow, el('p', 'd', 'لو الاسم عند حساب تاني هيتسحب منه ويتسجل باسمك.'));
+
+      const os = el('div', 'sec'); os.append(el('h2', null, 'طلباته (' + d.orders.length + ')'));
+      if (!d.orders.length) os.append(el('div', 'd', 'مفيش طلبات على الحساب.'));
+      for (const o of d.orders) { const e = el('div', 'ev'), l = el('div'); l.append(document.createTextNode((SVC[o.service] || ['', o.service])[1] + ' ')); l.append(el('span', 'num', '#' + o.order_no));
+        l.append(document.createTextNode(' · ' + money(o.price_egp) + ' ')); l.append(pill(o.status)); e.append(l, el('span', null, when(o.created_at))); os.append(e); }
+      card.append(os);
+      const es = el('div', 'sec'); es.append(el('h2', null, 'سجل الحساب'));
+      for (const x of d.events) { const e = el('div', 'ev'); const who = x.actor === 'admin' && x.detail && x.detail.by ? ' · ' + x.detail.by : '';
+        e.append(el('div', null, (EVENT[x.kind] || x.kind) + who + (x.detail && x.detail.reason ? ' · ' + x.detail.reason : '')), el('span', null, when(x.at))); es.append(e); }
+      card.append(es);
+      if (window.matchMedia('(max-width:860px)').matches) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    q.oninput = () => { clearTimeout(qt); qt = setTimeout(load, 350); };
+    load();
+    if (arg && arg.open) open(arg.open); else side.append(el('div', 'empty', 'اختار عميل عشان تشوف بياناته وطلباته.'));
+  };
+
+  /* ---------- team (owners) ---------- */
+  VIEWS.team = async v => {
+    head(v, 'الفريق', 'مين يقدر يدخل اللوحة. الدخول بكود على الإيميل، من غير باسورد.');
+    const two = el('div', 'two'), list = el('div', 'list'), form = el('div', 'card'); two.append(list, form); v.append(two);
+    const mail = el('input', 'in ltr'); mail.type = 'email'; mail.placeholder = 'name@example.com'; mail.setAttribute('aria-label', 'إيميل الأدمن');
+    const name = el('input', 'in'); name.placeholder = 'الاسم'; name.maxLength = 40; name.setAttribute('aria-label', 'اسم الأدمن');
+    const role = el('select', 'in'); for (const [val, t] of [['admin', 'أدمن: الطلبات والعملاء'], ['owner', 'مالك: كل حاجة']]) { const o = el('option', null, t); o.value = val; role.append(o); } role.setAttribute('aria-label', 'الصلاحية');
+    const m = el('div', 'msg'); m.setAttribute('role', 'alert');
+    const save = async (e, n, r, active, b) => busy(b, async () => {
+      let d; try { d = await rpc('adm_team_set', { p_email: e, p_name: n, p_role: r, p_active: active }); } catch (x) { return toast('معرفناش نحفظ.'); }
+      if (!d.ok) { say(m, d.msg); toast(d.msg); return; } say(m, ''); toast('اتحفظ'); go('team');
+    });
+    const f = el('div', 'form'); f.append(el('h2', null, 'ضيف أدمن'), mail, name, role, btn('main', 'ضيفه للفريق', b => save(mail.value, name.value, role.value, true, b)), m);
+    form.append(f);
+    loading(list);
+    let rows; try { rows = await rpc('adm_team'); } catch (e) { return failed(list, () => go('team')); }
+    list.textContent = '';
+    for (const s of rows) {
+      const row = el('div', 'row'), top = el('button'); top.type = 'button'; const mid = el('div');
+      mid.append(el('div', 't', s.name), el('div', 'd num', s.email));
+      const end = el('div', 'end'); end.append(el('span', 'pill ' + (s.active ? (s.role === 'owner' ? 'done' : 'info') : 'idle'), s.active ? (s.role === 'owner' ? 'مالك' : 'أدمن') : 'موقوف'),
+        el('div', 'd', s.last_seen_at ? 'آخر دخول ' + when(s.last_seen_at) : s.joined ? '' : 'لسه مدخلش'));
+      top.append(el('div', 'svc tiktok', s.name.slice(0, 1)), mid, end); row.append(top);
+      let more = null; top.onclick = () => { if (more) { more.remove(); more = null; return; } more = el('div', 'more'); const a = el('div', 'acts'); a.style.marginTop = '12px';
+        if (s.email !== me.email) { a.append(btn((s.active ? 'bad' : 'line') + ' sm', s.active ? 'وقّف دخوله' : 'رجّع دخوله', b => save(s.email, s.name, s.role, !s.active, b)),
+          btn('line sm', s.role === 'owner' ? 'خلّيه أدمن' : 'خلّيه مالك', b => save(s.email, s.name, s.role === 'owner' ? 'admin' : 'owner', s.active, b))); }
+        else a.append(el('span', 'd', 'ده حسابك.'));
+        more.append(a); row.append(more); };
+      list.append(row);
+    }
+  };
+
+  /* ---------- log (owners) ---------- */
+  VIEWS.log = async v => {
+    head(v, 'سجل الإدارة', 'آخر 100 حاجة اتعملت من اللوحة، ومين عملها.');
+    const card = el('div', 'card'); v.append(card); loading(card);
+    let rows; try { rows = await rpc('adm_log_recent'); } catch (e) { return failed(card, () => go('log')); }
+    card.textContent = ''; if (!rows.length) { card.append(el('div', 'd', 'لسه مفيش حاجة اتسجلت.')); return; }
+    for (const x of rows) { const e = el('div', 'ev'), l = el('div'); l.append(el('b', null, x.who), document.createTextNode(' · ' + (ACTION[x.action] || x.action) + ' '));
+      if (x.target && x.target.length < 40) l.append(el('span', 'num', x.target)); const dm = x.detail && (x.detail.msg || x.detail.reason); if (dm) l.append(document.createTextNode(' · ' + dm));
+      e.append(l, el('span', null, when(x.at))); card.append(e); }
+  };
+
+  const viewSoon = (v, key) => {
+    const s = SOON[key]; if (!s) return go('home');
+    head(v, s[0], 'القسم ده جاي في المرحلة الجاية من اللوحة.');
+    const card = el('div', 'card soonbox'); card.append(el('h2', null, 'اللي هيبقى فيه'));
+    const ul = el('ul'); for (const t of s[1]) ul.append(el('li', null, t)); card.append(ul);
+    card.append(el('p', 'd', 'لحد ما يخلص، الشغل ده لسه من اللوحة القديمة ومن تليجرام زي ما هو.'));
+    v.append(card);
+  };
+
+  /* ---------- sign in ---------- */
+  let pendingMail = '';
+  const explain = e => { const m = (e && e.message) || ''; return /rate|seconds|too many/i.test(m) ? 'طلبت الكود كتير. استنى دقيقة وجرّب تاني.' : /expired|invalid/i.test(m) ? 'الكود غلط أو مدته خلصت.' : 'حصلت مشكلة. جرّب تاني.'; };
+  $('fMail').addEventListener('submit', async ev => {
+    ev.preventDefault(); const email = $('gMail').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('gMsg'), 'اكتب إيميل صحيح.'); return; }
+    say($('gMsg'), ''); $('gSend').disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    $('gSend').disabled = false;
+    if (error) { say($('gMsg'), explain(error)); return; }
+    pendingMail = email; show($('fMail'), false); show($('fCode'), true); $('gSub').textContent = 'بعتنا كود على ' + email; $('gCode').value = ''; $('gCode').focus();
+  });
+  const verify = async () => {
+    const token = digits($('gCode').value); if (token.length !== 6) { say($('gMsg'), 'الكود 6 أرقام.'); return; }
+    say($('gMsg'), ''); $('gGo').disabled = true;
+    const { error } = await sb.auth.verifyOtp({ email: pendingMail, token, type: 'email' });
+    $('gGo').disabled = false;
+    if (error) { say($('gMsg'), explain(error)); $('gCode').select(); }
+  };
+  $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
+  $('gCode').addEventListener('input', () => { const v = digits($('gCode').value).slice(0, 6); $('gCode').value = v; if (v.length === 6) verify(); });
+  const resetGate = note => { show($('fCode'), false); show($('fMail'), true); $('gSub').textContent = 'ادخل بإيميلك المسجّل في فريق 7lwany Store.'; say($('gMsg'), note || ''); };
+  $('gBack').addEventListener('click', () => resetGate());
+  $('btnOut').addEventListener('click', () => sb.auth.signOut({ scope: 'local' }));
+
+  /* ---------- routing ---------- */
+  let shownFor = null;
+  const route = async session => {
+    if (!session) { shownFor = null; me = null; show($('app'), false); show($('gate'), true); return; }
+    if (shownFor === session.user.id) return;
+    shownFor = session.user.id;
+    const r = await sb.rpc('adm_me');
+    if (r.error || !r.data || !r.data.ok) {   // signed in, but not on the team: nothing of the panel is shown
+      await sb.auth.signOut({ scope: 'local' }); resetGate('الإيميل ده مش من فريق الإدارة. كلّم المالك يضيفك.'); return;
+    }
+    me = r.data; $('meName').textContent = me.name; $('meRole').textContent = me.role === 'owner' ? 'مالك' : 'أدمن';
+    show($('gate'), false); show($('app'), true); go('home');
+  };
+  sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => route(session), 0); });
+  sb.auth.getSession().then(({ data }) => route(data.session));
+})();
+</script>
+</body>
+</html>
