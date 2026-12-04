@@ -207,6 +207,8 @@ const WHATSAPP = '20XXXXXXXXXX';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const qs = new URLSearchParams(location.search);
 const ORDER = qs.get('order'), TOKEN = qs.get('t');
+// opened without an order (someone typed the address) → the TikTok packages in the store
+if (!ORDER) location.replace('/#tiktok');
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (n) => Number(n||0).toLocaleString('en');
