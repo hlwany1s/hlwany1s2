@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#051613">
+<title>شحن عملات تيك توك | حلواني ستور</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#051613;color:#ECF8F4;font-family:'Readex Pro',system-ui,sans-serif}
+  .box{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(63,224,197,.2);border-top-color:#3FE0C5;animation:r .8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  h1{margin:0;font-size:20px;font-weight:600}
+  p{margin:0;color:#8BAEA6;font-size:15px;line-height:1.7}
+  a{color:#051613;background:#3FE0C5;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:14px}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="box" id="box"><div class="spin" aria-hidden="true"></div><p>بنفتح طلبك…</p></div>
+<script>
+// /t/<8 characters> → the order's charging page. The code is random, so it can't be guessed,
+// and wrong codes are counted per IP on the server.
+(async () => {
+  const box = document.getElementById('box');
+  const show = (title, text) => {
+    box.innerHTML = `<h1>${title}</h1><p>${text}</p><a href="/#tiktok">باقات تيك توك</a>`;
+  };
+  const code = (location.pathname.match(/^\/t\/([^/?#]+)\/?$/) || [])[1] || '';
+  if (!/^[2-9a-hjkmnp-z]{8}$/i.test(code)) return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو اطلب لينك جديد من المكان اللي جالك منه.');
+  try {
+    const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_resolve', {
+      method: 'POST',
+      headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: code }),
+    });
+    const d = await r.json();
+    if (d && d.ok) return location.replace(`/tiktok/?order=${encodeURIComponent(d.id)}&t=${encodeURIComponent(d.token)}`);
+    if (d && d.error === 'locked') return show('استنى شوية', 'اتجرّبت لينكات غلط كتير من الجهاز ده. جرّب تاني بعد ربع ساعة.');
+    show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو اطلب لينك جديد من المكان اللي جالك منه.');
+  } catch (e) {
+    show('النت فصل', 'اتأكد من النت وافتح اللينك تاني.');
+  }
+})();
+</script>
+</body>
+</html>
