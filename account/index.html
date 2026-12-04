@@ -247,6 +247,13 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     <div class="card">
       <h2>الأمان وطرق الدخول</h2>
       <div class="rows" id="idents"></div>
+      <form id="mailBox" hidden novalidate style="margin-top:12px">
+        <input class="in" id="mAddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com" aria-label="الإيميل">
+        <input class="in code" id="mCodeIn" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود التأكيد" hidden style="margin-top:10px">
+        <div class="gap"></div>
+        <button class="btn main" id="btnMail" type="submit">ابعتلي كود التأكيد</button>
+        <div class="msg" id="mMail" role="alert"></div>
+      </form>
       <div id="tgBox" hidden style="margin-top:12px">
         <a class="btn main" id="tgGo" target="_blank" rel="noopener" hidden>افتح تليجرام وشارك رقمك</a>
         <p class="hint" id="tgHint" hidden>في تليجرام دوس "شارك رقمي"، وارجع هنا. الصفحة هتتحدّث لوحدها.</p>
@@ -483,7 +490,8 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     show($('tgBox'), false); show($('tgGo'), false); show($('tgHint'), false); say($('mTg'), '');
     const have = new Set((user.identities || []).map(i => i.provider));
     if (phone) have.add('phone');
-    const rows = [['email', 'الإيميل', realEmail(user), null],
+    show($('mailBox'), false);
+    const rows = [['email', 'الإيميل', realEmail(user) || 'ضيفه عشان تدخل بيه وتوصلك الإيصالات', null],
       ['google', 'جوجل', 'ادخل بضغطة من غير كود', linkGoogle],
       ['phone', 'رقم الموبايل', phone || (claimed ? claimed + ' · لسه متأكدش' : 'اربطه من تليجرام في ثواني'), b => linkPhone(user, b)]];
     for (const [key, name, extra, link] of rows) {
@@ -494,7 +502,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       t.append(el('div', null, name));
       if (extra) t.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
       l.append(i, t); r.append(l);
-      if (key === 'email' && !realEmail(user)) r.append(el('span', 'off', 'مش مضاف'));
+      if (key === 'email' && !realEmail(user)) { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => openMailBox(user, phone); r.append(b); }
       else if (!have.has(key) && link) { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
       else {
         const end = el('div', 'end');
@@ -530,6 +538,48 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (error) { unlinkFail(b, 'معرفناش نلغي ربط جوجل دلوقتي. جرّب بعد شوية.'); return; }
     const u = await sb.auth.getUser();
     paintIdentities((u.data && u.data.user) || user, phone);
+  };
+
+  // Add an email to an account that was opened with the phone alone: code by mail, then it becomes a way in.
+  const MAIL_ERR = { email_bad: 'اكتب إيميل صحيح، زي name@example.com', email_in_use: 'الإيميل ده عليه حساب تاني. استخدم إيميل غيره أو كلّم الدعم.',
+    too_many: 'طلبت الكود كتير. استنى ربع ساعة وجرّب تاني.', wrong: 'الكود غلط. راجعه واكتبه تاني.', expired: 'الكود مدته خلصت. ابدأ من الأول.',
+    too_many_tries: 'حاولت كتير. ابدأ من الأول.', has_email: 'حسابك عليه إيميل فعلًا. حدّث الصفحة.', locked: 'الحساب موقوف. كلّم الدعم.' };
+  const mailCall = async body => {
+    try {
+      const { data } = await sb.auth.getSession();
+      const r = await fetch(SB_URL + '/functions/v1/acct-tg', { method: 'POST',
+        headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return await r.json();
+    } catch (e) { return null; }
+  };
+  const openMailBox = (user, phone) => {
+    let sentTo = '';
+    const step = to => { sentTo = to; show($('mCodeIn'), !!to); $('mAddr').readOnly = !!to; $('btnMail').textContent = to ? 'أكّد الإيميل' : 'ابعتلي كود التأكيد'; if (to) { $('mCodeIn').value = ''; $('mCodeIn').focus(); } };
+    $('mAddr').value = ''; step(''); say($('mMail'), ''); show($('mailBox'), true); $('mAddr').focus();
+    $('mCodeIn').oninput = () => { $('mCodeIn').value = digits($('mCodeIn').value).slice(0, CODE_LEN); };
+    $('mailBox').onsubmit = async ev => {
+      ev.preventDefault(); say($('mMail'), '');
+      if (!sentTo) {
+        const email = $('mAddr').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('mMail'), MAIL_ERR.email_bad); return; }
+        busy($('btnMail'), true, 'بنبعت الكود');
+        const d = await mailCall({ action: 'email_start', email });
+        busy($('btnMail'), false);
+        if (!d || !d.ok) { say($('mMail'), (d && MAIL_ERR[d.error]) || 'إضافة الإيميل مش متاحة دلوقتي. جرّب بعد شوية.'); return; }
+        step(email); say($('mMail'), 'بعتنا كود على ' + email + '. اكتبه هنا.', true);
+        return;
+      }
+      const code = digits($('mCodeIn').value);
+      if (code.length !== CODE_LEN) { say($('mMail'), 'الكود ' + CODE_LEN + ' أرقام.'); return; }
+      busy($('btnMail'), true, 'بنتأكد');
+      const d = await mailCall({ action: 'email_verify', email: sentTo, code });
+      busy($('btnMail'), false); $('btnMail').textContent = 'أكّد الإيميل';
+      if (!d || !d.ok) { say($('mMail'), (d && MAIL_ERR[d.error]) || 'معرفناش نضيف الإيميل دلوقتي. جرّب بعد شوية.'); if (d && /expired|too_many_tries/.test(d.error)) step(''); return; }
+      const fresh = await sb.auth.refreshSession();
+      const u = (fresh.data && fresh.data.user) || Object.assign({}, user, { email: d.email });
+      $('meMail').textContent = realEmail(u); if (me) me.email = d.email;
+      paintIdentities(u, phone);
+    };
   };
 
   const linkGoogle = async b => {
