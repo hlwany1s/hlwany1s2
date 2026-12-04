@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#051613">
+<title>شحن عملات تيك توك | حلواني ستور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#051613; --surface:#0C221E; --surface2:#10302A; --line:rgba(63,224,197,.14); --line2:rgba(63,224,197,.30);
+    --mint:#3FE0C5; --mint-ink:#03231D; --gold:#F2C14E; --gold-deep:#B8872A; --text:#ECF8F4; --mist:#8BAEA6; --alert:#FF7A6B;
+    --r-ticket:24px; --r-panel:20px; --r-btn:14px; --r-chip:10px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{min-height:100vh;min-height:100dvh;color:var(--text);background:var(--bg);
+    font-family:'Readex Pro',system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(640px 360px at 50% -120px,rgba(63,224,197,.13),transparent 70%)}
+  .wrap{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+  b,strong{font-weight:600}
+  .num{font-feature-settings:'tnum' 1;direction:ltr;unicode-bidi:isolate}
+
+  /* header: our logo alone, lit by a soft neon halo */
+  .brand{display:flex;justify-content:center;margin:6px 0 20px}
+  .brand img{width:84px;height:84px;border-radius:50%;display:block;
+    box-shadow:0 0 0 1.5px rgba(63,224,197,.55),0 0 22px rgba(63,224,197,.55),0 0 56px rgba(63,224,197,.28);animation:neon 3.2s ease-in-out infinite alternate}
+  @keyframes neon{from{box-shadow:0 0 0 1.5px rgba(63,224,197,.45),0 0 16px rgba(63,224,197,.40),0 0 40px rgba(63,224,197,.18)}
+    to{box-shadow:0 0 0 1.5px rgba(63,224,197,.75),0 0 30px rgba(63,224,197,.70),0 0 76px rgba(63,224,197,.34)}}
+
+  /* the coin ticket — the one signature element */
+  .ticket{position:relative;background:linear-gradient(180deg,#123A33 0%,var(--surface) 62%);border:1px solid var(--line2);
+    border-radius:var(--r-ticket);padding:20px 20px 16px;margin:0 0 14px;overflow:hidden}
+  .ticket::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(260px 120px at 85% 0%,rgba(242,193,78,.12),transparent 70%)}
+  .t-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:64px}
+  .t-coins{display:flex;align-items:center;gap:12px}
+  /* the TikTok coin — it turns, and every coin on the page turns together (synced in coinSync()) */
+  .coin{width:36px;height:36px;flex:none;display:inline-block;background:url(coin.svg) center/contain no-repeat;animation:coinSpin 2.8s linear infinite}
+  .coin.sm{width:20px;height:20px}
+  @keyframes coinSpin{from{transform:perspective(200px) rotateY(0)}to{transform:perspective(200px) rotateY(360deg)}}
+  .t-amount{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.5px;color:var(--gold)}
+  .t-unit{color:var(--mist);font-size:14px;margin-top:4px}
+  .t-price{text-align:start;font-size:14px;color:var(--mist)}
+  .t-price b{display:block;color:var(--text);font-size:20px;font-weight:600;line-height:1.2}
+  .t-cut{position:relative;height:1px;margin:18px -20px 14px;background-image:linear-gradient(90deg,var(--line2) 50%,transparent 50%);background-size:10px 1px}
+  .t-cut::before,.t-cut::after{content:'';position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line2)}
+  .t-cut::before{right:-10px}.t-cut::after{left:-10px}
+  .track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0;padding:0}
+  .track li{font-size:12.5px;color:var(--mist);text-align:center}
+  .track li::before{content:'';display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-bottom:7px;transition:background .3s}
+  .track li.done::before{background:var(--mint)}
+  .track li.now{color:var(--text);font-weight:500}
+  .track li.now::before{background:linear-gradient(90deg,rgba(63,224,197,.35),var(--mint))}
+  .ticket.empty .t-amount,.ticket.empty .t-price b{color:transparent;background:rgba(255,255,255,.06);border-radius:8px}
+
+  /* the step panel */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:24px 20px;text-align:center}
+  .panel > :first-child{margin-top:0}
+  .h{font-size:21px;font-weight:600;line-height:1.45;margin:4px 0 6px}
+  .p{color:var(--mist);font-size:15px;margin:0 0 14px}
+  .ok{color:var(--mint)}.err{color:var(--alert)}.gold{color:var(--gold)}
+  .err:empty{display:none}
+  p.err{font-size:14.5px;margin:10px 0 0}
+
+  /* buttons */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:12px 16px;margin-top:10px;
+    border-radius:var(--r-btn);border:0;font:inherit;font-size:17px;font-weight:600;text-decoration:none;cursor:pointer;
+    background:var(--mint);color:var(--mint-ink);transition:transform .1s ease,filter .15s ease,background .2s,opacity .2s}
+  .btn:active{transform:scale(.985)}
+  .btn:focus-visible,.opt:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
+  .btn.ghost{background:transparent;color:var(--mist);border:1px solid var(--line)}
+  .btn.quiet{background:transparent;color:var(--mist);border:0;min-height:44px}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  a.btn.wa{background:#25D366;color:#062314}
+
+  /* loader */
+  /* waiting: three dots that light up one after another, evenly */
+  .loader{display:flex;justify-content:center;gap:10px;height:14px;margin:10px auto 18px}
+  .loader i{width:12px;height:12px;border-radius:50%;background:var(--mint);opacity:.15;animation:dot 1.2s ease-in-out infinite}
+  .loader i:nth-child(2){animation-delay:.2s}.loader i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,80%,100%{opacity:.15;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+  .dots{display:inline-flex;margin-inline-start:2px}
+  .dots i{font-style:normal;animation:dot 1.2s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+
+  /* info rows */
+  .rows{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:2px 16px;margin:0 0 12px;text-align:start}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;font-size:15.5px}
+  .row+.row{border-top:1px solid var(--line)}
+  .row > span:first-child{color:var(--mist)}
+  .row b{display:flex;align-items:center;gap:7px;font-size:17px}
+  .rows.gold{border-color:rgba(242,193,78,.35);background:rgba(242,193,78,.06)}
+
+  /* progress of a split order: what is already charged, what is left */
+  .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 14px}
+  .bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .6s ease}
+
+  /* guide (real sequence → numbered) */
+  .guide{text-align:start;background:rgba(242,193,78,.06);border:1px solid rgba(242,193,78,.30);border-radius:16px;padding:16px;margin:0 0 14px}
+  .guide .t{font-weight:600;color:var(--gold);margin:0 0 10px;font-size:16px}
+  .guide ol{margin:0;padding:0;list-style:none;counter-reset:g}
+  .guide li{counter-increment:g;position:relative;padding:0 34px 0 0;margin:0 0 10px;font-size:15px;line-height:1.7}
+  .guide li::before{content:counter(g);position:absolute;right:0;top:1px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    font-size:13px;font-weight:600;background:rgba(242,193,78,.16);color:var(--gold)}
+  .guide .note{display:block;margin-top:4px;font-size:14px;color:#F6DE9C}
+
+  /* link step */
+  .timer{display:flex;align-items:center;gap:14px;text-align:start;background:rgba(0,0,0,.22);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;margin:0 0 12px;transition:border-color .3s}
+  .timer .ring{--p:100;--c:var(--mint);width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.07) 0);position:relative}
+  .timer .ring::before{content:'';position:absolute;inset:4px;border-radius:50%;background:#071C18}
+  .timer .ring span{position:relative;font-size:21px;font-weight:600;color:var(--c)}
+  .timer .txt{flex:1;font-size:14.5px;line-height:1.55;color:var(--mist)}
+  .timer .renew{flex:none;align-self:center;border:1px solid var(--line2);background:var(--surface2);color:var(--text);font:inherit;font-size:13.5px;font-weight:500;
+    padding:8px 10px;border-radius:12px;cursor:pointer;white-space:nowrap}
+  .timer{flex-wrap:wrap}
+  .timer .renew{flex-basis:100%;min-height:42px}
+  .timer .renew:disabled{opacity:.5;cursor:default}
+  .timer .txt b{display:block;color:var(--text);font-size:16px;font-weight:600}
+  .timer.warn2{border-color:rgba(242,193,78,.55)}.timer.warn2 .ring{--c:var(--gold)}
+  .timer.late{border-color:rgba(255,122,107,.6)}.timer.late .ring{--c:var(--alert)}
+  .alt-ways{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .lbl{margin:0 0 8px;color:var(--mist);font-size:14.5px}
+  .linkbox{background:rgba(0,0,0,.3);border:1px dashed var(--line2);border-radius:12px;padding:12px;font-size:14px;direction:ltr;word-break:break-all;user-select:all;-webkit-user-select:all}
+  #qr{background:#fff;border-radius:16px;padding:12px;display:inline-block;width:min(210px,58vw)}
+  #qr svg{width:100%;height:auto;display:block}
+  #lnk{transition:opacity .2s}
+  #lnk.stale a.btn{background:var(--surface2);color:var(--mist);pointer-events:none}
+  #lnk.stale .linkbox,#lnk.stale #qr{filter:blur(5px);opacity:.35;user-select:none;-webkit-user-select:none;pointer-events:none}
+  #lnk.stale button{opacity:.4;pointer-events:none}
+
+  /* verification options */
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:14px;margin-top:10px;border-radius:16px;cursor:pointer;
+    background:var(--surface2);border:1px solid var(--line2);color:var(--text);font:inherit;transition:border-color .15s,background .15s}
+  .opt:active{background:#14392F;border-color:var(--mint)}
+  .opt .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:rgba(63,224,197,.10)}
+  .opt .t{flex:1;min-width:0}
+  .opt .t b{display:block;font-size:16px;font-weight:500}
+  .opt .t span{display:block;direction:ltr;unicode-bidi:isolate;text-align:right;color:var(--mint);font-size:14.5px;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis}
+  .opt .arr{color:var(--mist);font-size:22px;line-height:1}
+  .dest{display:inline-block;direction:ltr;color:var(--mint);font-weight:500;font-size:16.5px;letter-spacing:.5px;background:rgba(63,224,197,.08);
+    border:1px solid var(--line2);border-radius:var(--r-chip);padding:4px 12px;margin:4px 0 14px}
+
+  input{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(0,0,0,.3);color:var(--text);
+    font:inherit;font-size:24px;font-weight:600;text-align:center;direction:ltr;letter-spacing:8px;outline:none;transition:border-color .15s,box-shadow .15s}
+  input::placeholder{color:rgba(139,174,166,.45)}
+  input[type=password]{letter-spacing:2px;font-size:18px}
+  input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(63,224,197,.14)}
+
+  /* account + result */
+  .acctimg{display:block;width:100%;border-radius:16px;margin:4px 0 12px;border:1px solid var(--line2);background:#fff}
+  .result{margin:6px 0 4px}
+  .result .big{font-size:52px;font-weight:700;line-height:1;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
+  .result .who{color:var(--mist);font-size:15px;margin-top:8px}
+  .proof{width:100%;max-width:360px;border-radius:16px;margin:14px 0 6px;border:1px solid var(--line2)}
+  .seal{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(63,224,197,.12);border:1px solid var(--line2);color:var(--mint);font-size:30px}
+  .seal.warn{background:rgba(242,193,78,.10);border-color:rgba(242,193,78,.4);color:var(--gold)}
+  .seal.bad{background:rgba(255,122,107,.10);border-color:rgba(255,122,107,.4);color:var(--alert)}
+
+  /* wallet / InstaPay payment */
+  .seg{display:flex;gap:4px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 16px}
+  .seg button{flex:1;border:0;border-radius:11px;padding:11px 6px;font:inherit;font-weight:500;font-size:15px;background:transparent;color:var(--mist);cursor:pointer}
+  .seg button.on{background:var(--mint);color:var(--mint-ink);font-weight:600}
+  .form{text-align:start}
+  .form .lbl{margin:16px 0 8px;color:var(--text);font-weight:500}
+  .form input{font-size:20px;letter-spacing:2px}
+  label.pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px;border-radius:14px;border:1.5px dashed var(--line2);
+    background:rgba(255,255,255,.03);color:var(--text);font-weight:500;cursor:pointer}
+  #vfi{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:14px;margin:10px 0 0;background:rgba(255,255,255,.04)}
+
+  .foot{text-align:center;color:var(--mist);font-size:12.5px;margin-top:20px;opacity:.7}
+  .enter{animation:enter .35s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.enter,.brand img,.coin{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img class="logo" src="logo.jpg" alt="حلواني ستور" width="84" height="84">
+  </header>
+
+  <section class="ticket empty" id="ticket" aria-label="طلبك">
+    <div class="t-main">
+      <div class="t-coins"><span class="coin"></span><div><div class="t-amount num" id="tAmount">000</div><div class="t-unit">عملة تيك توك</div></div></div>
+      <div class="t-price" id="tPrice"><b class="num">0000</b>جنيه</div>
+    </div>
+    <div class="t-cut"></div>
+    <ol class="track" id="track"><li>الدفع</li><li>الدخول</li><li>التأكيد</li><li>الشحن</li></ol>
+  </section>
+
+  <main class="panel" id="box" aria-live="polite"><div class="loader"><i></i><i></i><i></i></div></main>
+  <p class="foot">حلواني ستور · الشحن مباشر على حسابك</p>
+</div>
+<script>
+// ===== CONFIG (anon key is public, safe in the browser) =====
+const SUPABASE_URL = 'https://yigedrshfiftehckksil.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
+const WHATSAPP = '20XXXXXXXXXX';
+// ============================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const qs = new URLSearchParams(location.search);
+const ORDER = qs.get('order'), TOKEN = qs.get('t');
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => Number(n||0).toLocaleString('en');
+let lastKey = '';
+const QR_TTL = 45;            // seconds — must match the worker's QR_REFRESH_SEC
+let qrDeadline = 0;           // when the current TikTok link expires (local clock)
+
+// the 4 stages on the ticket: payment → login → confirm → top-up
+function steps(n){ [...$('track').children].forEach((li,i)=>{ li.classList.toggle('done', i+1<n); li.classList.toggle('now', i+1===n); }); }
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true});}
+// "…" at the end of a waiting title becomes three dots that blink evenly, like the loader
+function show(html){ const b=$('box'); b.innerHTML=html.replace(/…(<\/p>)/g,'<span class="dots"><i>.</i><i>.</i><i>.</i></span>$1'); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); coinSync(); }
+const LOADER='<div class="loader" role="status" aria-label="جاري التحميل"><i></i><i></i><i></i></div>';
+// every turning coin starts from the same moment → they all turn together, never out of step
+function coinSync(){ requestAnimationFrame(()=>{ try{ document.getAnimations().forEach(a=>{ if(a.animationName==='coinSpin'||a.animationName==='dot') a.startTime=0; }); }catch{} }); }
+const waLink=(msg)=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg+' '+ORDER)}`;
+const M = {
+  phone:    { ic:'📱', t:'كود على رقم الموبايل' },
+  email:    { ic:'✉️', t:'كود على الإيميل' },
+  password: { ic:'🔒', t:'كلمة سر تيك توك' },
+};
+// a split order: some of the coins are already in the customer's account, the rest are still on the way
+function part(o){
+  const c=Number(o.charged_coins||0), t=Number(o.coins||0);
+  return (c>0 && c<t) ? { c, left:t-c, pct:Math.max(4,Math.min(100,Math.round(c/t*100))) } : null;
+}
+const PROG = (p) => `<div class="rows gold">
+    <div class="row"><span>اتشحنلك ✓</span><b class="gold"><span class="coin sm"></span><span class="num">${fmt(p.c)}</span></b></div>
+    <div class="row"><span>لسه بنكمّل الباقي</span><b><span class="coin sm"></span><span class="num">${fmt(p.left)}</span></b></div>
+  </div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>`;
+const COMEBACK = `<div class="guide">
+  <p class="t">اعمل الخطوات دي بالترتيب</p>
+  <ol>
+    <li>دوس على الزرار اللي تحت، هيفتحلك <b>تيك توك</b>.</li>
+    <li>في تيك توك دوس <b>«نعم، أنا»</b>.</li>
+    <li><b>ارجع هنا تاني:</b> افتح الشات اللي بعتنالك فيه اللينك، ودوس على <b>نفس اللينك</b>.</li>
+  </ol>
+  <span class="note">ممكن نطلب منك هنا كود تحقق يوصلك على موبايلك أو إيميلك.</span>
+</div>`;
+
+const BACKBTN=`<button class="btn quiet" onclick="goBack()">اخترت غلط؟ ارجع واختار طريقة تانية</button>`;
+let goingBack=0;               // customer pressed "back" → wait for the worker to bring the choices back
+async function goBack(){
+  goingBack=Date.now(); fastUntil=goingBack+15000;
+  show(LOADER+'<p class="h">بنرجعك للاختيارات…</p>');
+  await sb.rpc('tiktok_verify_back',{p_id:ORDER,p_token:TOKEN});
+}
+let switching=false;           // customer chose "another account" → keep the spinner until the new login starts
+let codeSentAt=0, sentAttempt=0, curAttempt=0;
+function render(o){
+  if(codeSentAt){
+    if(o.status==='verify_code' && Number(o.verify_attempt||0)<=sentAttempt && Date.now()-codeSentAt<30000) return; // still checking
+    codeSentAt=0; lastKey='';
+  }
+  // after a tap, keep the spinner until the worker moves on (never redraw the old buttons → no double taps)
+  if(choosing){ if(o.status==='verify_choose' && Date.now()-choosing<20000) return; choosing=0; lastKey=''; }
+  if(confirming){ if(o.status==='confirm_account' && Date.now()-confirming<20000) return; confirming=0; lastKey=''; }
+  curAttempt=Number(o.verify_attempt||0);
+  if(goingBack){ if(o.status==='verify_code' && Date.now()-goingBack<12000) return; goingBack=0; lastKey=''; }
+  if(paused && !['done','cancelled','needs_review','recharging'].includes(o.status)) return; // keep the "stopped" screen
+  if(switching && o.status==='confirm_account') return;
+  if(o.status!=='confirm_account') switching=false;
+  // resend timer changes do NOT redraw the screen (that wiped the half-typed code) → adjust it in place
+  if(o.status==='verify_code' && o.resend_left!=null){
+    const d=Date.now()+Number(o.resend_left)*1000;
+    if(Math.abs(d-resendDeadline)>1500 && !resending) resendDeadline=d;
+  }
+  if(vfEditing && o.status==='pending_payment') return;      // customer is filling the payment form → don't wipe it
+  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,o.qr_link,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
+  if(key===lastKey) return; lastKey=key;
+  switch(o.status){
+    case 'pending_payment':
+      steps(1);
+      if(o.pay_method==='vfcash'){ vfScreen(o); break; }
+      show(`${LOADER}<p class="h">مستنيين تأكيد الدفع</p><p class="p">لو دفعت والصفحة فضلت كده أكتر من دقيقتين، كلّمنا واتساب.</p>`); break;
+    case 'paid': case 'processing':
+      steps(2);
+      show(`${LOADER}<p class="h ok">وصلنا الدفع</p>
+        ${o.coins_ordered?`<div class="rows gold"><div class="row"><span>وصلنا منك</span><b><span class="num">${fmt(o.price_egp)}</span> جنيه</b></div><div class="row"><span>هيتشحنلك</span><b class="gold"><span class="coin sm"></span><span class="num">${fmt(o.coins)}</span></b></div></div>`:''}
+        <p class="p">بنجهّزلك لينك الدخول. ثواني ومتقفلش الصفحة.</p>`); break;
+    case 'qr_ready':
+      steps(2);
+      qrDeadline = Date.now() + Math.max(0, QR_TTL - Number(o.qr_age || 0)) * 1000;
+      show(`<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${QR_TTL}</span></div>
+          <div class="txt" id="ttxt"></div>
+          <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
+        ${COMEBACK}
+        <div id="lnk">
+          <a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>
+          <div class="alt-ways">
+            <p class="lbl">أو انسخ اللينك وافتحه:</p>
+            <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
+            <button class="btn alt" id="cpy" onclick="copyLink(this)">نسخ اللينك</button>
+            <p class="lbl" style="margin-top:18px">أو صوّر الكود ده من موبايل تاني:</p>
+            <div id="qr">${qrSvg(o.qr_link)}</div>
+          </div>
+        </div>
+`);
+      refreshing=0; tick(); break;
+    case 'qr_scanned':
+      steps(2); show(`${LOADER}<p class="h">دوس <span class="ok">«نعم، أنا»</span> في تيك توك</p><p class="p">وبعدها ارجع للصفحة دي تاني.</p>`); break;
+    case 'verify_choose': {
+      steps(3);
+      const h=o.verify_hints||{};
+      show(`<p class="h">تيك توك عايز يتأكد إنه انت</p><p class="p">اختار هنبعتلك الكود على إيه:</p>`+
+        (o.verify_methods||[]).map(m=>`<button class="opt" onclick="chooseMethod('${esc(m)}')">
+          <span class="ic">${(M[m]||{}).ic||'🔐'}</span>
+          <span class="t"><b>${(M[m]||{}).t||esc(m)}</b>${h[m]?`<span>${esc(h[m])}</span>`:''}</span>
+          <span class="arr">‹</span></button>`).join('')); break;
+    }
+    case 'verify_code': {
+      steps(3);
+      const dest=o.verify_sent_to||(o.verify_hints||{})[o.verify_kind]||'';
+      show(o.code_pending ? `${LOADER}<p class="h">بندخل الكود…</p>`
+        : o.verify_kind==='password'
+        ? `<p class="h">اكتب كلمة سر تيك توك</p><input id="code" type="password" placeholder="كلمة السر" autocomplete="current-password"><button class="btn" onclick="sendCode()">تأكيد</button><p class="err" id="ce">${o.verify_error?'كلمة السر غلط. اكتبها تاني.':''}</p>${BACKBTN}`
+        : `<p class="h">اكتب الكود اللي وصلك</p>
+           ${dest?`<p class="p" style="margin:0">اتبعت على ${o.verify_kind==='email'?'الإيميل':'الرقم'}:</p><span class="dest">${esc(dest)}</span>`:''}
+           <input id="code" inputmode="numeric" pattern="[0-9]*" lang="en" dir="ltr" autocomplete="one-time-code" maxlength="8" placeholder="••••••"><button class="btn" onclick="sendCode()">تأكيد</button><p class="err" id="ce">${o.verify_error?'الكود غلط أو انتهى. اكتبه تاني أو اطلب كود جديد.':''}</p>
+           <button class="btn alt" id="rs" onclick="resend()" disabled>إعادة إرسال الكود</button>
+           ${BACKBTN}`);
+      resendDeadline = o.resend_left!=null ? Date.now()+Number(o.resend_left)*1000 : 0;
+      tick();
+      break;
+    }
+    case 'confirm_account': {
+      steps(3); lastBalance=o.tiktok_balance; lastUser=o.tiktok_username||'';
+      const p=part(o);
+      show(`<p class="h">ده حسابك؟</p>
+        ${o.account_image?`<img class="acctimg" src="${esc(o.account_image)}" alt="حسابك على تيك توك">`:''}
+        <div class="rows">
+          <div class="row"><span>اليوزر</span><b dir="ltr">${esc(o.tiktok_username||'?')}</b></div>
+          ${o.tiktok_balance!=null?`<div class="row"><span>رصيدك دلوقتي</span><b class="gold"><span class="coin sm"></span><span class="num">${fmt(o.tiktok_balance)}</span></b></div>`:''}
+        </div>
+        ${o.coins?`<div class="rows gold">${p?`<div class="row"><span>اتشحنلك قبل كده ✓</span><b class="num">${fmt(p.c)}</b></div>`:''}<div class="row"><span>${p?'الباقي هيتشحن عليه':'هيتشحن عليه'}</span><b class="gold" style="font-size:20px"><span class="coin sm"></span><span class="num">+${fmt(p?p.left:o.coins)}</span></b></div></div>`:''}
+        <button class="btn" onclick="confirmAcct(true)">أيوه، اشحن على الحساب ده</button>
+        <button class="btn ghost" onclick="notMine()">لا، ده مش حسابي</button>`); break;
+    }
+    case 'recharging': {
+      steps(4);
+      const p=part(o);
+      show(p ? `${LOADER}<p class="h">جاري شحن الباقي…</p>${PROG(p)}<p class="p">اتشحنلك جزء من الطلب، ولسه بنكمّل الباقي. متقفلش الصفحة.</p>`
+             : `${LOADER}<p class="h">جاري الشحن…</p><p class="p">متقفلش الصفحة، دي آخر خطوة.</p>`);
+      break;
+    }
+    case 'done':
+      steps(5);
+      show(`<div class="seal">✓</div><p class="h ok" style="margin-bottom:12px">اتشحن بنجاح</p>
+        <div class="result"><div class="big"><span class="coin"></span><span class="num" id="cnt">+0</span></div>
+        ${o.tiktok_username?`<div class="who">على حساب <b dir="ltr">${esc(o.tiktok_username)}</b></div>`:''}</div>
+        ${o.tiktok_balance!=null&&o.balance_after!=null?`<div class="rows" style="margin-top:16px"><div class="row"><span>رصيدك قبل</span><b class="num">${fmt(o.tiktok_balance)}</b></div><div class="row"><span>رصيدك دلوقتي</span><b class="gold"><span class="coin sm"></span><span class="num">${fmt(o.balance_after)}</span></b></div></div>`:''}
+        ${o.result_image?`<img class="proof" src="${esc(o.result_image)}" alt="إثبات الشحن">`:''}
+        <p class="p" style="margin-top:12px">شكراً إنك اخترت حلواني ستور.</p>`);
+      countUp($('cnt'), Number(o.coins||0)); break;
+    case 'cancelled':
+      steps(0); show(`<div class="seal warn">!</div><p class="h">الطلب ده اتلغى</p><p class="p">مفيش أي فلوس اتخصمت. لو عايز تبدأ من جديد كلّمنا واتساب.</p><a class="btn wa" href="https://wa.me/${WHATSAPP}">كلّمنا واتساب</a>`); break;
+    case 'failed': {
+      if(o.need_id){ steps(2);
+        show(`<div class="seal warn">🪪</div><p class="h">وثّق حسابك على تيك توك</p>
+        <p class="p">تيك توك وقّف الشحن على حسابك لحد ما توثّق هويتك. دي خطوة روتينية بتتعمل مرة واحدة بس، ومتسحبش منك أي فلوس.</p>
+        <div class="guide"><p class="t">خطوات التوثيق من أبلكيشن تيك توك</p><ol>
+          <li>افتح <b>تيك توك</b> على حسابك.</li>
+          <li>ادخل على <b>الملف الشخصي</b>، ودوس على <b>التلات شرط ☰</b> فوق.</li>
+          <li>دوس على <b>«الرصيد»</b> (Balance).</li>
+          <li>دوس على علامة <b>الإعدادات ⚙️</b> فوق على الشمال.</li>
+          <li>اختار <b>«التحقق من الهوية»</b>.</li>
+          <li>صوّر <b>البطاقة وش وضهر</b>، أو رخصة القيادة، أو جواز السفر، وكمّل لحد ما يخلص.</li>
+        </ol><span class="note">بعد ما التوثيق يخلص ارجع للصفحة دي ودوس الزرار اللي تحت.</span></div>
+        <button class="btn" onclick="retry()">وثّقت، كمّل الشحن</button>
+        <a class="btn alt" href="${waLink('توثيق هوية تيك توك')}">محتاج مساعدة؟ واتساب</a>`); break; }
+      const p=part(o);
+      steps(p?4:2);
+      show(p ? `<div class="seal warn">⏳</div><p class="h">اتشحنلك ${fmt(p.c)} عملة ✓</p>${PROG(p)}<p class="p">الباقي لسه ما اتشحنش، وفلوسك محفوظة. دوس «كمّل الشحن» وهنكمّل من حيث وقفنا.</p><button class="btn" onclick="retry()">كمّل الشحن</button><a class="btn alt" href="${waLink('شحن تيك توك')}">كلّمنا واتساب</a>`
+             : `<div class="seal bad">!</div><p class="h">الدخول ما كملش</p><p class="p">فلوسك محفوظة ومتسحبش منها حاجة. جرّب تاني، ولو المشكلة فضلت كلّمنا.</p><button class="btn" onclick="retry()">حاول تاني</button><a class="btn alt" href="${waLink('شحن تيك توك')}">كلّمنا واتساب</a>`);
+      break;
+    }
+    case 'needs_review': {
+      steps(4);
+      const p=part(o);
+      show(p ? `<div class="seal warn">⏳</div><p class="h">اتشحنلك ${fmt(p.c)} عملة ✓</p>${PROG(p)}<p class="p">فريقنا بيكمّل الباقي دلوقتي وهنكلّمك حالاً. متعملش طلب جديد.</p><a class="btn wa" href="${waLink('شحن تيك توك')}">كلّمنا واتساب</a>`
+             : `<div class="seal warn">⏳</div><p class="h">طلبك بيتراجع</p><p class="p">فريقنا بيراجعه دلوقتي وهنكلّمك حالاً. متعملش طلب جديد.</p><a class="btn wa" href="${waLink('شحن تيك توك')}">كلّمنا واتساب</a>`);
+      break;
+    }
+  }
+}
+// done screen: the coins count up once
+function countUp(el, to){
+  if(!el) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent='+'+fmt(to); return; }
+  const t0=performance.now(), d=900;
+  const step=(t)=>{ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent='+'+fmt(Math.round(to*e)); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+let fastUntil=0, choosing=0, confirming=0, refreshing=0;   // fast polling window + "tap already sent" flags
+
+// ===== Mobile wallet / InstaPay: send the money, then tell us the sender + a screenshot (both required) =====
+// The screenshot is only for our team; the order starts only when the real SMS reaches our phone and adds up.
+let vfEditing=false, vfImg='';
+function vfScreen(o){
+  const amt=fmt(o.price_egp), num=o.vf_number||'';
+  if(o.pay_submitted){
+    fastUntil=Date.now()+60000;
+    const late=Number(o.pay_wait||0)>180;
+    show(`${LOADER}<p class="h">بنتأكد من التحويل</p>
+      <p class="p">أول ما رسالة التحويل توصلنا هنبدأ الشحن لوحده. متقفلش الصفحة.</p>
+      <div class="rows"><div class="row"><span>المبلغ</span><b><span class="num">${amt}</span> جنيه</b></div><div class="row"><span>${o.pay_ipa?'من إنستاباي':'من رقم'}</span><b dir="ltr">${esc(o.pay_ipa||o.pay_phone||'')}</b></div></div>
+      ${late?`<p class="err">لسه ما وصلناش تحويل بالمبلغ ده ${o.pay_ipa?'من اليوزر ده':'من الرقم ده'}. لو حوّلت من ${o.pay_ipa?'يوزر':'رقم'} تاني عدّل البيانات، أو كلّمنا واتساب.</p>
+        <button class="btn alt" onclick="vfEdit()">تعديل الرقم أو الصورة</button>
+        <a class="btn ghost" href="${waLink('دفع محفظة')}">كلّمنا واتساب</a>`:''}`);
+    return;
+  }
+  vfForm(amt, num, o.pay_phone||'', o.vf_provider);
+}
+function vfEdit(){ vfEditing=true; const o=window._lastOrder||{}; if(o.pay_ipa) vfCh='instapay'; vfForm(fmt(o.price_egp), o.vf_number||'', o.pay_phone||'', o.vf_provider); }
+// how the customer pays: 'wallet' (any mobile wallet → our wallet number) or 'instapay' (InstaPay app → our InstaPay number)
+let vfCh='wallet';
+function vfSetCh(c){ vfCh=c; const o=window._lastOrder||{}; vfForm(fmt(o.price_egp), o.vf_number||'', o.pay_phone||'', o.vf_provider); }
+function vfForm(amt, num, phone, prov){
+  vfEditing=true; vfImg='';
+  const o=window._lastOrder||{}, ipNum=o.ip_number||'', ways=o.pay_opts||'wallet,instapay';
+  const walletOk=ways.includes('wallet')||!ipNum;      // InstaPay-only link → straight to InstaPay
+  if(!ipNum) vfCh='wallet'; else if(!walletOk) vfCh='instapay';
+  const ip=vfCh==='instapay', orange=prov==='orange', to=ip?ipNum:num;
+  $('box').innerHTML=`<div class="form">
+    ${ipNum&&walletOk?`<div class="seg" role="tablist"><button class="${ip?'':'on'}" onclick="vfSetCh('wallet')">محفظة موبايل</button><button class="${ip?'on':''}" onclick="vfSetCh('instapay')">إنستاباي</button></div>`:''}
+    <p class="h" style="text-align:center">ادفع ${ip?'بإنستاباي':orange?'بأورنج كاش':'بفودافون كاش'}</p>
+    ${!ip&&orange?'<p class="p" style="text-align:center">تقدر تحوّل من أي محفظة على الرقم ده.</p>':''}
+    ${ip?'<p class="p" style="text-align:center">من أبلكيشن إنستاباي: تحويل ← رقم موبايل.</p>':''}
+    <div class="rows gold">
+      <div class="row"><span>حوّل مبلغ</span><b class="gold" style="font-size:20px"><span class="num">${amt}</span> جنيه</b></div>
+      <div class="row"><span>على رقم</span><b dir="ltr" class="num">${esc(to)}</b></div>
+    </div>
+    <button class="btn alt" onclick="copyTxt('${esc(to)}',this)">نسخ الرقم</button>
+    <p class="p" style="margin:16px 0 0">حوّل <b style="color:var(--text)">نفس المبلغ بالظبط</b>، وبعدها:</p>
+    ${ip?`<p class="lbl">1. اليوزر بتاعك على إنستاباي</p>
+    <input id="vfu" lang="en" dir="ltr" maxlength="50" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@instapay" value="${esc(o.pay_ipa||'')}" oninput="vfCheck()" style="letter-spacing:.5px;font-size:18px">
+    <p class="p" style="margin:6px 0 0;font-size:13px">هتلاقيه في أبلكيشن إنستاباي تحت اسمك (بينتهي بـ @instapay).</p>`
+    :`<p class="lbl">1. الرقم اللي حوّلت منه</p>
+    <input id="vfp" inputmode="tel" lang="en" dir="ltr" maxlength="14" placeholder="01xxxxxxxxx" value="${esc(phone)}" oninput="vfCheck()">`}
+    <p class="lbl">2. صورة (سكرين) من رسالة التحويل</p>
+    <label class="pick" id="vfl"><span>اختار الصورة</span><input id="vff" type="file" accept="image/*" hidden onchange="vfPick(this)"></label>
+    <img id="vfi" alt="">
+    <button class="btn" id="vfs" onclick="vfSend()" disabled>أنا حوّلت</button>
+    <p class="err" id="vfe"></p></div>`;  coinSync();
+}
+function copyTxt(t,b){navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='اتنسخ ✓';setTimeout(()=>b.textContent=o,1500);}).catch(()=>{});}
+function vfPhone(){ let p=($('vfp')?.value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''); if(/^20\d{10}$/.test(p)) p=p.slice(1); return p; }
+function vfIpa(){ let u=($('vfu')?.value||'').toLowerCase().replace(/\s/g,''); if(u&&!u.includes('@')) u+='@instapay'; return u; }
+const vfIpaOk=(u)=>/^[a-z0-9._-]{2,40}@instapay$/.test(u);
+function vfCheck(){ const ok=($('vfu')?vfIpaOk(vfIpa()):/^01[0125]\d{8}$/.test(vfPhone())) && !!vfImg; const b=$('vfs'); if(b) b.disabled=!ok; }
+// shrink the photo on the phone (max 1100px, jpeg) so it uploads in a second
+function vfPick(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  $('vfl').firstChild.textContent='بنجهّز الصورة…';
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1, 1100/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    let q=.75; vfImg=c.toDataURL('image/jpeg',q); while(vfImg.length>650000&&q>.3){ q-=.15; vfImg=c.toDataURL('image/jpeg',q); }
+    const i=$('vfi'); i.src=vfImg; i.style.display='block'; $('vfl').firstChild.textContent='غيّر الصورة'; vfCheck();
+  };
+  im.onerror=()=>{ $('vfl').firstChild.textContent='اختار الصورة'; $('vfe').textContent='الصورة دي مش راضية تفتح. جرّب صورة تانية.'; };
+  im.src=url;
+}
+let vfSending=false;
+async function vfSend(){
+  if(vfSending) return;
+  const ipMode=!!$('vfu'), p=ipMode?null:vfPhone(), u=ipMode?vfIpa():null;
+  if(ipMode && !vfIpaOk(u)){ $('vfe').textContent='اكتب اليوزر بتاعك على إنستاباي صح (زي name@instapay).'; return; }
+  if(!ipMode && !/^01[0125]\d{8}$/.test(p)){ $('vfe').textContent='اكتب رقم الموبايل اللي حوّلت منه صح (11 رقم).'; return; }
+  if(!vfImg){ $('vfe').textContent='لازم تختار صورة التحويل.'; return; }
+  vfSending=true; const b=$('vfs'); b.disabled=true; b.textContent='بنبعت…';
+  const{data,error}=await sb.rpc('tiktok_vf_submit',{p_id:ORDER,p_token:TOKEN,p_phone:p,p_proof:vfImg,p_ipa:u});
+  vfSending=false;
+  if(error||!data||!data.ok){
+    b.disabled=false; b.textContent='أنا حوّلت';
+    $('vfe').textContent = data&&data.error==='bad_ipa'?'اليوزر مش صحيح.':data&&data.error==='bad_phone'?'الرقم مش صحيح.':data&&data.error==='bad_proof'?'الصورة كبيرة أو مش صورة. جرّب تاني.':'حصلت مشكلة. جرّب تاني.';
+    return;
+  }
+  vfEditing=false; lastKey=''; fastUntil=Date.now()+60000; poll();
+}
+// customer wants a fresh TikTok link (late, slow internet…) → the worker opens a new one with a full 45s
+async function newLink(){
+  if(refreshing) return;
+  refreshing=Date.now(); fastUntil=refreshing+30000;
+  const b=$('newlink'); if(b){ b.disabled=true; b.textContent='بيتجدد…'; }
+  tick();                                   // lock the old link right away
+  const{error,data}=await sb.rpc('tiktok_qr_refresh',{p_id:ORDER,p_token:TOKEN});
+  if(error||data===false){ refreshing=0; if(b){ b.disabled=false; b.textContent='↻ لينك جديد'; } }
+  poll();
+}
+async function chooseMethod(m){
+  if(choosing) return;
+  choosing=Date.now(); fastUntil=choosing+30000;
+  show(LOADER+'<p class="h">بنبعتلك الكود…</p>');
+  const{error}=await sb.rpc('tiktok_submit_verify_method',{p_id:ORDER,p_token:TOKEN,p_method:m});
+  if(error){ choosing=0; lastKey=''; }
+  poll();
+}
+async function sendCode(){
+  const inp=$('code'); const c=inp.type==='password'?inp.value.trim():enDigits(inp.value).replace(/\s/g,'');
+  if(inp.type!=='password'&&!/^\d{4,8}$/.test(c)){$('ce').textContent='الكود أرقام بس.';return;}
+  if(!c) return;
+  fastUntil=Date.now()+30000;
+  const pw=inp.type==='password';
+  show(`${LOADER}<p class="h">بندخل ${pw?'كلمة السر':'الكود'}…</p><p class="p">ثواني ومتقفلش الصفحة.</p>`);
+  const{error}=await sb.rpc('tiktok_submit_verify_code',{p_id:ORDER,p_token:TOKEN,p_code:c});
+  poll();
+  if(error){ codeSentAt=0; lastKey=''; return; }
+  sentAttempt=curAttempt; codeSentAt=Date.now();
+}
+async function confirmAcct(ok){
+  // show the spinner immediately and ignore extra taps until the worker answers
+  if(confirming) return;
+  confirming=Date.now(); fastUntil=confirming+30000;
+  show(LOADER+'<p class="h">بنبدأ الشحن…</p><p class="p">ثواني ومتقفلش الصفحة.</p>');
+  const{error}=await sb.rpc('tiktok_confirm_account',{p_id:ORDER,p_token:TOKEN,p_ok:ok});
+  if(error){ confirming=0; lastKey=''; }
+  poll();
+}
+function notMine(){
+  show(`<p class="h">تحب تعمل إيه؟</p>
+    <p class="p">مفيش أي حاجة اتخصمت لحد دلوقتي.</p>
+    <button class="btn" onclick="switchAcct()">اشحن على حساب تاني</button>
+    <p class="p" style="margin:8px 0 6px;font-size:13.5px">هيطلعلك لينك جديد، سجّل بيه من الحساب اللي عايز تشحنه.</p>
+    <button class="btn ghost" onclick="pauseNow()">وقّف دلوقتي</button>
+    <p class="p" style="margin:8px 0 6px;font-size:13.5px">اللينك هيفضل شغال، افتحه تاني وقت ما تحب وهنكمّل.</p>
+    <button class="btn quiet" onclick="lastKey='';poll()">رجوع</button>`);
+}
+async function switchAcct(){
+  show(LOADER+'<p class="h">بنجهّزلك لينك جديد…</p><p class="p">ثواني ومتقفلش الصفحة.</p>');
+  switching=true; lastKey=''; fastUntil=Date.now()+30000;
+  await sb.rpc('tiktok_switch_account',{p_id:ORDER,p_token:TOKEN});
+}
+// "stop for now": the session on our side closes, but the link stays valid (opening it again restarts)
+let paused=false;
+let lastBalance=null, lastUser='';
+const PAUSED_HTML=()=>`<div class="seal">✋</div><p class="h">تمام، وقّفنا</p>
+  <div class="rows">
+    <div class="row"><span>الشحن</span><b>لسه ما شحناش حاجة</b></div>
+    ${lastBalance!=null?`<div class="row"><span>رصيدك${lastUser?` (<span dir="ltr">${esc(lastUser)}</span>)`:''}</span><b class="gold"><span class="coin sm"></span><span class="num">${fmt(lastBalance)}</span></b></div>`:''}
+  </div>
+  <p class="p">ولا عملة اتضافت ومفيش أي حاجة اتخصمت. <b style="color:var(--text)">اللينك لسه شغال</b>: افتحه تاني من الشات وقت ما تحب وهنكمّل.</p>
+  <button class="btn" onclick="resume()">كمّل الشحن دلوقتي</button>`;
+async function pauseNow(){
+  paused=true; show(PAUSED_HTML());
+  await sb.rpc('tiktok_pause',{p_id:ORDER,p_token:TOKEN});
+}
+function resume(){ paused=false; lastKey=''; show(LOADER+'<p class="h">بنجهّزلك لينك الدخول…</p>'); ping(true); poll(); }
+async function retry(){ show(LOADER+'<p class="h">بنبدأ من جديد…</p>'); await sb.rpc('tiktok_retry',{p_id:ORDER,p_token:TOKEN}); lastKey=''; fastUntil=Date.now()+20000; poll(); }
+function copyLink(b){if($('lnk')?.classList.contains('stale')) return;const t=$('lk')?.textContent||'';navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='اتنسخ ✓';setTimeout(()=>{ if(!$('lnk')?.classList.contains('stale')) b.textContent=o; },1500);}).catch(()=>{});}
+
+// countdown on the TikTok link (ticks locally, re-synced every time a new link arrives)
+let resendDeadline=0, resending=false;
+async function resend(){
+  const b=$('rs'); if(!b||b.disabled) return;
+  resending=true; b.disabled=true; b.textContent='بنبعت كود جديد…'; fastUntil=Date.now()+15000;
+  await sb.rpc('tiktok_verify_resend',{p_id:ORDER,p_token:TOKEN});
+  setTimeout(()=>{ resending=false; },8000);
+}
+function tick(){
+  const rs=$('rs');
+  if(rs && !resending){
+    const l=Math.max(0,Math.ceil((resendDeadline-Date.now())/1000));
+    rs.disabled = l>0;
+    rs.textContent = l>0 ? `إعادة إرسال الكود بعد ${l} ثانية` : 'الكود موصلش؟ ابعت كود جديد';
+  }
+  const el=$('timer'); if(!el) return;
+  const left=Math.max(0,Math.ceil((qrDeadline-Date.now())/1000));
+  $('tsec').textContent=left;
+  el.querySelector('.ring').style.setProperty('--p', Math.round(left/QR_TTL*100));
+  el.classList.toggle('warn2', left<=15 && left>5);
+  el.classList.toggle('late', left<=5);
+  if(refreshing && Date.now()-refreshing>20000){        // no new link came → let them press again
+    refreshing=0; const b=$('newlink'); if(b){ b.disabled=false; b.textContent='↻ لينك جديد'; }
+  }
+  // old link expired / new one requested → lock the open + copy buttons until the new link arrives
+  const stale = left===0 || !!refreshing, box=$('lnk');
+  if(box && box.classList.contains('stale')!==stale){
+    box.classList.toggle('stale', stale);
+    $('tlink').textContent = stale ? 'استنى اللينك الجديد…' : 'افتح تيك توك';
+    const c=$('cpy'); if(c){ c.disabled=stale; c.textContent = stale ? 'استنى اللينك الجديد…' : 'نسخ اللينك'; }
+  }
+  $('ttxt').innerHTML = left>0
+    ? `<b>اللينك شغال ${left} ثانية</b>دوس عليه قبل ما يخلص`
+    : `<b>بنجددلك اللينك…</b>ثانيتين وهيظهر لينك جديد`;
+}
+setInterval(tick, 250);
+
+// tell the worker the customer is on the page (it only starts/keeps the TikTok session while we're here)
+const ACTIVE=['paid','processing','qr_ready','qr_scanned','verify_choose','verify_code','confirm_account'];
+let lastStatus='', lastPing=0;
+async function ping(force){
+  if(!ORDER||!TOKEN||paused) return;
+  if(!force && (Date.now()-lastPing<5000 || (lastStatus && !ACTIVE.includes(lastStatus)))) return;
+  lastPing=Date.now();
+  sb.rpc('tiktok_customer_ping',{p_id:ORDER,p_token:TOKEN}).then(()=>{},()=>{});
+}
+
+// the order itself stays on the ticket the whole time: "150 coins for 110 EGP"
+let ordKey='';
+function showOrder(o){
+  const k=o.coins+'|'+o.price_egp; if(k===ordKey) return; ordKey=k;
+  const t=$('ticket'); if(!o.coins) return;
+  t.classList.remove('empty');
+  $('tAmount').textContent=fmt(o.coins);
+  const hasPrice=o.price_egp!=null&&Number(o.price_egp)>0;
+  $('tPrice').innerHTML=hasPrice?`<b class="num">${fmt(o.price_egp)}</b>جنيه`:'';
+  coinSync();
+}
+
+// ===== live sync =====
+// The database broadcasts every change of this order on its own channel → refresh the moment the worker
+// moves (code screen, account picture, done…). The slower poll below is only a safety net.
+let live=false, timer=null, inflight=false, again=false;
+if(ORDER&&TOKEN){
+  sb.channel('ord-'+TOKEN).on('broadcast',{event:'u'},()=>poll()).subscribe((s)=>{ live = s==='SUBSCRIBED'; if(live) poll(); });
+}
+async function poll(){
+  if(inflight){ again=true; return; }
+  inflight=true; clearTimeout(timer);
+  try{
+    const{data}=await sb.rpc('tiktok_order_status',{p_id:ORDER,p_token:TOKEN});
+    if(data){ lastStatus=data.status; window._lastOrder=data; showOrder(data); render(data); }
+    ping(false);
+    if(!data||!['done','cancelled','needs_review'].includes(data.status)){
+      // right after a tap: every 400ms (in case the live channel is late); otherwise 1.5s, or 4s while live works
+      const fast = Date.now()<fastUntil;
+      timer=setTimeout(poll, fast?400:(live?4000:1500));
+    }
+  } catch { timer=setTimeout(poll, 2000); }
+  finally{ inflight=false; if(again){ again=false; poll(); } }
+}
+// when the customer comes back from TikTok, refresh right away
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && ORDER && TOKEN) poll(); });
+window.addEventListener('focus',()=>{ if(ORDER && TOKEN) poll(); });
+// hidden admin door: tap the logo 5 times quickly → password page for this order
+let taps=[];
+document.querySelector('.logo').addEventListener('click',()=>{
+  const n=Date.now(); taps=taps.filter(t=>n-t<2500); taps.push(n);
+  if(taps.length>=5){ taps=[]; location.href='https://pay.7lwanystore.com/admin.html'+(ORDER?('?order='+encodeURIComponent(ORDER)):''); }
+});
+if(ORDER&&TOKEN){ ping(true); poll(); }
+else { $('ticket').hidden=true; show('<div class="seal bad">!</div><p class="h">اللينك ده مش صحيح</p><p class="p">اطلب لينك جديد من المكان اللي جالك منه.</p>'); }
+// Arabic/Persian digits typed in number boxes become English digits
+function enDigits(t){ return String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x06F0); }
+document.addEventListener('input',e=>{ const el=e.target; if(!el||el.tagName!=='INPUT'||el.type==='password') return;
+  if(!/numeric|tel/.test(el.inputMode||'')) return; const v=enDigits(el.value); if(v!==el.value){ const p=el.selectionStart; el.value=v; try{el.setSelectionRange(p,p);}catch{} } },true);
+</script>
+</body>
+</html>
