@@ -21,6 +21,7 @@
   window.acct = {
     has,
     token: async () => { const s = await session(); return s ? s.access_token : null; },
-    email: async () => { const s = await session(); return s && s.user ? (s.user.email || null) : null; }
+    // Accounts opened with the phone alone carry a placeholder sign-in address, not a real email.
+    email: async () => { const s = await session(); const e = (s && s.user && s.user.email) || ''; return e && !/@tg\.7lwanystore\.com$/i.test(e) ? e : null; }
   };
 })();

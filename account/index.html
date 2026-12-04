@@ -122,6 +122,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .row .on{color:var(--mint);font-weight:600;font-size:13.5px}
 .row .link{flex:none;min-height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(46,242,194,.45);background:rgba(46,242,194,.1);color:var(--mint);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .row .link[disabled]{opacity:.55;cursor:default}
+.row .off{color:var(--muted);font-size:13.5px}
 .row .end{flex:none;display:flex;align-items:center;gap:12px}
 .row .unlink{min-height:34px;padding:0 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .row .unlink:hover{color:var(--bad)}
@@ -150,15 +151,15 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   <section class="gate" id="gate" hidden>
     <div class="card">
       <div id="stepEmail">
-        <h1>ادخل حسابك</h1>
-        <p class="sub">أول مرة؟ نفس الخطوات بتعملك حساب.</p>
+        <h1>ادخل أو اعمل حساب جديد</h1>
+        <p class="sub">اكتب إيميلك أو رقمك وهنبعتلك كود. لو أول مرة، الحساب بيتعمل لوحده.</p>
         <form id="fLogin" novalidate>
           <div class="seg" role="tablist" aria-label="طريقة الدخول">
             <button type="button" role="tab" id="tabEmail" aria-selected="false">بالإيميل</button>
             <button type="button" role="tab" id="tabPhone" aria-selected="false">برقم الموبايل</button>
           </div>
           <input class="in" id="ident" type="text" autocapitalize="off" spellcheck="false" maxlength="120" aria-label="الإيميل أو رقم الموبايل">
-          <p class="hint" id="identHint" hidden style="text-align:start;margin-top:8px">الكود هيوصلك من بوت المتجر على تليجرام. للي ربط رقمه بحسابه.</p>
+          <p class="hint" id="identHint" hidden style="text-align:start;margin-top:8px">الكود بيوصلك على تليجرام من بوت المتجر، سواء أول مرة أو عندك حساب.</p>
           <div class="gap"></div>
           <button class="btn main" id="btnSend" type="submit">ابعتلي كود الدخول</button>
           <div class="msg" id="mEmail" role="alert"></div>
@@ -173,7 +174,9 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       <div id="stepCode" hidden>
         <h1>اكتب الكود</h1>
         <p class="sub"><span id="sentHow">بعتنا كود على</span> <span class="sentto" id="sentTo"></span></p>
-        <div class="gap"></div><div class="gap"></div>
+        <div class="gap"></div>
+        <a class="btn main" id="tgOpen" target="_blank" rel="noopener" hidden>افتح تليجرام وأكّد رقمك</a>
+        <div class="gap"></div>
         <form id="fCode" novalidate>
           <label for="code">كود الدخول</label>
           <input class="in code" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" required>
@@ -313,22 +316,34 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     paint(); tick = setInterval(paint, 1000);
   };
 
-  // Throws a ready-to-show message.
+  // Sends the code and returns how it went out: { step: 'email' | 'code' | 'telegram', url? }. Throws a ready-to-show message.
+  //   code     = the number has an account, the bot sent the code to its Telegram chat
+  //   telegram = first time for this number: the customer proves it in the bot (url), and the bot answers with the code
   const sendCode = async p => {
-    if (p.kind === 'phone') { const d = await tgCall({ action: 'login_start', phone: p.to }); if (!d || !d.ok) throw tgErr(d); return; }
+    if (p.kind === 'phone') {
+      const d = await tgCall({ action: 'login_start', phone: p.to });
+      if (!d || !d.ok || (d.step === 'telegram' && !/^https:\/\/t\.me\//.test(d.url || ''))) throw tgErr(d);
+      return d;
+    }
     const { error } = await sb.auth.signInWithOtp({ email: p.to, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
     if (error) throw explain(error);
+    return { step: 'email' };
   };
 
-  const openCodeStep = p => {
-    pending = p; const ph = p.kind === 'phone';
-    $('sentHow').textContent = ph ? 'لو الرقم مربوط بتليجرام، الكود هيوصلك في رسالة من بوت المتجر على تليجرام. الرقم:' : 'بعتنا كود على';
+  const paintCodeStep = (p, how) => {
+    pending = p; const tgStep = how.step === 'telegram';
+    $('sentHow').textContent = how.step === 'email' ? 'بعتنا كود على'
+      : tgStep ? 'الرقم ده أول مرة يدخل من هنا. افتح تليجرام ودوس "شارك رقمي"، وهيوصلك الكود هناك. الرقم:'
+      : 'بعتنالك الكود على تليجرام من بوت المتجر. الرقم:';
     $('sentTo').textContent = p.to;
-    $('codeHint').textContent = ph ? 'مفيش رسالة؟ الدخول بالرقم للي ربط رقمه من تليجرام بس. ادخل بالإيميل واربط رقمك من صفحة حسابك.' : 'مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.';
-    $('btnChange').textContent = ph ? 'غيّر الرقم' : 'غيّر الإيميل';
+    show($('tgOpen'), tgStep); if (tgStep) $('tgOpen').href = how.url;
+    $('codeHint').textContent = how.step === 'email' ? 'مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.'
+      : tgStep ? 'اللينك صالح 10 دقايق. لازم تشارك نفس الرقم اللي كتبته هنا.' : 'مش لاقي الرسالة؟ افتح بوت المتجر في تليجرام.';
+    $('btnChange').textContent = p.kind === 'phone' ? 'غيّر الرقم' : 'غيّر الإيميل';
     show($('stepEmail'), false); show($('stepCode'), true);
-    $('code').value = ''; say($('mCode'), ''); $('code').focus(); startCooldown();
+    say($('mCode'), ''); startCooldown();
   };
+  const openCodeStep = (p, how) => { paintCodeStep(p, how); $('code').value = ''; if (how.step !== 'telegram') $('code').focus(); };
 
   // One field for both ways in. Picking a tab sets what the field expects; typing before picking chooses the tab from what was typed.
   let mode = null;
@@ -359,7 +374,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (mode === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { say($('mEmail'), 'اكتب إيميل صحيح، زي name@example.com'); f.focus(); return; }
     say($('mEmail'), ''); busy($('btnSend'), true, 'بنبعت الكود');
     const p = { kind: mode, to };
-    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mEmail'), e); }
+    try { openCodeStep(p, await sendCode(p)); } catch (e) { say($('mEmail'), e); }
     busy($('btnSend'), false);
   });
 
@@ -387,7 +402,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   });
   $('btnResend').addEventListener('click', async () => {
     $('btnResend').disabled = true;
-    try { await sendCode(pending); say($('mCode'), 'بعتنا كود جديد.', true); startCooldown(); }
+    try { const how = await sendCode(pending); paintCodeStep(pending, how); say($('mCode'), how.step === 'telegram' ? 'جهّزنا لينك جديد.' : 'بعتنا كود جديد.', true); }
     catch (e) { say($('mCode'), e); $('btnResend').disabled = false; }
   });
   $('btnChange').addEventListener('click', () => {
@@ -461,13 +476,14 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   // Sign-in methods. A method that is not linked yet shows its own "link now" button on the same row.
   let tgPoll = 0;
   let claimed = null;   // phone the customer typed in the profile form, not verified
+  const realEmail = u => { const e = (u && u.email) || ''; return /@tg\.7lwanystore\.com$/i.test(e) ? '' : e; };
   const paintIdentities = (user, phone) => {
     clearInterval(tgPoll);
     const box = $('idents'); box.textContent = '';
     show($('tgBox'), false); show($('tgGo'), false); show($('tgHint'), false); say($('mTg'), '');
     const have = new Set((user.identities || []).map(i => i.provider));
     if (phone) have.add('phone');
-    const rows = [['email', 'الإيميل', user.email || '', null],
+    const rows = [['email', 'الإيميل', realEmail(user), null],
       ['google', 'جوجل', 'ادخل بضغطة من غير كود', linkGoogle],
       ['phone', 'رقم الموبايل', phone || (claimed ? claimed + ' · لسه متأكدش' : 'اربطه من تليجرام في ثواني'), b => linkPhone(user, b)]];
     for (const [key, name, extra, link] of rows) {
@@ -478,12 +494,13 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       t.append(el('div', null, name));
       if (extra) t.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
       l.append(i, t); r.append(l);
-      if (!have.has(key) && link) { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
+      if (key === 'email' && !realEmail(user)) r.append(el('span', 'off', 'مش مضاف'));
+      else if (!have.has(key) && link) { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
       else {
         const end = el('div', 'end');
         end.append(el('span', 'on', 'مربوط'));
         // Google can only be removed while another sign-in method stays on the account.
-        const off = key === 'phone' ? b => unlinkPhone(user, b) : key === 'google' && (user.identities || []).length > 1 ? b => unlinkGoogle(user, phone, b) : null;
+        const off = key === 'phone' ? (realEmail(user) ? b => unlinkPhone(user, b) : null) : key === 'google' && (user.identities || []).length > 1 ? b => unlinkGoogle(user, phone, b) : null;
         if (off) { const b = el('button', 'unlink', 'إلغاء الربط'); b.type = 'button'; b.onclick = () => confirmTap(b, off); end.append(b); }
         r.append(end);
       }
@@ -626,7 +643,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   };
 
   const loadAccount = async session => {
-    $('meMail').textContent = session.user.email || '';
+    $('meMail').textContent = realEmail(session.user);
     paintIdentities(session.user, null);
     me = null; claimed = null; wireProfile(session); paintProfile(session, false);
     const [mine, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
