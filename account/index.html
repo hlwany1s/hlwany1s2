@@ -92,7 +92,8 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .o .ic svg{width:24px;height:24px}
 .o .ic.tiktok{background:linear-gradient(135deg,#2EF2C2,#10B981)}
 .o .ic.supercell{background:linear-gradient(135deg,#F5C542,#F59E0B)}
-.o .ic.itunes{background:linear-gradient(135deg,#C4B5FD,#818CF8)}
+.o .ic.itunes{background:none;width:52px}
+.o .ic.itunes img{width:52px;height:auto;border-radius:6px;box-shadow:0 4px 12px -4px rgba(0,0,0,.6)}
 .o .mid{flex:1;min-width:0}
 .o .t{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .o .d{font-size:13px;color:var(--muted)}
@@ -326,12 +327,13 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   const SERVICE = {
     tiktok: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.8c0-1.2 1.1-1.9 2.5-1.9s2.5.7 2.5 1.9c0 2.6-5 1.6-5 4.3 0 1.300 1.100 2 2.500 2s2.500-.7 2.500-2"/></svg>', 'عملات تيك توك'],
     supercell: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 8 12l4-6 4 6 4-3.500-1.500 9.500h-13z"/></svg>', 'سوبر سيل'],
-    itunes: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2.500"/><path d="M12 7v12M3 12h18M12 7c-1.500-3-5-3-5-1s3 1.500 5 1c2 .5 5 1 5-1s-3.500-2-5 1"/></svg>', 'كارت ايتونز']
+    itunes: ['<img src="/card.webp" alt="" width="44" height="28" loading="lazy">', 'كارت ايتونز']
   };
   const statusOf = s => {
     s = (s || '').toLowerCase();
     if (/^(done|delivered|completed|finished|success)$/.test(s)) return ['تم التنفيذ', 'done'];
     if (/^(cancelled|canceled|expired|closed)$/.test(s)) return ['ملغي', 'bad'];
+    if (s === 'rejected') return ['مرفوض', 'bad'];
     if (/^(failed|error)$/.test(s)) return ['فشل', 'bad'];
     if (/review/.test(s)) return ['تحت المراجعة', 'wait'];
     return ['قيد التنفيذ', 'wait'];
