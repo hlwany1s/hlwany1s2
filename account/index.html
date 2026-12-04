@@ -98,6 +98,11 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
 a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .o .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy)}
 .o .ic svg{width:24px;height:24px}
+.codes{display:grid;gap:8px;margin:-4px 0 4px;padding:12px 14px;border:1px dashed var(--line2);border-radius:14px;font-size:14px}
+.codes .k{color:var(--muted);font-size:13px}
+.codes .code{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr}
+.codes .code b{font-size:17px;letter-spacing:.06em;color:#fff;word-break:break-all}
+.codes .link{background:none;border:0;padding:0;color:var(--mint);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer;justify-self:start}
 .o .ic.tiktok{background:linear-gradient(135deg,#2EF2C2,#10B981)}
 .o .ic.supercell{background:linear-gradient(135deg,#F5C542,#F59E0B)}
 .o .ic.itunes{background:none;width:52px}
@@ -471,7 +476,28 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       const [label, cls] = statusOf(o.status);
       end.append(el('span', 'st ' + cls, label));
       row.append(end); box.append(row);
+      if (o.service === 'itunes' && o.status === 'delivered') box.append(codesBox(o));
     }
+  };
+
+  // Codes of a delivered iTunes order: hidden until the customer asks, each one with its own copy button.
+  const codesBox = o => {
+    const w = el('div', 'codes');
+    if (!o.has_codes) { w.append(el('span', 'k', 'الكود اتبعتلك على واتساب.')); return w; }
+    const b = el('button', 'link', 'اظهر الكود'); b.type = 'button';
+    b.onclick = async () => {
+      busy(b, true, 'بنجيب الكود');
+      const r = await sb.rpc('acct_order_codes', { p_order: o.id });
+      if (!r.data || !r.data.ok) { busy(b, false); b.textContent = r.data && r.data.error === 'too_many' ? 'استنى شوية وجرّب تاني' : 'معرفناش نجيب الكود. جرّب تاني'; return; }
+      w.textContent = '';
+      for (const c of r.data.codes) {
+        const line = el('div', 'code'), cp = el('button', 'link', 'انسخ'); cp.type = 'button';
+        cp.onclick = async () => { try { await navigator.clipboard.writeText(c); cp.textContent = 'اتنسخ'; } catch (e) { cp.textContent = 'انسخه بإيدك'; } setTimeout(() => { cp.textContent = 'انسخ'; }, 1800); };
+        line.append(el('b', 'num', c), cp); w.append(line);
+      }
+      w.append(el('span', 'k', 'افتح App Store ← صورتك ← Redeem Gift Card or Code واكتب الكود.'));
+    };
+    w.append(b); return w;
   };
 
   // Row icons: static markup, never user text.

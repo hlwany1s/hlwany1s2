@@ -198,9 +198,9 @@ button.stat:hover{border-color:var(--line2)}
   };
   const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
   const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
-    telegram_connected: 'ربط تليجرام', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
+    telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', itunes_status: 'غيّر حالة طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -301,6 +301,12 @@ button.stat:hover{border-color:var(--line2)}
     };
     load();
   };
+  // WhatsApp message to the customer with the order's codes, ready to send.
+  const waCodes = (o, codes) => {
+    const a = el('a', 'btn line sm', 'ابعتها على واتساب كمان'); a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://wa.me/2' + digits(o.phone || '').replace(/^2/, '') + '?text=' + encodeURIComponent('السلام عليكم، دي أكواد الايتونز بتاعة طلبك رقم ' + o.order_no + ' من 7lwany Store:\n' + codes.join('\n') + '\n\nوتقدر تشوفها في أي وقت من حسابك: https://7lwanystore.com/account/');
+    return a;
+  };
   const orderRow = (o, reload) => {
     const row = el('div', 'row'), top = el('button'); top.type = 'button'; top.setAttribute('aria-expanded', 'false');
     const svc = SVC[o.service] || ['•', o.service];
@@ -329,8 +335,26 @@ button.stat:hover{border-color:var(--line2)}
           toast(r.msg); reload();
         })));
         if (o.status === 'submitted' || o.status === 'review') {
-          act('تم التسليم', 'id', 'main'); if (o.status === 'submitted') act('تحت المراجعة', 'iv', 'line'); act('التحويل موصلش', 'in', 'bad'); act('مرفوض', 'ix', 'bad');
+          // Deliver on the site: the codes typed here show up in the customer's account, and can go on WhatsApp too.
+          const box = el('div', 'form'), ta = el('textarea', 'in ltr'); ta.placeholder = 'الصق الأكواد هنا، كل كود في سطر'; ta.rows = 3; ta.spellcheck = false; ta.setAttribute('aria-label', 'أكواد الايتونز');
+          box.style.marginBottom = '12px';
+          box.append(ta, btn('main', 'سلّم الأكواد على الموقع', b => busy(b, async () => {
+            const codes = ta.value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+            if (!codes.length) { toast('اكتب الكود الأول'); return; }
+            let r; try { r = await rpc('adm_itunes_deliver', { p_order_no: o.order_no, p_codes: codes }); } catch (e) { toast('معرفناش نسلّم. جرّب تاني.'); return; }
+            toast(r.msg); if (!r.ok) return;
+            box.textContent = ''; box.append(el('b', null, 'اتسلّم. الأكواد ظاهرة للعميل في حسابه.'), waCodes(o, r.codes));
+          })));
+          more.append(box);
+          act('اتسلّم واتساب بس', 'id', 'line'); if (o.status === 'submitted') act('تحت المراجعة', 'iv', 'line'); act('التحويل موصلش', 'in', 'bad'); act('مرفوض', 'ix', 'bad');
         }
+        if (o.status === 'delivered') acts.append(btn('line sm', 'اعرض الأكواد', b => busy(b, async () => {
+          let r; try { r = await rpc('adm_itunes_codes', { p_order_no: o.order_no }); } catch (e) { toast('معرفناش نجيب الأكواد.'); return; }
+          const box = el('div', 'form'); box.style.margin = '12px 0';
+          if (!r.codes.length) box.append(el('div', 'd', 'الطلب ده اتسلّم واتساب بس، مفيش أكواد متسجلة عليه.'));
+          else { for (const c of r.codes) box.append(el('b', 'num', c)); box.append(el('div', 'd', 'سلّمه: ' + (r.by || '—')), waCodes(o, r.codes)); }
+          more.insertBefore(box, acts); b.remove();
+        })));
         if (o.status !== 'submitted') act('رجّعه قيد التنفيذ', 'iu', 'line');
       }
       // Actions that touch money or close an order ask for a second tap.
