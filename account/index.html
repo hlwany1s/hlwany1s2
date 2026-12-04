@@ -207,6 +207,12 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     <div class="card">
       <h2>الأمان وطرق الدخول</h2>
       <div class="rows" id="idents"></div>
+      <div id="tgBox" hidden style="margin-top:12px">
+        <button class="btn ghost" id="btnTg" type="button">اربط رقمي بتليجرام</button>
+        <a class="btn main" id="tgGo" target="_blank" rel="noopener" hidden>افتح تليجرام وشارك رقمك</a>
+        <p class="hint" id="tgHint" hidden>في تليجرام دوس "شارك رقمي"، وارجع هنا. الصفحة هتتحدّث لوحدها.</p>
+        <div class="msg" id="mTg" role="alert"></div>
+      </div>
       <div class="acts">
         <button class="btn ghost" id="btnOut" type="button">تسجيل خروج</button>
         <button class="btn danger" id="btnOutAll" type="button">اخرج من كل الأجهزة</button>
@@ -373,6 +379,42 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     }
   };
 
+  // Free phone linking through the store's Telegram bot: one-time link, then the customer taps "share my number".
+  let tgPoll = 0;
+  const paintTg = (user, phone) => {
+    clearInterval(tgPoll);
+    show($('tgBox'), !phone);
+    show($('btnTg'), true); show($('tgGo'), false); show($('tgHint'), false); say($('mTg'), '');
+    if (phone) return;
+    $('btnTg').onclick = async () => {
+      busy($('btnTg'), true, 'بنجهّز اللينك');
+      let d = null;
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch(SB_URL + '/functions/v1/acct-tg', { method: 'POST',
+          headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+        d = await r.json();
+      } catch (e) { d = null; }
+      busy($('btnTg'), false);
+      if (!d || !d.ok || !/^https:\/\/t\.me\//.test(d.url || '')) {
+        const why = d && d.error;
+        say($('mTg'), why === 'too_many' ? 'طلبت اللينك كتير. استنى ربع ساعة وجرّب تاني.'
+          : why === 'already_linked' ? 'حسابك مربوط برقم فعلًا. حدّث الصفحة.'
+          : why === 'locked' ? 'الحساب موقوف. كلّم الدعم.'
+          : 'الربط بتليجرام مش متاح دلوقتي. جرّب بعد شوية.');
+        return;
+      }
+      $('tgGo').href = d.url;
+      show($('btnTg'), false); show($('tgGo'), true); show($('tgHint'), true);
+      let left = 60;
+      tgPoll = setInterval(async () => {
+        if (--left < 0) { clearInterval(tgPoll); paintTg(user, null); return; }
+        const me = await sb.rpc('acct_me');
+        if (me.data && me.data.phone) { clearInterval(tgPoll); show($('offer'), false); paintIdentities(user, me.data.phone); paintTg(user, me.data.phone); }
+      }, 3000);
+    };
+  };
+
   // The number a real transfer came from can be linked with one tap; saying no is remembered on this device.
   const SKIP = '7l_phone_offer_skip';
   const paintOffer = async user => {
@@ -387,7 +429,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       busy($('btnLink'), true, 'بنربط الرقم');
       const r = await sb.rpc('acct_phone_accept');
       busy($('btnLink'), false);
-      if (r.data && r.data.ok) { show($('offer'), false); paintIdentities(user, r.data.phone); return; }
+      if (r.data && r.data.ok) { show($('offer'), false); paintIdentities(user, r.data.phone); paintTg(user, r.data.phone); return; }
       const why = r.data && r.data.error;
       say($('mOffer'), why === 'phone_taken' ? 'الرقم ده مربوط بحساب تاني. كلّم الدعم لو ده رقمك.' : explain(r.error));
     };
@@ -400,6 +442,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     const [me, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
     show($('locked'), !!(me.data && me.data.status === 'locked'));
     paintIdentities(session.user, me.data && me.data.phone);
+    if (me.data) paintTg(session.user, me.data.phone);
     if (me.data && !me.data.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
