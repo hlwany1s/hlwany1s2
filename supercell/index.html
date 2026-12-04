@@ -294,6 +294,7 @@ input.code{height:70px;font-size:30px;letter-spacing:14px;text-align:center;font
   <main id="app"></main>
 </div>
 
+<script src="/acct.js"></script>
 <script>
 const SB_URL = 'https://yigedrshfiftehckksil.supabase.co';
 const SB_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
@@ -321,8 +322,10 @@ function save(o) {
   try { o ? localStorage.setItem(LS, JSON.stringify(o)) : localStorage.removeItem(LS); } catch (e) {}
 }
 async function rpc(fn, args) {
+  // a signed-in customer's request carries their own token, so the order is filed under their account
+  const tok = (window.acct && await acct.token()) || SB_KEY;
   const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
-    method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {})
+    method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {})
   });
   if (!r.ok) throw new Error('net');
   return r.json();

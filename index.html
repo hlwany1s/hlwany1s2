@@ -346,7 +346,7 @@ footer .links a:hover{color:var(--neon)}
 .ck .item b{display:block;font-weight:600}
 .ck .item span{color:var(--mint);font-weight:600}
 .ck label{display:block;font-weight:500;font-size:14px;margin:12px 0 6px}
-.ck input[type=tel],.ck input[type=text]{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(7,21,37,.85);color:var(--white);
+.ck input[type=tel],.ck input[type=text],.ck input[type=email]{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(7,21,37,.85);color:var(--white);
   font-family:inherit;font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}
 .ck input:focus{border-color:var(--neon);box-shadow:0 0 0 4px rgba(46,242,194,.14)}
 .ck .agree{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.4);font-weight:500;font-size:14px;line-height:1.7;margin:0 0 4px;cursor:pointer}
@@ -465,6 +465,7 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
       <a href="#tiktok" data-n="tiktok">عملات تيك توك</a>
       <a href="/supercell/">سوبر سيل</a>
       <a href="#how" data-n="how">طريقة الشراء</a>
+      <a href="/account/">حسابي</a>
     </nav>
   </div>
 </header>
@@ -609,6 +610,7 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
   </a>
 </div>
 
+<script src="/acct.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/confetti.browser.js"></script>
@@ -1135,13 +1137,15 @@ $g('yr').textContent = new Date().getFullYear();
 // ================= الدفع من الموقع (بدل الواتساب) =================
 const ck = document.getElementById('ck'), ckBox = document.getElementById('ckBox');
 async function rpc(fn, args){
+  // a signed-in customer's request carries their own token, so the order is filed under their account
+  const tok = (window.acct && await acct.token()) || SB_KEY;
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST',
-    headers:{ apikey:SB_KEY, Authorization:`Bearer ${SB_KEY}`, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
+    headers:{ apikey:SB_KEY, Authorization:`Bearer ${tok}`, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('net');
   return r.json();
 }
 const ERR = {
-  bad_phone:'اكتب رقم واتساب مصري صحيح (11 رقم يبدأ بـ 01)', bad_coins:'العدد لازم يكون من 70 لحد 250,000',
+  bad_phone:'اكتب رقم واتساب مصري صحيح (11 رقم يبدأ بـ 01)', bad_mail:'اكتب إيميل صحيح، زي name@example.com', bad_coins:'العدد لازم يكون من 70 لحد 250,000',
   too_many:'طلبات كتير في وقت قصير، جرّب بعد شوية', closed:'الطلبات متوقفة دلوقتي، جرّب بعد شوية',
   bad_item:'الفئة دي مش متاحة دلوقتي', bad_ipa:'اكتب يوزر إنستاباي صحيح', bad_proof:'ارفع صورة التحويل',
   not_waiting:'الطلب ده اتبعت قبل كده', net:'حصلت مشكلة في الاتصال، جرّب تاني'
@@ -1155,6 +1159,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ck.hidden
 const head = t => `<div class="hd"><h3>${t}</h3><button class="x" type="button" aria-label="إغلاق">✕</button></div>`;
 const savedPhone = () => { try { return localStorage.getItem('7l_phone') || ''; } catch(e){ return ''; } };
 const keepPhone = v => { try { localStorage.setItem('7l_phone', v); } catch(e){} };
+const savedMail = () => { try { return localStorage.getItem('7l_mail') || ''; } catch(e){ return ''; } };
+const keepMail = v => { try { localStorage.setItem('7l_mail', v); } catch(e){} };
 
 function contactStep(itemHtml, btnText, onGo, confirmTxt){
   openCk(`${head('تأكيد الطلب')}${itemHtml}
@@ -1162,29 +1168,36 @@ function contactStep(itemHtml, btnText, onGo, confirmTxt){
     <label for="ckPhone">رقم واتساب للتواصل</label>
     <input id="ckPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="${savedPhone()}">
     <div class="hint">بنستخدمه بس لو احتجنا نتواصل معاك بخصوص الطلب.</div>
+    <label for="ckMail">الإيميل</label>
+    <input id="ckMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" value="${savedMail().replace(/[^\w.@+\-]/g,'')}">
+    <div class="hint" id="ckMailHint">بيه تلاقي طلبك في حسابك بعدين. <a href="/account/" style="color:var(--mint);text-decoration:underline">عندك حساب؟ ادخل</a></div>
     <div class="err" id="ckErr"></div>
     <button class="buy go" id="ckGo" type="button">${btnText}</button>`);
-  const inp = document.getElementById('ckPhone'), err = document.getElementById('ckErr'), go = document.getElementById('ckGo');
+  const inp = document.getElementById('ckPhone'), mailIn = document.getElementById('ckMail'), err = document.getElementById('ckErr'), go = document.getElementById('ckGo');
   setTimeout(() => inp.focus(), 250);
+  // signed in: the order goes to the account's own email
+  if (window.acct && acct.has()) acct.email().then(m => { if (m && mailIn.isConnected){ mailIn.value = m; mailIn.readOnly = true; document.getElementById('ckMailHint').textContent = 'الطلب هيتسجل في حسابك.'; } });
   const run = async () => {
     const ph = toEnD(inp.value).replace(/\D/g,'');
     const ag = document.getElementById('ckAgree');
     if (ag && !ag.checked){ err.textContent = 'أكّد بلد حسابك الأول'; return; }
-    if (!/^01[0125]\d{8}$/.test(ph)){ err.textContent = ERR.bad_phone; return; }
+    if (!/^01[0125]\d{8}$/.test(ph)){ err.textContent = ERR.bad_phone; inp.focus(); return; }
+    const mail = mailIn.value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){ err.textContent = ERR.bad_mail; mailIn.focus(); return; }
     err.textContent = ''; go.setAttribute('aria-disabled','true'); go.textContent = 'لحظة…';
-    try { keepPhone(ph); await onGo(ph, m => { err.textContent = m; go.removeAttribute('aria-disabled'); go.textContent = btnText; }); }
+    try { keepPhone(ph); keepMail(mail); await onGo(ph, m => { err.textContent = m; go.removeAttribute('aria-disabled'); go.textContent = btnText; }, mail); }
     catch(e){ err.textContent = ERR.net; go.removeAttribute('aria-disabled'); go.textContent = btnText; }
   };
   go.addEventListener('click', run);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  [inp, mailIn].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
 }
 
 // ---- تيك توك: الطلب بيتعمل وبيحوّل على صفحة الدفع والشحن الأوتوماتيك ----
 function buyTikTok(coins, price){
   track(`/checkout/tiktok/${coins}`); px('InitiateCheckout',{value:+price,content_category:'tiktok'});
   contactStep(`<div class="item"><img src="coin.svg" alt=""><div><b>${fmt(coins)} عملة تيك توك</b><span>${fmt(price)} ج.م</span></div></div>`,
-    'كمّل للدفع', async (ph, fail) => {
-      const r = await rpc('tiktok_web_order', { p_coins: +coins, p_contact: ph });
+    'كمّل للدفع', async (ph, fail, mail) => {
+      const r = await rpc('tiktok_web_order', { p_coins: +coins, p_contact: ph, p_email: mail });
       if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
       px('AddPaymentInfo',{value:+price,content_category:'tiktok'});
       setTimeout(() => { location.href = `${TOPUP_URL}?order=${r.id}&t=${r.token}`; }, 300);
@@ -1196,8 +1209,8 @@ function buyItunes(key, value, price){
   const c = COUNTRIES.find(x => x.key === key);
   track(`/checkout/itunes/${key}-${value}`); px('InitiateCheckout',{value:+price,content_category:'itunes'});
   const item = `<div class="item"><span class="ic"></span><div><b>كارت ايتونز ${valAr(c,value)}</b><span>${fmt(price)} ج.م</span></div></div>`;
-  contactStep(item, 'كمّل للدفع', async (ph, fail) => {
-    const r = await rpc('itunes_web_order', { p_country: key, p_value: +value, p_contact: ph });
+  contactStep(item, 'كمّل للدفع', async (ph, fail, mail) => {
+    const r = await rpc('itunes_web_order', { p_country: key, p_value: +value, p_contact: ph, p_email: mail });
     if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
     const st = await rpc('itunes_web_status', { p_id: r.id, p_token: r.token });
     payStep(item, r, st);
@@ -1311,8 +1324,8 @@ function cartCheckout(){
   const item = `<div class="item cartsum">${rows}<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>الإجمالي</b><b class="num" style="color:var(--mint)">${fmt(cartTotal())} ج.م</b></div></div>`;
   const stores = [...new Set(keys.map(k => priceOf(k).co.name))].join(' و');
   const items = keys.map(k => { const [c, v] = k.split(':'); return { c, v: +v, q: cart[k] }; });
-  contactStep(item, 'كمّل للدفع', async (ph, fail) => {
-    const r = await rpc('itunes_web_cart_order', { p_items: items, p_contact: ph });
+  contactStep(item, 'كمّل للدفع', async (ph, fail, mail) => {
+    const r = await rpc('itunes_web_cart_order', { p_items: items, p_contact: ph, p_email: mail });
     if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
     r.cart = true;
     const st = await rpc('itunes_web_status', { p_id: r.id, p_token: r.token });
