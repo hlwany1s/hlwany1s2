@@ -189,6 +189,16 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       </div>
     </div>
 
+    <div class="card" id="offer" hidden>
+      <h2>ده رقمك الأساسي؟</h2>
+      <p class="sub" style="margin-top:0">آخر تحويل ليك جه من الرقم <b class="num" id="offerPhone" style="color:#fff"></b>. لو ربطته بحسابك، أي تحويل منه بعد كده بيتعرف إنه بتاعك على طول.</p>
+      <div class="acts">
+        <button class="btn main" id="btnLink" type="button">اربط الرقم ده</button>
+        <button class="btn ghost" id="btnNoLink" type="button">لأ، مش دلوقتي</button>
+      </div>
+      <div class="msg" id="mOffer" role="alert"></div>
+    </div>
+
     <div class="card">
       <h2>طلباتي</h2>
       <div class="orders" id="orders"><div class="skel"></div><div class="skel"></div></div>
@@ -347,10 +357,11 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     }
   };
 
-  const paintIdentities = user => {
+  const paintIdentities = (user, phone) => {
     const box = $('idents'); box.textContent = '';
     const have = new Set((user.identities || []).map(i => i.provider));
-    const rows = [['email', 'الإيميل', user.email || ''], ['google', 'جوجل', '']];
+    if (phone) have.add('phone');
+    const rows = [['email', 'الإيميل', user.email || ''], ['google', 'جوجل', ''], ['phone', 'رقم الموبايل', phone || '']];
     for (const [key, name, extra] of rows) {
       const r = el('div', 'row');
       const l = el('div');
@@ -362,11 +373,34 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     }
   };
 
+  // The number a real transfer came from can be linked with one tap; saying no is remembered on this device.
+  const SKIP = '7l_phone_offer_skip';
+  const paintOffer = async user => {
+    show($('offer'), false);
+    const { data } = await sb.rpc('acct_phone_offer');
+    if (!data || !data.phone) return;
+    let skipped = ''; try { skipped = localStorage.getItem(SKIP) || ''; } catch (e) {}
+    if (skipped === user.id + ':' + data.phone) return;
+    $('offerPhone').textContent = data.phone; say($('mOffer'), '');
+    $('btnNoLink').onclick = () => { try { localStorage.setItem(SKIP, user.id + ':' + data.phone); } catch (e) {} show($('offer'), false); };
+    $('btnLink').onclick = async () => {
+      busy($('btnLink'), true, 'بنربط الرقم');
+      const r = await sb.rpc('acct_phone_accept');
+      busy($('btnLink'), false);
+      if (r.data && r.data.ok) { show($('offer'), false); paintIdentities(user, r.data.phone); return; }
+      const why = r.data && r.data.error;
+      say($('mOffer'), why === 'phone_taken' ? 'الرقم ده مربوط بحساب تاني. كلّم الدعم لو ده رقمك.' : explain(r.error));
+    };
+    show($('offer'), true);
+  };
+
   const loadAccount = async session => {
     $('meMail').textContent = session.user.email || '';
-    paintIdentities(session.user);
+    paintIdentities(session.user, null);
     const [me, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
     show($('locked'), !!(me.data && me.data.status === 'locked'));
+    paintIdentities(session.user, me.data && me.data.phone);
+    if (me.data && !me.data.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
   };
