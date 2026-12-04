@@ -107,7 +107,8 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(7,21,37,.45);font-size:15px}
 .row .k{color:var(--muted);font-size:13px}
 .row .on{color:var(--mint);font-weight:600;font-size:13.5px}
-.row .off{color:var(--muted);font-size:13.5px}
+.row .link{flex:none;min-height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(46,242,194,.45);background:rgba(46,242,194,.1);color:var(--mint);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.row .link[disabled]{opacity:.55;cursor:default}
 .acts{display:grid;gap:10px;margin-top:14px}
 @media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
 .skel{height:72px;border-radius:16px;background:linear-gradient(90deg,rgba(20,48,74,.5),rgba(20,48,74,.9),rgba(20,48,74,.5));background-size:200% 100%;animation:acsh 1.2s linear infinite}
@@ -208,7 +209,6 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       <h2>الأمان وطرق الدخول</h2>
       <div class="rows" id="idents"></div>
       <div id="tgBox" hidden style="margin-top:12px">
-        <button class="btn ghost" id="btnTg" type="button">اربط رقمي بتليجرام</button>
         <a class="btn main" id="tgGo" target="_blank" rel="noopener" hidden>افتح تليجرام وشارك رقمك</a>
         <p class="hint" id="tgHint" hidden>في تليجرام دوس "شارك رقمي"، وارجع هنا. الصفحة هتتحدّث لوحدها.</p>
         <div class="msg" id="mTg" role="alert"></div>
@@ -363,56 +363,64 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     }
   };
 
+  // Sign-in methods. A method that is not linked yet shows its own "link now" button on the same row.
+  let tgPoll = 0;
   const paintIdentities = (user, phone) => {
+    clearInterval(tgPoll);
     const box = $('idents'); box.textContent = '';
+    show($('tgBox'), false); show($('tgGo'), false); show($('tgHint'), false); say($('mTg'), '');
     const have = new Set((user.identities || []).map(i => i.provider));
     if (phone) have.add('phone');
-    const rows = [['email', 'الإيميل', user.email || ''], ['google', 'جوجل', ''], ['phone', 'رقم الموبايل', phone || '']];
-    for (const [key, name, extra] of rows) {
+    const rows = [['email', 'الإيميل', user.email || '', null],
+      ['google', 'جوجل', 'ادخل بضغطة من غير كود', linkGoogle],
+      ['phone', 'رقم الموبايل', phone || 'اربطه من تليجرام في ثواني', b => linkPhone(user, b)]];
+    for (const [key, name, extra, link] of rows) {
       const r = el('div', 'row');
       const l = el('div');
       l.append(el('div', null, name));
-      if (extra) { const k = el('div', 'k num', extra); l.append(k); }
+      if (extra) l.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
       r.append(l);
-      r.append(el('span', have.has(key) ? 'on' : 'off', have.has(key) ? 'مربوط' : 'مش مربوط'));
+      if (have.has(key) || !link) r.append(el('span', 'on', 'مربوط'));
+      else { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
       box.append(r);
     }
   };
 
+  const linkGoogle = async b => {
+    busy(b, true, 'بنحوّلك لجوجل');
+    const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: HERE } });
+    if (error) { busy(b, false); show($('tgBox'), true); say($('mTg'), 'ربط جوجل مش متاح دلوقتي. جرّب بعد شوية.'); }
+  };
+
   // Free phone linking through the store's Telegram bot: one-time link, then the customer taps "share my number".
-  let tgPoll = 0;
-  const paintTg = (user, phone) => {
+  const linkPhone = async (user, b) => {
+    busy(b, true, 'بنجهّز اللينك');
+    show($('tgBox'), true); say($('mTg'), '');
+    let d = null;
+    try {
+      const { data } = await sb.auth.getSession();
+      const r = await fetch(SB_URL + '/functions/v1/acct-tg', { method: 'POST',
+        headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
+      d = await r.json();
+    } catch (e) { d = null; }
+    busy(b, false);
+    if (!d || !d.ok || !/^https:\/\/t\.me\//.test(d.url || '')) {
+      const why = d && d.error;
+      say($('mTg'), why === 'too_many' ? 'طلبت اللينك كتير. استنى ربع ساعة وجرّب تاني.'
+        : why === 'already_linked' ? 'حسابك مربوط برقم فعلًا. حدّث الصفحة.'
+        : why === 'locked' ? 'الحساب موقوف. كلّم الدعم.'
+        : 'الربط بتليجرام مش متاح دلوقتي. جرّب بعد شوية.');
+      return;
+    }
+    $('tgGo').href = d.url;
+    b.hidden = true; show($('tgGo'), true); show($('tgHint'), true);
+    let left = 60;
     clearInterval(tgPoll);
-    show($('tgBox'), !phone);
-    show($('btnTg'), true); show($('tgGo'), false); show($('tgHint'), false); say($('mTg'), '');
-    if (phone) return;
-    $('btnTg').onclick = async () => {
-      busy($('btnTg'), true, 'بنجهّز اللينك');
-      let d = null;
-      try {
-        const { data } = await sb.auth.getSession();
-        const r = await fetch(SB_URL + '/functions/v1/acct-tg', { method: 'POST',
-          headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' });
-        d = await r.json();
-      } catch (e) { d = null; }
-      busy($('btnTg'), false);
-      if (!d || !d.ok || !/^https:\/\/t\.me\//.test(d.url || '')) {
-        const why = d && d.error;
-        say($('mTg'), why === 'too_many' ? 'طلبت اللينك كتير. استنى ربع ساعة وجرّب تاني.'
-          : why === 'already_linked' ? 'حسابك مربوط برقم فعلًا. حدّث الصفحة.'
-          : why === 'locked' ? 'الحساب موقوف. كلّم الدعم.'
-          : 'الربط بتليجرام مش متاح دلوقتي. جرّب بعد شوية.');
-        return;
-      }
-      $('tgGo').href = d.url;
-      show($('btnTg'), false); show($('tgGo'), true); show($('tgHint'), true);
-      let left = 60;
-      tgPoll = setInterval(async () => {
-        if (--left < 0) { clearInterval(tgPoll); paintTg(user, null); return; }
-        const me = await sb.rpc('acct_me');
-        if (me.data && me.data.phone) { clearInterval(tgPoll); show($('offer'), false); paintIdentities(user, me.data.phone); paintTg(user, me.data.phone); }
-      }, 3000);
-    };
+    tgPoll = setInterval(async () => {
+      if (--left < 0) { paintIdentities(user, null); return; }
+      const me = await sb.rpc('acct_me');
+      if (me.data && me.data.phone) { show($('offer'), false); paintIdentities(user, me.data.phone); }
+    }, 3000);
   };
 
   // The number a real transfer came from can be linked with one tap; saying no is remembered on this device.
@@ -429,7 +437,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       busy($('btnLink'), true, 'بنربط الرقم');
       const r = await sb.rpc('acct_phone_accept');
       busy($('btnLink'), false);
-      if (r.data && r.data.ok) { show($('offer'), false); paintIdentities(user, r.data.phone); paintTg(user, r.data.phone); return; }
+      if (r.data && r.data.ok) { show($('offer'), false); paintIdentities(user, r.data.phone); return; }
       const why = r.data && r.data.error;
       say($('mOffer'), why === 'phone_taken' ? 'الرقم ده مربوط بحساب تاني. كلّم الدعم لو ده رقمك.' : explain(r.error));
     };
@@ -442,7 +450,6 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     const [me, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
     show($('locked'), !!(me.data && me.data.status === 'locked'));
     paintIdentities(session.user, me.data && me.data.phone);
-    if (me.data) paintTg(session.user, me.data.phone);
     if (me.data && !me.data.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
