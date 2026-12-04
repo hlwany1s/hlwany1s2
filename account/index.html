@@ -114,6 +114,10 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .row .on{color:var(--mint);font-weight:600;font-size:13.5px}
 .row .link{flex:none;min-height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(46,242,194,.45);background:rgba(46,242,194,.1);color:var(--mint);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .row .link[disabled]{opacity:.55;cursor:default}
+.row .end{flex:none;display:flex;align-items:center;gap:12px}
+.row .unlink{min-height:34px;padding:0 10px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.row .unlink:hover{color:var(--bad)}
+.row .unlink[disabled]{opacity:.55;cursor:default}
 .acts{display:grid;gap:10px;margin-top:14px}
 @media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
 .skel{height:72px;border-radius:16px;background:linear-gradient(90deg,rgba(20,48,74,.5),rgba(20,48,74,.9),rgba(20,48,74,.5));background-size:200% 100%;animation:acsh 1.2s linear infinite}
@@ -400,10 +404,41 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       t.append(el('div', null, name));
       if (extra) t.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
       l.append(i, t); r.append(l);
-      if (have.has(key) || !link) r.append(el('span', 'on', 'مربوط'));
-      else { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
+      if (!have.has(key) && link) { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
+      else {
+        const end = el('div', 'end');
+        end.append(el('span', 'on', 'مربوط'));
+        // Google can only be removed while another sign-in method stays on the account.
+        const off = key === 'phone' ? b => unlinkPhone(user, b) : key === 'google' && (user.identities || []).length > 1 ? b => unlinkGoogle(user, phone, b) : null;
+        if (off) { const b = el('button', 'unlink', 'إلغاء الربط'); b.type = 'button'; b.onclick = () => confirmTap(b, off); end.append(b); }
+        r.append(end);
+      }
       box.append(r);
     }
+  };
+
+  // Destructive taps need a second tap within 4 seconds.
+  const confirmTap = (b, run) => {
+    if (b.dataset.sure) { clearTimeout(+b.dataset.sure); delete b.dataset.sure; run(b); return; }
+    const was = b.textContent; b.textContent = 'متأكد؟ دوس تاني';
+    b.dataset.sure = setTimeout(() => { delete b.dataset.sure; b.textContent = was; }, 4000);
+  };
+  const unlinkFail = (b, text) => { busy(b, false); b.textContent = 'إلغاء الربط'; show($('tgBox'), true); say($('mTg'), text); };
+
+  const unlinkPhone = async (user, b) => {
+    busy(b, true, 'بنلغي الربط');
+    const r = await sb.rpc('acct_phone_unlink');
+    if (r.data && r.data.ok) { paintIdentities(user, null); return; }
+    unlinkFail(b, 'معرفناش نلغي ربط الرقم دلوقتي. جرّب بعد شوية.');
+  };
+
+  const unlinkGoogle = async (user, phone, b) => {
+    busy(b, true, 'بنلغي الربط');
+    const id = (user.identities || []).find(i => i.provider === 'google');
+    const { error } = id ? await sb.auth.unlinkIdentity(id) : { error: true };
+    if (error) { unlinkFail(b, 'معرفناش نلغي ربط جوجل دلوقتي. جرّب بعد شوية.'); return; }
+    const u = await sb.auth.getUser();
+    paintIdentities((u.data && u.data.user) || user, phone);
   };
 
   const linkGoogle = async b => {
