@@ -334,6 +334,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (/^(done|delivered|completed|finished|success)$/.test(s)) return ['تم التنفيذ', 'done'];
     if (/^(cancelled|canceled|expired|closed)$/.test(s)) return ['ملغي', 'bad'];
     if (s === 'rejected') return ['مرفوض', 'bad'];
+    if (s === 'unpaid') return ['التحويل موصلش', 'bad'];
     if (/^(failed|error)$/.test(s)) return ['فشل', 'bad'];
     if (/review/.test(s)) return ['تحت المراجعة', 'wait'];
     return ['قيد التنفيذ', 'wait'];
