@@ -132,6 +132,11 @@
       "source": "/account",
       "destination": "/account/",
       "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/",
+      "permanent": true
     }
   ],
   "rewrites": [
