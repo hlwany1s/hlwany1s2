@@ -419,10 +419,18 @@ button.stat:hover{border-color:var(--line2)}
       if (p.username) urow.append(btn('bad', 'اسحب الاسم', b => setUser(null, b)));
       card.append(urow, el('p', 'd', 'لو الاسم عند حساب تاني هيتسحب منه ويتسجل باسمك.'));
 
-      const os = el('div', 'sec'); os.append(el('h2', null, 'طلباته (' + d.orders.length + ')'));
-      if (!d.orders.length) os.append(el('div', 'd', 'مفيش طلبات على الحساب.'));
-      for (const o of d.orders) { const e = el('div', 'ev'), l = el('div'); l.append(document.createTextNode((SVC[o.service] || ['', o.service])[1] + ' ')); l.append(el('span', 'num', '#' + o.order_no));
-        l.append(document.createTextNode(' · ' + money(o.price_egp) + ' ')); l.append(pill(o.status)); e.append(l, el('span', null, when(o.created_at))); os.append(e); }
+      // Every order with what was bought and where it went. Orders made before the account, on the same verified number, come after.
+      const doneEgp = d.orders.filter(o => o.status === 'done' || o.status === 'delivered').reduce((n, o) => n + Number(o.price_egp || 0), 0);
+      const os = el('div', 'sec'); os.append(el('h2', null, 'طلباته (' + d.orders.length + ') · إجمالي اللي اتنفذ ' + money(doneEgp)));
+      if (!d.orders.length) os.append(el('div', 'd', 'مفيش طلبات على الحساب ولا على رقمه.'));
+      let guestHead = false;
+      for (const o of [...d.orders.filter(x => x.linked), ...d.orders.filter(x => !x.linked)]) {
+        if (!o.linked && !guestHead) { guestHead = true; os.append(el('p', 'd', 'طلبات بنفس رقمه من غير ما يكون داخل بالحساب:')); }
+        const e = el('div', 'ev'), l = el('div'), t = el('div');
+        t.append(el('b', null, (SVC[o.service] || ['', o.service])[1] + ' '), el('span', 'num', '#' + o.order_no), document.createTextNode(' · ' + (o.what || '') + ' · ' + money(o.price_egp) + ' '), pill(o.status));
+        l.append(t); const sub = [o.target, o.proof].filter(Boolean).join(' · '); if (sub) l.append(el('div', 'd', sub));
+        e.append(l, el('span', null, when(o.created_at))); os.append(e);
+      }
       card.append(os);
       const es = el('div', 'sec'); es.append(el('h2', null, 'سجل الحساب'));
       for (const x of d.events) { const e = el('div', 'ev'); const who = x.actor === 'admin' && x.detail && x.detail.by ? ' · ' + x.detail.by : '';
