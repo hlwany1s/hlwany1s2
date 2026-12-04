@@ -155,7 +155,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
         <ul class="perks">
           <li>كل طلباتك في مكان واحد</li>
           <li>تابع حالة أي طلب بضغطة</li>
-          <li>ادخل من أي جهاز بنفس الإيميل</li>
+          <li>ادخل من أي جهاز بالإيميل أو جوجل أو رقمك</li>
         </ul>
         <button class="btn g" id="btnGoogle" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.400 5.800c4.400-4 7.200-10 7.200-17.500z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.400-5.800c-2.100 1.400-4.900 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
@@ -169,11 +169,19 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
           <button class="btn main" id="btnSend" type="submit">ابعتلي كود الدخول</button>
           <div class="msg" id="mEmail" role="alert"></div>
         </form>
+        <div class="or">أو برقم الموبايل</div>
+        <form id="fPhone" novalidate>
+          <label for="lPhone">رقم الموبايل المربوط بحسابك</label>
+          <input class="in" id="lPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="01xxxxxxxxx">
+          <div class="gap"></div>
+          <button class="btn ghost" id="btnPhone" type="submit">ابعتلي الكود على تليجرام</button>
+          <div class="msg" id="mPhone" role="alert"></div>
+        </form>
       </div>
 
       <div id="stepCode" hidden>
         <h1>اكتب الكود</h1>
-        <p class="sub">بعتنا كود على <span class="sentto" id="sentTo"></span></p>
+        <p class="sub"><span id="sentHow">بعتنا كود على</span> <span class="sentto" id="sentTo"></span></p>
         <div class="gap"></div><div class="gap"></div>
         <form id="fCode" novalidate>
           <label for="code">كود الدخول</label>
@@ -187,7 +195,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
           &nbsp;·&nbsp;
           <button class="link" id="btnChange" type="button">غيّر الإيميل</button>
         </p>
-        <p class="hint">مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.</p>
+        <p class="hint" id="codeHint">مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.</p>
       </div>
     </div>
     <p class="hint">بدخولك انت موافق على <a href="/privacy/" style="color:var(--mint);text-decoration:underline">سياسة الخصوصية</a>.</p>
@@ -293,7 +301,14 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   };
 
   /* ---------- sign in ---------- */
-  let pendingEmail = '', resendAt = 0, tick = 0;
+  // Where the pending code went: { kind: 'email' | 'phone', to }
+  let pending = null, resendAt = 0, tick = 0;
+
+  const tgCall = body => fetch(SB_URL + '/functions/v1/acct-tg', { method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  const TG_ERR = { phone_bad: 'رقم الموبايل مش صح. اكتبه 11 رقم يبدأ بـ 01.', too_many: 'طلبت الكود كتير. استنى ربع ساعة وجرّب تاني.',
+    wrong: 'الكود غلط. راجعه واكتبه تاني.', expired: 'الكود مدته خلصت. اطلب كود جديد.', too_many_tries: 'حاولت كتير. اطلب كود جديد.' };
+  const tgErr = d => (d && TG_ERR[d.error]) || 'الدخول بالرقم مش متاح دلوقتي. ادخل بالإيميل.';
 
   const startCooldown = () => {
     resendAt = Date.now() + 60000;
@@ -307,9 +322,21 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     paint(); tick = setInterval(paint, 1000);
   };
 
-  const sendCode = async email => {
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
-    if (error) throw error;
+  // Throws a ready-to-show message.
+  const sendCode = async p => {
+    if (p.kind === 'phone') { const d = await tgCall({ action: 'login_start', phone: p.to }); if (!d || !d.ok) throw tgErr(d); return; }
+    const { error } = await sb.auth.signInWithOtp({ email: p.to, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
+    if (error) throw explain(error);
+  };
+
+  const openCodeStep = p => {
+    pending = p; const ph = p.kind === 'phone';
+    $('sentHow').textContent = ph ? 'لو الرقم مربوط بتليجرام، الكود هيوصلك في رسالة من بوت المتجر على تليجرام. الرقم:' : 'بعتنا كود على';
+    $('sentTo').textContent = p.to;
+    $('codeHint').textContent = ph ? 'مفيش رسالة؟ الدخول بالرقم للي ربط رقمه من تليجرام بس. ادخل بالإيميل واربط رقمك من صفحة حسابك.' : 'مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.';
+    $('btnChange').textContent = ph ? 'غيّر الرقم' : 'غيّر الإيميل';
+    show($('stepEmail'), false); show($('stepCode'), true);
+    $('code').value = ''; say($('mCode'), ''); $('code').focus(); startCooldown();
   };
 
   $('fEmail').addEventListener('submit', async ev => {
@@ -317,22 +344,37 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     const email = $('email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('mEmail'), 'اكتب إيميل صحيح، زي name@example.com'); $('email').focus(); return; }
     say($('mEmail'), ''); busy($('btnSend'), true, 'بنبعت الكود');
-    try {
-      await sendCode(email);
-      pendingEmail = email; $('sentTo').textContent = email;
-      show($('stepEmail'), false); show($('stepCode'), true);
-      $('code').value = ''; say($('mCode'), ''); $('code').focus(); startCooldown();
-    } catch (e) { say($('mEmail'), explain(e)); }
+    const p = { kind: 'email', to: email };
+    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mEmail'), e); }
     busy($('btnSend'), false);
+  });
+
+  $('lPhone').addEventListener('input', () => { const v = digits($('lPhone').value); if (v !== $('lPhone').value) $('lPhone').value = v; });
+  $('fPhone').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const phone = digits($('lPhone').value);
+    if (!/^(2|002)?01[0125]\d{8}$/.test(phone)) { say($('mPhone'), TG_ERR.phone_bad); $('lPhone').focus(); return; }
+    say($('mPhone'), ''); busy($('btnPhone'), true, 'بنبعت الكود');
+    const p = { kind: 'phone', to: phone };
+    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mPhone'), e); }
+    busy($('btnPhone'), false);
   });
 
   const verify = async () => {
     const token = digits($('code').value);
     if (token.length !== CODE_LEN) { say($('mCode'), 'الكود ' + CODE_LEN + ' أرقام.'); return; }
     say($('mCode'), ''); busy($('btnVerify'), true, 'بنتأكد');
-    const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+    let bad = '';
+    if (pending.kind === 'phone') {
+      const d = await tgCall({ action: 'login_verify', phone: pending.to, code: token });
+      if (!d || !d.ok) bad = tgErr(d);
+      else { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'email' }); if (error) bad = explain(error); }
+    } else {
+      const { error } = await sb.auth.verifyOtp({ email: pending.to, token, type: 'email' });
+      if (error) bad = explain(error);
+    }
     busy($('btnVerify'), false);
-    if (error) { say($('mCode'), explain(error)); $('code').select(); }
+    if (bad) { say($('mCode'), bad); $('code').select(); }
   };
   $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
   $('code').addEventListener('input', () => {
@@ -342,11 +384,11 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
   });
   $('btnResend').addEventListener('click', async () => {
     $('btnResend').disabled = true;
-    try { await sendCode(pendingEmail); say($('mCode'), 'بعتنا كود جديد.', true); startCooldown(); }
-    catch (e) { say($('mCode'), explain(e)); $('btnResend').disabled = false; }
+    try { await sendCode(pending); say($('mCode'), 'بعتنا كود جديد.', true); startCooldown(); }
+    catch (e) { say($('mCode'), e); $('btnResend').disabled = false; }
   });
   $('btnChange').addEventListener('click', () => {
-    show($('stepCode'), false); show($('stepEmail'), true); $('email').focus();
+    show($('stepCode'), false); show($('stepEmail'), true); $(pending && pending.kind === 'phone' ? 'lPhone' : 'email').focus();
   });
   $('btnGoogle').addEventListener('click', async () => {
     busy($('btnGoogle'), true, 'بنفتح جوجل');
