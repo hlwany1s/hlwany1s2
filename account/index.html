@@ -106,6 +106,9 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .rows{display:grid;gap:10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(7,21,37,.45);font-size:15px}
 .row .k{color:var(--muted);font-size:13px}
+.row .who{display:flex;align-items:center;gap:12px;min-width:0}
+.row .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--mint)}
+.row .ic svg{width:20px;height:20px}
 .row .on{color:var(--mint);font-weight:600;font-size:13.5px}
 .row .link{flex:none;min-height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(46,242,194,.45);background:rgba(46,242,194,.1);color:var(--mint);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .row .link[disabled]{opacity:.55;cursor:default}
@@ -363,6 +366,12 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     }
   };
 
+  // Row icons: static markup, never user text.
+  const ICON = {
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg>',
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.400 5.800c4.400-4 7.200-10 7.200-17.500z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.400-5.800c-2.100 1.400-4.900 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.2h2"/></svg>'
+  };
   // Sign-in methods. A method that is not linked yet shows its own "link now" button on the same row.
   let tgPoll = 0;
   const paintIdentities = (user, phone) => {
@@ -376,10 +385,12 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       ['phone', 'رقم الموبايل', phone || 'اربطه من تليجرام في ثواني', b => linkPhone(user, b)]];
     for (const [key, name, extra, link] of rows) {
       const r = el('div', 'row');
-      const l = el('div');
-      l.append(el('div', null, name));
-      if (extra) l.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
-      r.append(l);
+      const l = el('div', 'who');
+      const i = el('span', 'ic'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = ICON[key];
+      const t = el('div');
+      t.append(el('div', null, name));
+      if (extra) t.append(el('div', key === 'google' || (key === 'phone' && !phone) ? 'k' : 'k num', extra));
+      l.append(i, t); r.append(l);
       if (have.has(key) || !link) r.append(el('span', 'on', 'مربوط'));
       else { const b = el('button', 'link', 'اربط الآن'); b.type = 'button'; b.onclick = () => link(b); r.append(b); }
       box.append(r);
