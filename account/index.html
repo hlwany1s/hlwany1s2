@@ -52,9 +52,6 @@ h2{font-size:17px;font-weight:600;margin-bottom:14px}
 /* ---- sign in ---- */
 .gate{max-width:440px;margin:24px auto 0}
 .gate .card{padding:28px 24px}
-.perks{list-style:none;margin:18px 0 22px;display:grid;gap:8px}
-.perks li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#D6E4EF}
-.perks li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px rgba(46,242,194,.7)}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:14px;border:1px solid transparent;
   font-size:16px;font-weight:600;cursor:pointer;transition:transform .15s var(--ease),box-shadow .2s,background .2s,opacity .2s}
 .btn:active{transform:scale(.98)}
@@ -72,6 +69,9 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
   font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}
 .in:focus{border-color:var(--neon);box-shadow:0 0 0 4px rgba(46,242,194,.14)}
 .in.code{text-align:center;font-size:28px;font-weight:700;letter-spacing:.42em;padding-inline-start:.42em;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:18px 0 12px;border-radius:14px;border:1px solid var(--line);background:rgba(7,21,37,.5)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-selected=true]{background:linear-gradient(135deg,var(--emerald),var(--deep));color:#fff}
 .gap{height:12px}
 .in.ar{direction:rtl;text-align:right}
 .uwrap{position:relative;direction:ltr}
@@ -152,31 +152,22 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       <div id="stepEmail">
         <h1>ادخل حسابك</h1>
         <p class="sub">أول مرة؟ نفس الخطوات بتعملك حساب.</p>
-        <ul class="perks">
-          <li>كل طلباتك في مكان واحد</li>
-          <li>تابع حالة أي طلب بضغطة</li>
-          <li>ادخل من أي جهاز بالإيميل أو جوجل أو رقمك</li>
-        </ul>
-        <button class="btn g" id="btnGoogle" type="button">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.400 5.800c4.400-4 7.200-10 7.200-17.500z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.400-5.800c-2.100 1.400-4.900 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
-          كمّل بحساب جوجل
-        </button>
-        <div class="or">أو بالإيميل</div>
-        <form id="fEmail" novalidate>
-          <label for="email">الإيميل</label>
-          <input class="in" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" required>
+        <form id="fLogin" novalidate>
+          <div class="seg" role="tablist" aria-label="طريقة الدخول">
+            <button type="button" role="tab" id="tabEmail" aria-selected="false">بالإيميل</button>
+            <button type="button" role="tab" id="tabPhone" aria-selected="false">برقم الموبايل</button>
+          </div>
+          <input class="in" id="ident" type="text" autocapitalize="off" spellcheck="false" maxlength="120" aria-label="الإيميل أو رقم الموبايل">
+          <p class="hint" id="identHint" hidden style="text-align:start;margin-top:8px">الكود هيوصلك من بوت المتجر على تليجرام. للي ربط رقمه بحسابه.</p>
           <div class="gap"></div>
           <button class="btn main" id="btnSend" type="submit">ابعتلي كود الدخول</button>
           <div class="msg" id="mEmail" role="alert"></div>
         </form>
-        <div class="or">أو برقم الموبايل</div>
-        <form id="fPhone" novalidate>
-          <label for="lPhone">رقم الموبايل المربوط بحسابك</label>
-          <input class="in" id="lPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="01xxxxxxxxx">
-          <div class="gap"></div>
-          <button class="btn ghost" id="btnPhone" type="submit">ابعتلي الكود على تليجرام</button>
-          <div class="msg" id="mPhone" role="alert"></div>
-        </form>
+        <div class="or">أو</div>
+        <button class="btn g" id="btnGoogle" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.400 5.800c4.400-4 7.200-10 7.200-17.500z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.400-5.800c-2.100 1.400-4.900 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
+          تسجيل الدخول بواسطة جوجل
+        </button>
       </div>
 
       <div id="stepCode" hidden>
@@ -339,25 +330,37 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     $('code').value = ''; say($('mCode'), ''); $('code').focus(); startCooldown();
   };
 
-  $('fEmail').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const email = $('email').value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('mEmail'), 'اكتب إيميل صحيح، زي name@example.com'); $('email').focus(); return; }
-    say($('mEmail'), ''); busy($('btnSend'), true, 'بنبعت الكود');
-    const p = { kind: 'email', to: email };
-    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mEmail'), e); }
-    busy($('btnSend'), false);
+  // One field for both ways in. Picking a tab sets what the field expects; typing before picking chooses the tab from what was typed.
+  let mode = null;
+  const setMode = (m, focus) => {
+    mode = m; const ph = m === 'phone', f = $('ident');
+    $('tabEmail').setAttribute('aria-selected', String(m === 'email')); $('tabPhone').setAttribute('aria-selected', String(ph));
+    f.placeholder = ph ? '01xxxxxxxxx' : m === 'email' ? 'name@example.com' : '';
+    f.inputMode = ph ? 'numeric' : 'email'; f.autocomplete = ph ? 'tel' : 'email';
+    $('btnSend').textContent = ph ? 'ابعتلي الكود على تليجرام' : 'ابعتلي كود الدخول';
+    show($('identHint'), ph); say($('mEmail'), '');
+    if (ph) f.value = digits(f.value);
+    if (focus) f.focus();
+  };
+  $('tabEmail').addEventListener('click', () => setMode('email', true));
+  $('tabPhone').addEventListener('click', () => setMode('phone', true));
+  $('ident').addEventListener('input', () => {
+    const f = $('ident');
+    if (!mode && f.value) setMode(/^[\d\u0660-\u0669\u06F0-\u06F9+]/.test(f.value) ? 'phone' : 'email');
+    if (mode === 'phone') { const v = digits(f.value); if (v !== f.value) f.value = v; }
   });
 
-  $('lPhone').addEventListener('input', () => { const v = digits($('lPhone').value); if (v !== $('lPhone').value) $('lPhone').value = v; });
-  $('fPhone').addEventListener('submit', async ev => {
+  $('fLogin').addEventListener('submit', async ev => {
     ev.preventDefault();
-    const phone = digits($('lPhone').value);
-    if (!/^(2|002)?01[0125]\d{8}$/.test(phone)) { say($('mPhone'), TG_ERR.phone_bad); $('lPhone').focus(); return; }
-    say($('mPhone'), ''); busy($('btnPhone'), true, 'بنبعت الكود');
-    const p = { kind: 'phone', to: phone };
-    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mPhone'), e); }
-    busy($('btnPhone'), false);
+    const f = $('ident');
+    if (!mode) { say($('mEmail'), 'اختار تدخل بالإيميل ولا برقم الموبايل.'); return; }
+    const to = mode === 'phone' ? digits(f.value) : f.value.trim().toLowerCase();
+    if (mode === 'phone' && !/^(2|002)?01[0125]\d{8}$/.test(to)) { say($('mEmail'), TG_ERR.phone_bad); f.focus(); return; }
+    if (mode === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { say($('mEmail'), 'اكتب إيميل صحيح، زي name@example.com'); f.focus(); return; }
+    say($('mEmail'), ''); busy($('btnSend'), true, 'بنبعت الكود');
+    const p = { kind: mode, to };
+    try { await sendCode(p); openCodeStep(p); } catch (e) { say($('mEmail'), e); }
+    busy($('btnSend'), false);
   });
 
   const verify = async () => {
@@ -388,7 +391,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     catch (e) { say($('mCode'), e); $('btnResend').disabled = false; }
   });
   $('btnChange').addEventListener('click', () => {
-    show($('stepCode'), false); show($('stepEmail'), true); $(pending && pending.kind === 'phone' ? 'lPhone' : 'email').focus();
+    show($('stepCode'), false); show($('stepEmail'), true); $('ident').focus();
   });
   $('btnGoogle').addEventListener('click', async () => {
     busy($('btnGoogle'), true, 'بنفتح جوجل');
