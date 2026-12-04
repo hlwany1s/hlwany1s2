@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071525">
+<title>حسابي — 7lwany Store</title>
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --emerald:#10B981; --deep:#047857; --navy:#071525; --navy2:#0F2538; --navy3:#14304A;
+  --mint:#A7F3D0; --white:#FFFFFF; --muted:#9FB3C8; --line:rgba(167,243,208,.13); --line2:rgba(167,243,208,.28);
+  --gold:#F5C542; --neon:#2EF2C2; --bad:#FF8A8A;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Readex Pro','Tajawal',system-ui,sans-serif;color:var(--white);background:var(--navy);
+  min-height:100vh;min-height:100dvh;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(520px 420px at 82% 8%, rgba(16,185,129,.20), transparent 70%),
+    radial-gradient(560px 460px at 8% 62%, rgba(4,120,87,.16), transparent 70%);
+  animation:acdrift 22s ease-in-out infinite alternate}
+@keyframes acdrift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:10px}
+[hidden]{display:none!important}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+
+.top{border-bottom:1px solid var(--line);background:rgba(7,21,37,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.brand img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(46,242,194,.5),0 0 18px rgba(46,242,194,.35)}
+.brand b{color:var(--neon)}
+.back{font-size:14px;color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid var(--line);transition:color .2s,border-color .2s}
+.back:hover{color:var(--mint);border-color:var(--line2)}
+
+main{padding:28px 0 64px}
+.card{background:linear-gradient(180deg,rgba(20,48,74,.72),rgba(15,37,56,.72));border:1px solid var(--line);border-radius:22px;padding:24px}
+.card + .card{margin-top:16px}
+h1{font-size:26px;font-weight:700;line-height:1.3}
+h2{font-size:17px;font-weight:600;margin-bottom:14px}
+.sub{color:var(--muted);font-size:15px;margin-top:6px}
+
+/* ---- sign in ---- */
+.gate{max-width:440px;margin:24px auto 0}
+.gate .card{padding:28px 24px}
+.perks{list-style:none;margin:18px 0 22px;display:grid;gap:8px}
+.perks li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#D6E4EF}
+.perks li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px rgba(46,242,194,.7)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:14px;border:1px solid transparent;
+  font-size:16px;font-weight:600;cursor:pointer;transition:transform .15s var(--ease),box-shadow .2s,background .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.main{background:linear-gradient(135deg,var(--emerald),var(--deep));color:#fff;box-shadow:0 10px 26px -12px rgba(16,185,129,.9)}
+.btn.main:hover:not([disabled]){box-shadow:0 14px 30px -10px rgba(16,185,129,1)}
+.btn.g{background:#fff;color:#1f2937}
+.btn.g svg{width:20px;height:20px}
+.btn.ghost{background:transparent;border-color:var(--line2);color:var(--mint)}
+.btn.danger{background:transparent;border-color:rgba(255,138,138,.4);color:var(--bad)}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+.in{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(7,21,37,.6);color:#fff;
+  font-size:16px;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}
+.in:focus{border-color:var(--neon);box-shadow:0 0 0 4px rgba(46,242,194,.14)}
+.in.code{text-align:center;font-size:28px;font-weight:700;letter-spacing:.42em;padding-inline-start:.42em;font-variant-numeric:tabular-nums}
+.gap{height:12px}
+.msg{min-height:22px;margin-top:10px;font-size:14px;color:var(--bad)}
+.msg.ok{color:var(--mint)}
+.hint{font-size:13.5px;color:var(--muted);margin-top:12px;text-align:center}
+.link{background:none;border:0;color:var(--mint);font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link[disabled]{color:var(--muted);text-decoration:none;cursor:default}
+.sentto{direction:ltr;unicode-bidi:isolate;color:#fff;font-weight:600}
+
+/* ---- account ---- */
+.hello{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.who{min-width:0}
+.who .mail{direction:ltr;unicode-bidi:isolate;color:var(--muted);font-size:14.5px;word-break:break-all}
+.alert{border:1px solid rgba(255,138,138,.45);background:rgba(255,138,138,.08);color:#FFD1D1;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.orders{display:grid;gap:10px}
+.o{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(7,21,37,.45);transition:border-color .2s,transform .2s var(--ease)}
+a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
+.o .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy)}
+.o .ic.tiktok{background:linear-gradient(135deg,#2EF2C2,#10B981)}
+.o .ic.supercell{background:linear-gradient(135deg,#F5C542,#F59E0B)}
+.o .ic.itunes{background:linear-gradient(135deg,#C4B5FD,#818CF8)}
+.o .mid{flex:1;min-width:0}
+.o .t{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o .d{font-size:13px;color:var(--muted)}
+.o .end{text-align:left;flex:none}
+.o .p{font-weight:700;font-size:15.5px}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mint)}
+.st.done{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5)}
+.st.bad{color:var(--bad);border-color:rgba(255,138,138,.4)}
+.st.wait{color:var(--gold);border-color:rgba(245,197,66,.4)}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.empty a{display:inline-flex;margin-top:14px;width:auto;padding:0 22px}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(7,21,37,.45);font-size:15px}
+.row .k{color:var(--muted);font-size:13px}
+.row .on{color:var(--mint);font-weight:600;font-size:13.5px}
+.row .off{color:var(--muted);font-size:13.5px}
+.acts{display:grid;gap:10px;margin-top:14px}
+@media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
+.skel{height:72px;border-radius:16px;background:linear-gradient(90deg,rgba(20,48,74,.5),rgba(20,48,74,.9),rgba(20,48,74,.5));background-size:200% 100%;animation:acsh 1.2s linear infinite}
+@keyframes acsh{to{background-position:-200% 0}}
+.boot{display:grid;place-items:center;min-height:50vh;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.webp" alt="" width="38" height="38"><span><b>7lwany</b> Store</span></a>
+    <a class="back" href="/">رجوع للمتجر</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="boot" id="boot">لحظة واحدة</div>
+
+  <!-- ============ signed out ============ -->
+  <section class="gate" id="gate" hidden>
+    <div class="card">
+      <div id="stepEmail">
+        <h1>ادخل حسابك</h1>
+        <p class="sub">أول مرة؟ نفس الخطوات بتعملك حساب.</p>
+        <ul class="perks">
+          <li>كل طلباتك في مكان واحد</li>
+          <li>كاش باك على مشترياتك</li>
+          <li>كود إحالة تكسب منه</li>
+        </ul>
+        <button class="btn g" id="btnGoogle" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.400 5.800c4.400-4 7.200-10 7.200-17.500z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.400-5.800c-2.100 1.400-4.900 2.300-8.500 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
+          كمّل بحساب جوجل
+        </button>
+        <div class="or">أو بالإيميل</div>
+        <form id="fEmail" novalidate>
+          <label for="email">الإيميل</label>
+          <input class="in" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com" required>
+          <div class="gap"></div>
+          <button class="btn main" id="btnSend" type="submit">ابعتلي كود الدخول</button>
+          <div class="msg" id="mEmail" role="alert"></div>
+        </form>
+      </div>
+
+      <div id="stepCode" hidden>
+        <h1>اكتب الكود</h1>
+        <p class="sub">بعتنا كود على <span class="sentto" id="sentTo"></span></p>
+        <div class="gap"></div><div class="gap"></div>
+        <form id="fCode" novalidate>
+          <label for="code">كود الدخول</label>
+          <input class="in code" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="••••••" required>
+          <div class="gap"></div>
+          <button class="btn main" id="btnVerify" type="submit">دخول</button>
+          <div class="msg" id="mCode" role="alert"></div>
+        </form>
+        <p class="hint">
+          <button class="link" id="btnResend" type="button" disabled>ابعت كود جديد</button>
+          &nbsp;·&nbsp;
+          <button class="link" id="btnChange" type="button">غيّر الإيميل</button>
+        </p>
+        <p class="hint">مش لاقي الرسالة؟ بص في فولدر الرسائل غير المرغوب فيها.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ signed in ============ -->
+  <section id="app" hidden>
+    <div class="alert" id="locked" hidden>الحساب ده موقوف. كلّم الدعم عشان نحل المشكلة.</div>
+
+    <div class="card">
+      <div class="hello">
+        <div class="who">
+          <h1>أهلًا بيك</h1>
+          <div class="mail" id="meMail"></div>
+        </div>
+        <a class="btn main" href="/" style="width:auto;padding:0 22px">اطلب دلوقتي</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>طلباتي</h2>
+      <div class="orders" id="orders"><div class="skel"></div><div class="skel"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>الأمان وطرق الدخول</h2>
+      <div class="rows" id="idents"></div>
+      <div class="acts">
+        <button class="btn ghost" id="btnOut" type="button">تسجيل خروج</button>
+        <button class="btn danger" id="btnOutAll" type="button">اخرج من كل الأجهزة</button>
+      </div>
+      <div class="msg" id="mSec" role="alert"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/vendor/supabase.js"></script>
+<script>
+(() => {
+  'use strict';
+  const SB_URL = 'https://yigedrshfiftehckksil.supabase.co';
+  const SB_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
+  const HERE = location.origin + '/account/';
+  const CODE_LEN = 6;
+  const sb = supabase.createClient(SB_URL, SB_KEY, {
+    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+  });
+
+  const $ = id => document.getElementById(id);
+  const show = (el, on) => { el.hidden = !on; };
+  const say = (el, text, ok) => { el.textContent = text || ''; el.classList.toggle('ok', !!ok); };
+  const busy = (btn, on, label) => {
+    if (on) { btn.dataset.l = btn.textContent; btn.textContent = label; btn.disabled = true; }
+    else { if (btn.dataset.l) btn.textContent = btn.dataset.l; btn.disabled = false; }
+  };
+
+  // Plain-language errors. Never show raw server text.
+  const explain = e => {
+    const m = ((e && (e.code || e.message)) || '').toLowerCase();
+    if (m.includes('rate') || m.includes('security purposes') || m.includes('too many')) return 'طلبت أكواد كتير. استنى دقيقة وجرّب تاني.';
+    if (m.includes('expired') || m.includes('invalid') || m.includes('otp')) return 'الكود غلط أو مدته خلصت. اطلب كود جديد.';
+    if (m.includes('email') && m.includes('valid')) return 'الإيميل مش مكتوب صح.';
+    if (m.includes('fetch') || m.includes('network')) return 'النت واقع. اتأكد من الاتصال وجرّب تاني.';
+    if (m.includes('signup') && m.includes('disabled')) return 'التسجيل مقفول دلوقتي. جرّب بعد شوية.';
+    return 'حصلت مشكلة. جرّب تاني بعد لحظة.';
+  };
+
+  /* ---------- sign in ---------- */
+  let pendingEmail = '', resendAt = 0, tick = 0;
+
+  const startCooldown = () => {
+    resendAt = Date.now() + 60000;
+    clearInterval(tick);
+    const paint = () => {
+      const s = Math.ceil((resendAt - Date.now()) / 1000);
+      const b = $('btnResend');
+      if (s > 0) { b.disabled = true; b.textContent = 'ابعت كود جديد بعد ' + s + ' ث'; }
+      else { b.disabled = false; b.textContent = 'ابعت كود جديد'; clearInterval(tick); }
+    };
+    paint(); tick = setInterval(paint, 1000);
+  };
+
+  const sendCode = async email => {
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
+    if (error) throw error;
+  };
+
+  $('fEmail').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = $('email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('mEmail'), 'اكتب إيميل صحيح، زي name@example.com'); $('email').focus(); return; }
+    say($('mEmail'), ''); busy($('btnSend'), true, 'بنبعت الكود');
+    try {
+      await sendCode(email);
+      pendingEmail = email; $('sentTo').textContent = email;
+      show($('stepEmail'), false); show($('stepCode'), true);
+      $('code').value = ''; say($('mCode'), ''); $('code').focus(); startCooldown();
+    } catch (e) { say($('mEmail'), explain(e)); }
+    busy($('btnSend'), false);
+  });
+
+  const verify = async () => {
+    const token = $('code').value.replace(/\D/g, '');
+    if (token.length !== CODE_LEN) { say($('mCode'), 'الكود ' + CODE_LEN + ' أرقام.'); return; }
+    say($('mCode'), ''); busy($('btnVerify'), true, 'بنتأكد');
+    const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+    busy($('btnVerify'), false);
+    if (error) { say($('mCode'), explain(error)); $('code').select(); }
+  };
+  $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
+  $('code').addEventListener('input', () => {
+    const v = $('code').value.replace(/\D/g, '').slice(0, CODE_LEN);
+    $('code').value = v;
+    if (v.length === CODE_LEN) verify();
+  });
+  $('btnResend').addEventListener('click', async () => {
+    $('btnResend').disabled = true;
+    try { await sendCode(pendingEmail); say($('mCode'), 'بعتنا كود جديد.', true); startCooldown(); }
+    catch (e) { say($('mCode'), explain(e)); $('btnResend').disabled = false; }
+  });
+  $('btnChange').addEventListener('click', () => {
+    show($('stepCode'), false); show($('stepEmail'), true); $('email').focus();
+  });
+  $('btnGoogle').addEventListener('click', async () => {
+    busy($('btnGoogle'), true, 'بنفتح جوجل');
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HERE } });
+    if (error) { busy($('btnGoogle'), false); say($('mEmail'), explain(error)); }
+  });
+
+  /* ---------- account ---------- */
+  const SERVICE = { tiktok: ['تيك', 'عملات تيك توك'], supercell: ['SC', 'سوبر سيل'], itunes: ['iT', 'ايتونز'] };
+  const statusOf = s => {
+    s = (s || '').toLowerCase();
+    if (/^(done|delivered|completed|finished|success)$/.test(s)) return ['تم التنفيذ', 'done'];
+    if (/^(cancelled|canceled|expired|closed)$/.test(s)) return ['ملغي', 'bad'];
+    if (/^(failed|error)$/.test(s)) return ['فشل', 'bad'];
+    if (/review/.test(s)) return ['تحت المراجعة', 'wait'];
+    return ['قيد التنفيذ', 'wait'];
+  };
+  const fmtDate = iso => { try { return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  const fmtMoney = n => (n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج');
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  const titleOf = o => {
+    if (o.service === 'tiktok' && o.coins) return Number(o.coins).toLocaleString('en-US') + ' عملة تيك توك';
+    if (o.service === 'itunes' && o.value) return 'ايتونز ' + o.value + (o.country ? ' · ' + o.country : '');
+    return (SERVICE[o.service] || ['', 'طلب'])[1];
+  };
+
+  const paintOrders = list => {
+    const box = $('orders'); box.textContent = '';
+    if (!list.length) {
+      const e = el('div', 'empty');
+      e.append(el('div', null, 'لسه معملتش طلبات بالحساب ده.'));
+      const a = el('a', 'btn ghost', 'شوف المنتجات'); a.href = '/'; e.append(a);
+      box.append(e); return;
+    }
+    for (const o of list) {
+      const href = o.service === 'tiktok' && o.code ? '/t/' + encodeURIComponent(o.code) : null;
+      const row = el(href ? 'a' : 'div', 'o'); if (href) row.href = href;
+      row.append(el('div', 'ic ' + o.service, (SERVICE[o.service] || ['•'])[0]));
+      const mid = el('div', 'mid');
+      mid.append(el('div', 't', titleOf(o)));
+      const d = el('div', 'd');
+      d.append(document.createTextNode(fmtDate(o.created_at)));
+      if (o.order_no) { d.append(document.createTextNode(' · طلب ')); d.append(el('span', 'num', '#' + o.order_no)); }
+      mid.append(d); row.append(mid);
+      const end = el('div', 'end');
+      end.append(el('div', 'p num', fmtMoney(o.price_egp)));
+      const [label, cls] = statusOf(o.status);
+      end.append(el('span', 'st ' + cls, label));
+      row.append(end); box.append(row);
+    }
+  };
+
+  const paintIdentities = user => {
+    const box = $('idents'); box.textContent = '';
+    const have = new Set((user.identities || []).map(i => i.provider));
+    const rows = [['email', 'الإيميل', user.email || ''], ['google', 'جوجل', '']];
+    for (const [key, name, extra] of rows) {
+      const r = el('div', 'row');
+      const l = el('div');
+      l.append(el('div', null, name));
+      if (extra) { const k = el('div', 'k num', extra); l.append(k); }
+      r.append(l);
+      r.append(el('span', have.has(key) ? 'on' : 'off', have.has(key) ? 'مربوط' : 'مش مربوط'));
+      box.append(r);
+    }
+  };
+
+  const loadAccount = async session => {
+    $('meMail').textContent = session.user.email || '';
+    paintIdentities(session.user);
+    const [me, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
+    show($('locked'), !!(me.data && me.data.status === 'locked'));
+    if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
+    else paintOrders(Array.isArray(orders.data) ? orders.data : []);
+  };
+
+  $('btnOut').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); });
+  $('btnOutAll').addEventListener('click', async () => {
+    busy($('btnOutAll'), true, 'بنخرّج الأجهزة');
+    const { error } = await sb.auth.signOut({ scope: 'global' });
+    busy($('btnOutAll'), false);
+    if (error) say($('mSec'), explain(error));
+  });
+
+  /* ---------- routing ---------- */
+  let shownFor = null;
+  const route = session => {
+    show($('boot'), false);
+    if (session) {
+      show($('gate'), false); show($('app'), true);
+      if (shownFor !== session.user.id) { shownFor = session.user.id; loadAccount(session); }
+    } else {
+      shownFor = null;
+      show($('app'), false); show($('gate'), true);
+      show($('stepCode'), false); show($('stepEmail'), true);
+    }
+  };
+  sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => route(session), 0); });
+  sb.auth.getSession().then(({ data }) => route(data.session));
+
+  // A failed Google return lands here with an error in the URL.
+  const q = new URLSearchParams(location.search);
+  if (q.get('error')) { history.replaceState(null, '', HERE); setTimeout(() => say($('mEmail'), 'الدخول بجوجل مكملش. جرّب تاني.'), 50); }
+})();
+</script>
+</body>
+</html>
