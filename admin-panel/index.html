@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#071525">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لوحة 7lwany">
+<link rel="apple-touch-icon" href="icon.png">
 <title>لوحة 7lwany Store</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +35,7 @@ button{cursor:pointer}
 .signin img{width:56px;height:56px;border-radius:50%;display:block;margin-bottom:14px}
 .signin h1{margin:0 0 4px;font-size:22px}
 .signin p{margin:0 0 18px;color:var(--muted);font-size:14px}
-.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(7,21,37,.6);outline:none}
+.in{width:100%;min-height:48px;padding:0 14px;font-size:16px;border-radius:12px;border:1px solid var(--line2);background:rgba(7,21,37,.6);outline:none}
 .in:focus{border-color:var(--neon)}
 .in.ltr{direction:ltr;text-align:left}
 .in.code{text-align:center;font-size:26px;font-weight:700;letter-spacing:.4em;padding-inline-start:.4em}
@@ -49,7 +53,7 @@ textarea.in{padding:10px 14px;min-height:70px;resize:vertical}
 
 /* ---- shell ---- */
 #app{min-height:100%;display:grid;grid-template-columns:var(--side) 1fr}
-aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:var(--panel);border-inline-end:1px solid var(--line);overflow:auto}
+aside{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:18px 12px;background:var(--panel);border-inline-end:1px solid var(--line);overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
 .brand img{width:38px;height:38px;border-radius:50%}
 .brand b{display:block;font-size:15px;line-height:1.2}
@@ -65,7 +69,7 @@ nav .sep{margin:12px 12px 4px;font-size:12px;color:var(--muted)}
 .me{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);font-size:13px}
 .me b{display:block}
 .me span{color:var(--muted)}
-main{min-width:0;padding:26px clamp(16px,3vw,36px) 60px}
+main{min-width:0;padding:26px max(clamp(16px,3vw,36px),env(safe-area-inset-left)) calc(60px + env(safe-area-inset-bottom)) max(clamp(16px,3vw,36px),env(safe-area-inset-right))}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .head h1{margin:0;font-size:24px}
 .head p{margin:2px 0 0;color:var(--muted);font-size:14px}
@@ -110,14 +114,15 @@ button.stat:hover{border-color:var(--line2)}
 .ev{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .ev:last-child{border-bottom:0}
 .ev span{color:var(--muted);white-space:nowrap}
-.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;padding:10px 18px;border-radius:12px;background:#fff;color:#0b1b2b;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.7);z-index:9}
+.toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;padding:10px 18px;border-radius:12px;background:#fff;color:#0b1b2b;font-weight:600;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.7);z-index:9}
 .soonbox{max-width:560px}
 .soonbox li{margin:6px 0;color:var(--muted)}
 
 @media (max-width:860px){
   #app{grid-template-columns:1fr}
-  aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto}
-  .brand{padding:0 4px} .brand div,.me,nav .sep{display:none}
+  aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand{padding:0 4px} .brand div,nav .sep,.me b,.me span{display:none}
+  .me{margin:0 0 0 0;margin-inline-start:auto;padding:0 8px;border:0;white-space:nowrap} .me div{margin:0!important}
   nav{flex-direction:row}
   nav button{width:auto;white-space:nowrap;padding:0 11px}
   .two{grid-template-columns:1fr}
