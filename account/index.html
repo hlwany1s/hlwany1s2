@@ -748,10 +748,20 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     };
   };
 
+  // A random id kept in this browser, so the store can tell when two accounts use the same device.
+  const deviceId = () => {
+    try {
+      let d = localStorage.getItem('7l_dev');
+      if (!/^[a-f0-9]{32}$/.test(d || '')) { d = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('7l_dev', d); }
+      return d;
+    } catch (e) { return null; }
+  };
+
   const loadAccount = async session => {
     $('meMail').textContent = realEmail(session.user);
     paintIdentities(session.user, null);
     me = null; claimed = null; wireProfile(session); paintProfile(session, false);
+    await sb.rpc('acct_device_seen', { p_device: deviceId() });   // one account per device; the answer shows up in acct_me below
     const [mine, orders] = await Promise.all([sb.rpc('acct_me'), sb.rpc('acct_my_orders')]);
     me = mine.data || null; claimed = me && me.phone_claimed;
     show($('locked'), !!(me && me.status === 'locked'));

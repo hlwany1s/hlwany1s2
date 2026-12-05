@@ -431,6 +431,9 @@ button.stat:hover{border-color:var(--line2)}
       item('طرق الدخول', [p.email && 'إيميل', p.google && 'جوجل', p.telegram && 'تليجرام'].filter(Boolean).join(' · ')); item('فتح الحساب', when(p.created_at));
       if (p.lock_reason) item('سبب القفل', p.lock_reason);
       card.append(kv);
+      if ((d.same_device || []).length) { const sd = el('div', 'form'); sd.style.marginBottom = '14px'; sd.append(el('div', 'd', 'حسابات تانية دخلت من نفس الجهاز:'));
+        const row = el('div', 'acts'); for (const o2 of d.same_device) row.append(btn('line sm', (o2.name || (o2.username ? '@' + o2.username : o2.phone) || 'حساب') + (o2.status === 'locked' ? ' · موقوف' : ''), () => open(o2.user_id)));
+        sd.append(row); card.append(sd); }
 
       // lock / unlock
       const lockBox = el('div', 'form'); lockBox.style.marginBottom = '14px';
