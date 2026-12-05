@@ -130,17 +130,27 @@ button.stat:hover{border-color:var(--line2)}
 .soonbox{max-width:560px}
 .soonbox li{margin:6px 0;color:var(--muted)}
 
+.topbar,#shade{display:none}
 @media (max-width:860px){
-  #app{grid-template-columns:1fr}
-  aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto}
-  .brand{padding:0 4px} .brand div,nav .sep,.me b,.me span{display:none}
-  .me{margin:0 0 0 0;margin-inline-start:auto;padding:0 8px;border:0;white-space:nowrap} .me div{margin:0!important}
-  nav{flex-direction:row}
-  nav button{width:auto;white-space:nowrap;padding:0 11px}
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line)}
+  .topbar b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar img{width:34px;height:34px;border-radius:50%}
+  #menuBtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--text)}
+  #menuBtn svg{width:22px;height:22px}
+  #menuBtn i{position:absolute;top:7px;inset-inline-end:7px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+  /* the menu slides in from the start side (the right, in Arabic) */
+  aside{position:fixed;inset-block:0;inset-inline-start:0;z-index:20;width:min(300px,84vw);height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));border-inline-end:1px solid var(--line);transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+  [dir=ltr] aside{transform:translateX(-105%)}
+  body.menu aside{transform:none;visibility:visible}
+  #shade{position:fixed;inset:0;z-index:19;background:rgba(3,10,18,.6)}
+  body.menu #shade{display:block}
+  body.menu{overflow:hidden}
   .two{grid-template-columns:1fr}
   .row>button{grid-template-columns:auto 1fr}
   .row .end{grid-column:2;text-align:start}
 }
+@media (max-width:860px) and (prefers-reduced-motion:reduce){aside{transition:none}}
 @media (prefers-reduced-motion:no-preference){.btn,.chips button,nav button{transition:background .15s,color .15s,border-color .15s}}
 </style>
 </head>
@@ -169,7 +179,12 @@ button.stat:hover{border-color:var(--line2)}
 
 <!-- ============ panel ============ -->
 <div id="app" hidden>
-  <aside>
+  <header class="topbar">
+    <button id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="menuDot" hidden></i></button>
+    <b id="topTitle"></b><img src="logo.webp" alt="">
+  </header>
+  <div id="shade"></div>
+  <aside id="side">
     <div class="brand"><img src="logo.webp" alt=""><div><b>7lwany Store</b><span>لوحة الإدارة</span></div></div>
     <nav id="nav"></nav>
     <div class="me"><b id="meName"></b><span id="meRole"></span><div style="margin-top:8px"><button class="linkbtn" id="btnOut" type="button">تسجيل خروج</button></div></div>
@@ -245,6 +260,7 @@ button.stat:hover{border-color:var(--line2)}
 
   const paintNav = counts => {
     const nav = $('nav'); nav.textContent = '';
+    $('topTitle').textContent = (SECTIONS.find(x => x[0] === current) || [0, ''])[1]; show($('menuDot'), (counts || 0) + tkOpen > 0);
     for (const [key, label, icon, flag] of SECTIONS) {
       if (flag === 'owner' && me.role !== 'owner') continue;
       if (key === '-') { nav.append(el('div', 'sep', label)); continue; }
@@ -258,7 +274,12 @@ button.stat:hover{border-color:var(--line2)}
     }
   };
   let waiting = 0, tkOpen = 0;
+  const menu = on => { document.body.classList.toggle('menu', on); $('menuBtn').setAttribute('aria-expanded', String(on)); };
+  $('menuBtn').onclick = () => menu(!document.body.classList.contains('menu'));
+  $('shade').onclick = () => menu(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   const go = (key, arg) => {
+    menu(false);
     current = key; paintNav(waiting);
     const v = $('view'); v.textContent = '';
     (VIEWS[key] || (() => viewSoon(v, key)))(v, arg);
