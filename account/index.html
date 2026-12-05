@@ -98,6 +98,11 @@ label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
 a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .o .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy)}
 .o .ic svg{width:24px;height:24px}
+.o[aria-expanded]{width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.det{display:grid;gap:8px;margin:-4px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(7,21,37,.45);font-size:14px}
+.det .ln{display:flex;justify-content:space-between;gap:14px}
+.det .ln .k{color:var(--muted)}
+.det img{width:100%;max-width:340px;border-radius:12px;margin-top:4px}
 .codes{display:grid;gap:8px;margin:-4px 0 4px;padding:12px 14px;border:1px dashed var(--line2);border-radius:14px;font-size:14px}
 .codes .k{color:var(--muted);font-size:13px}
 .codes .code{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr}
@@ -462,8 +467,11 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       box.append(e); return;
     }
     for (const o of list) {
+      // TikTok opens its own order page; iTunes and Supercell open their details right here.
       const href = o.service === 'tiktok' && o.code ? '/t/' + encodeURIComponent(o.code) : null;
-      const row = el(href ? 'a' : 'div', 'o'); if (href) row.href = href;
+      const inPlace = o.service === 'itunes' || o.service === 'supercell';
+      const row = el(href ? 'a' : inPlace ? 'button' : 'div', 'o'); if (href) row.href = href;
+      if (inPlace) { row.type = 'button'; row.setAttribute('aria-expanded', 'false'); }
       const ic = el('div', 'ic ' + (SERVICE[o.service] ? o.service : '')); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = (SERVICE[o.service] || [''])[0]; row.append(ic);
       const mid = el('div', 'mid');
       mid.append(el('div', 't', titleOf(o)));
@@ -476,8 +484,30 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       const [label, cls] = statusOf(o.status);
       end.append(el('span', 'st ' + cls, label));
       row.append(end); box.append(row);
+      if (inPlace) { const det = el('div', 'det'); det.hidden = true; box.append(det); row.onclick = () => toggleDetail(o, row, det); }
       if (o.service === 'itunes' && o.status === 'delivered') box.append(codesBox(o));
     }
+  };
+
+  const fmtWhen = iso => { try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; } };
+  const toggleDetail = async (o, row, det) => {
+    const open = det.hidden; det.hidden = !open; row.setAttribute('aria-expanded', String(open));
+    if (!open || det.dataset.done) return;
+    det.textContent = 'بنحمّل تفاصيل الطلب…';
+    const r = await sb.rpc('acct_order_detail', { p_service: o.service, p_id: o.id });
+    const d = r.data;
+    if (!d || !d.ok) { det.textContent = 'معرفناش نحمّل تفاصيل الطلب. دوس على الطلب تاني.'; return; }
+    det.dataset.done = '1'; det.textContent = '';
+    for (const l of d.lines || []) {
+      const line = el('div', 'ln'); line.append(el('span', null, (l.n > 1 ? l.n + ' × ' : '') + (l.name || '')));
+      if (l.egp != null) line.append(el('b', 'num', fmtMoney(l.egp))); det.append(line);
+    }
+    const item = (k, v, ltr) => { if (!v) return; const line = el('div', 'ln'); line.append(el('span', 'k', k), el('span', ltr ? 'num' : null, v)); det.append(line); };
+    item('اللعبة', d.game); item('حساب سوبر سيل', d.account, true); item('واتساب التسليم', d.whatsapp, true);
+    item('حوّلت من', d.paid_from, true); item('حوّلت على', d.paid_to, true);
+    item('وقت الطلب', fmtWhen(d.created_at)); if (d.done_at) item(d.service === 'itunes' ? 'وقت التسليم' : 'وقت التنفيذ', fmtWhen(d.done_at));
+    item('رقم عملية الشراء', d.purchase_id, true);
+    if (d.image && /^data:image\/(jpeg|png|webp);base64,/.test(d.image)) { const im = el('img'); im.alt = 'صورة إتمام الشراء'; im.src = d.image; det.append(im); }
   };
 
   // Codes of a delivered iTunes order: hidden until the customer asks, each one with its own copy button.
