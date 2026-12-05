@@ -51,6 +51,8 @@ button{font-family:inherit}
 .nav{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(15,37,56,.7);border:1px solid var(--line)}
 .nav a{padding:7px 15px;border-radius:999px;font-weight:500;font-size:14px;color:var(--muted);transition:color .2s,background .2s}
 .nav a:hover,.nav a.on{color:var(--navy);background:var(--mint)}
+.me-btn{display:none;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--mint);font-weight:600;font-size:14.5px}
+.me-btn svg{width:19px;height:19px}
 
 /* ===== Hero ===== */
 .hero[hidden],.ticker[hidden]{display:none}
@@ -385,6 +387,7 @@ footer .links a:hover{color:var(--neon)}
   .hf.c4{--x:54%;--y:0%;--s:44px}.hf.c5{--x:71%;--y:2%;--s:36px}.hf.c6{--x:85%;--y:7%;--s:38px}
   .cta{margin-top:16px}.cta .btn{flex:1;min-width:0;padding:12px 10px;font-size:15px}
   .nav{display:none}
+  .me-btn{display:inline-flex}
 }
 @media(max-width:640px){
   .portals{gap:10px}.portal{border-radius:18px}
@@ -467,6 +470,7 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
       <a href="#how" data-n="how">طريقة الشراء</a>
       <a href="/account/">حسابي</a>
     </nav>
+    <a class="me-btn" id="meBtn" href="/account/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20c.6-3.700 3.600-5.800 7.500-5.800s6.900 2.100 7.500 5.800"/></svg><span>دخول</span></a>
   </div>
 </header>
 
@@ -612,6 +616,7 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
 </div>
 
 <script src="/acct.js"></script>
+<script>if (window.acct && acct.has()) document.querySelector('#meBtn span').textContent = 'حسابي';</script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/confetti.browser.js"></script>
