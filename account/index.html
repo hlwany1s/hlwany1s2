@@ -121,6 +121,17 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .st.done{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5)}
 .st.bad{color:var(--bad);border-color:rgba(255,138,138,.4)}
 .st.wait{color:var(--gold);border-color:rgba(245,197,66,.4)}
+.bal{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bal .n{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.bal .k{color:var(--muted);font-size:14px}
+.payto{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px dashed var(--line2);border-radius:14px;font-size:15px;line-height:1.8}
+.payto .big{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr;font-size:22px;font-weight:700;color:#fff;letter-spacing:.04em}
+.payto .left{color:var(--gold);font-size:14px}
+.txs{display:grid;gap:0;margin-top:14px}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid var(--line);font-size:14.5px}
+.tx .d{color:var(--muted);font-size:12.5px}
+.tx .a{font-weight:700;direction:ltr;white-space:nowrap}
+.tx .a.plus{color:var(--mint)}
 .help{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:-4px 4px 6px;font-size:13.5px}
 .help .link{font-size:13.5px}
 .help a.link{display:inline-block}
@@ -257,6 +268,29 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
         <button class="btn ghost" id="btnNoLink" type="button">لأ، مش دلوقتي</button>
       </div>
       <div class="msg" id="mOffer" role="alert"></div>
+    </div>
+
+    <div class="card" id="wallet" hidden>
+      <div class="bal">
+        <div><div class="k">رصيد المحفظة</div><div class="n" id="wBal">0 ج</div></div>
+        <button class="btn main" id="btnTop" type="button" style="width:auto;min-height:46px;padding:0 22px">اشحن المحفظة</button>
+      </div>
+      <form id="fTop" hidden novalidate style="margin-top:14px">
+        <label for="tAmt">المبلغ بالجنيه</label>
+        <input class="in" id="tAmt" type="text" inputmode="numeric" maxlength="5" placeholder="من 50 لـ 20000">
+        <div class="seg" role="tablist" aria-label="طريقة التحويل" id="tSeg" style="margin:12px 0">
+          <button type="button" role="tab" id="tCash" aria-selected="true">محفظة كاش</button>
+          <button type="button" role="tab" id="tIpa" aria-selected="false">إنستاباي</button>
+        </div>
+        <label for="tFrom" id="tFromL">الرقم اللي هتحوّل منه</label>
+        <input class="in" id="tFrom" type="text" inputmode="numeric" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="01xxxxxxxxx">
+        <div class="msg" id="mTop" role="alert"></div>
+        <button class="btn main" id="btnTopGo" type="submit">كمّل</button>
+        <p class="hint">الرصيد بيتضاف لوحده أول ما التحويل يوصل. لازم التحويل يكون من نفس الرقم اللي كتبته.</p>
+      </form>
+      <div class="payto" id="payTo" hidden></div>
+      <div class="msg ok" id="mWal" role="status"></div>
+      <div class="txs" id="txs"></div>
     </div>
 
     <div class="card">
@@ -540,6 +574,58 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       box.append(helpRow(o));
     }
   };
+
+  // ---- wallet ----
+  const TXK = { topup: 'شحن محفظة', purchase: 'شراء', refund: 'استرجاع', cashback: 'كاش باك', referral: 'مكافأة إحالة', gift: 'هدية', adjust: 'تعديل من الدعم', expire: 'رصيد انتهى' };
+  const TOP_ERR = { bad_amount: 'المبلغ لازم يكون رقم صحيح من 50 لـ 20000 ج.', bad_phone: 'اكتب رقم الموبايل اللي هتحوّل منه صح.', bad_ipa: 'اكتب اسم إنستاباي صح.', has_pending: 'عندك طلب شحن لسه مستني.',
+    too_many: 'عملت طلبات شحن كتير النهارده. جرّب بكرة أو كلّم الدعم.', over_cap: 'أقصى رصيد في المحفظة 50,000 ج.', over_daily: 'أقصى شحن في اليوم 20,000 ج. كلّم الدعم لو محتاج أكتر.',
+    sender_busy: 'الرقم ده عليه طلب تاني مستني تحويل. خلّصه الأول.', closed: 'الشحن مقفول دلوقتي. جرّب كمان شوية.', no_instapay: 'إنستاباي مش متاح دلوقتي.', locked: 'الحساب موقوف. كلّم الدعم.' };
+  let wal = null, walT = 0, topVia = 'wallet';
+  const provName = p => p === 'orange' ? 'أورنج كاش' : p === 'etisalat' ? 'اتصالات كاش' : 'فودافون كاش';
+  const setVia = v => { topVia = v; $('tCash').setAttribute('aria-selected', String(v === 'wallet')); $('tIpa').setAttribute('aria-selected', String(v === 'instapay'));
+    $('tFromL').textContent = v === 'wallet' ? 'الرقم اللي هتحوّل منه' : 'اسم إنستاباي اللي هتحوّل منه'; $('tFrom').placeholder = v === 'wallet' ? '01xxxxxxxxx' : 'name@instapay'; $('tFrom').inputMode = v === 'wallet' ? 'numeric' : 'text'; $('tFrom').value = v === 'wallet' && me && me.phone ? me.phone : ''; };
+  $('tCash').onclick = () => setVia('wallet'); $('tIpa').onclick = () => setVia('instapay');
+
+  const paintWallet = w => {
+    const was = wal; wal = w; clearTimeout(walT);
+    show($('wallet'), !!w.enabled); if (!w.enabled) return;
+    $('wBal').textContent = fmtMoney(w.balance);
+    if (was && was.pending && !w.pending && w.last && w.last.id === was.pending.id) {
+      $('mWal').className = 'msg' + (w.last.status === 'paid' ? ' ok' : '');
+      $('mWal').textContent = w.last.status === 'paid' ? 'وصلنا التحويل واتضاف ' + fmtMoney(w.last.credited) + ' لرصيدك.' : w.last.status === 'review' ? 'التحويل وصل وبنراجعه. الدعم هيضيفه لرصيدك.'
+        : w.last.status === 'expired' ? 'وقت طلب الشحن خلص. لو حوّلت فعلًا افتح تذكرة.' : w.last.note === 'order_same_sender' ? 'طلب الشحن اتلغى عشان عندك طلب مستني تحويل من نفس الرقم.' : '';
+    }
+    const box = $('payTo'), t = w.pending; show(box, !!t); show($('btnTop'), !t); if (t) show($('fTop'), false);
+    box.textContent = '';
+    if (t) {
+      const ipa = t.via === 'instapay';
+      box.append(el('div', null, 'حوّل ' + fmtMoney(t.amount) + (ipa ? ' بإنستاباي على' : ' ' + provName(t.provider) + ' على الرقم')));
+      const big = el('div', 'big'), num = ipa ? t.ipa_to : t.to; big.append(el('span', null, num));
+      const cp = el('button', 'link', 'انسخ'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(num); cp.textContent = 'اتنسخ'; } catch (e) {} }; big.append(cp); box.append(big);
+      const from = el('div'); from.append(document.createTextNode('من ')); from.append(el('b', 'num', t.from)); from.append(document.createTextNode(' بس. أي تحويل من رقم تاني مش هيتضاف.')); box.append(from);
+      const left = el('div', 'left'); box.append(left);
+      const tickLeft = () => { const s = Math.max(0, Math.round((new Date(t.expires_at) - Date.now()) / 1000)); left.textContent = s ? 'فاضل ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' على الطلب. الرصيد بيتضاف لوحده أول ما التحويل يوصل.' : 'بنتأكد من التحويل…'; };
+      tickLeft(); const iv = setInterval(() => { if (wal !== w) return clearInterval(iv); tickLeft(); }, 1000);
+      const cancel = el('button', 'link', 'الغي طلب الشحن'); cancel.type = 'button'; cancel.style.justifySelf = 'start';
+      cancel.onclick = async () => { cancel.disabled = true; await sb.rpc('acct_topup_cancel', { p_id: t.id }); loadWallet(); }; box.append(cancel);
+      walT = setTimeout(loadWallet, 8000);
+    }
+    const txs = $('txs'); txs.textContent = '';
+    for (const x of w.tx || []) {
+      const r = el('div', 'tx'), l = el('div'); l.append(el('div', null, TXK[x.kind] || x.kind), el('div', 'd', fmtWhen(x.at)));
+      r.append(l, el('div', 'a' + (x.amount > 0 ? ' plus' : ''), (x.amount > 0 ? '+' : '') + fmtMoney(x.amount))); txs.append(r);
+    }
+  };
+  const loadWallet = async () => { const r = await sb.rpc('acct_wallet'); if (r.data) paintWallet(r.data); };
+  $('btnTop').onclick = () => { const f = $('fTop'); show(f, f.hidden); if (!f.hidden) { show($('tSeg'), !!(wal && wal.instapay)); setVia('wallet'); $('tAmt').focus(); } };
+  $('tAmt').addEventListener('input', () => { $('tAmt').value = digits($('tAmt').value); });
+  $('fTop').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('btnTopGo'); $('mTop').textContent = ''; $('mWal').textContent = ''; b.disabled = true;
+    const r = await sb.rpc('acct_topup_new', { p_amount: Number($('tAmt').value || 0), p_phone: topVia === 'wallet' ? $('tFrom').value : null, p_ipa: topVia === 'instapay' ? $('tFrom').value : null });
+    b.disabled = false;
+    if (!(r.data && r.data.ok)) { $('mTop').textContent = TOP_ERR[r.data && r.data.error] || 'مقدرناش نعمل طلب الشحن. جرّب تاني.'; return; }
+    $('tAmt').value = ''; loadWallet();
+  });
 
   // ---- support tickets ----
   const TK_STATUS = { open: ['مستنيين رد الدعم', 'wait'], answered: ['الدعم رد عليك', 'done'], closed: ['مقفولة', ''] };
@@ -883,7 +969,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (me && !me.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
-    loadTickets();
+    loadTickets(); loadWallet();
   };
 
   $('btnOut').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); });

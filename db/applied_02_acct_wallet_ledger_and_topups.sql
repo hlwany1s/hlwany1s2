@@ -1,5 +1,3 @@
--- PENDING (not applied yet): migration name acct_wallet_ledger_and_topups, project yigedrshfiftehckksil.
--- Waiting for the owner's confirmation prompt. Apply as is with apply_migration, then run the rolled-back tests.
 
 -- ===== Customer wallet (EGP). Money moves only through acct_wallet_post; the ledger is append-only. =====
 create table if not exists public.acct_wallets (
@@ -233,7 +231,7 @@ language plpgsql security definer set search_path = '' as $$
 declare t public.acct_topups; ids bigint[]; total numeric; bal numeric; day numeric; n int := 0;
 begin
   -- 1) an order waiting on the same sender wins: the customer's newer intent
-  update public.acct_topups t set status = 'cancelled', note = 'order_same_sender'
+  update public.acct_topups q set status = 'cancelled', note = 'order_same_sender'
    where t.status = 'pending'
      and (exists (select 1 from public.tiktok_orders x where x.pay_method = 'vfcash' and x.paid_at is null and x.closed_at is null and x.pay_submitted_at > t.created_at
                     and x.status in ('pending_payment', 'needs_review') and ((t.pay_ipa is null and x.pay_ipa is null and x.pay_phone = t.pay_phone) or (t.pay_ipa is not null and x.pay_ipa = t.pay_ipa)))

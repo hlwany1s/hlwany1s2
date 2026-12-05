@@ -214,10 +214,10 @@ button.stat:hover{border-color:var(--line2)}
     failed: ['فشل', 'bad'], rejected: ['مرفوض', 'bad'], unpaid: ['التحويل موصلش', 'bad'], cancelled: ['ملغي', 'idle'], expired: ['انتهى وقته', 'idle']
   };
   const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
-  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
+  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -226,6 +226,7 @@ button.stat:hover{border-color:var(--line2)}
     ['orders', 'الطلبات', ICON('<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>')],
     ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
     ['tickets', 'التذاكر', ICON('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/>')],
+    ['topups', 'شحن المحافظ', ICON('<rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/>')],
     ['activity', 'نشاط الموقع', ICON('<path d="M3 12h4l2.500-7 4 14 2.500-7H21"/>')],
     ['lines', 'الخطوط والتحويلات', ICON('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/>')],
     ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>')],
@@ -442,6 +443,24 @@ button.stat:hover{border-color:var(--line2)}
         const row = el('div', 'acts'); for (const o2 of d.same_device) row.append(btn('line sm', (o2.name || (o2.username ? '@' + o2.username : o2.phone) || 'حساب') + (o2.status === 'locked' ? ' · موقوف' : ''), () => open(o2.user_id)));
         sd.append(row); card.append(sd); }
 
+      // wallet: balance, last movements, and (owner) a manual correction
+      const wBox = el('div', 'form'); wBox.style.marginBottom = '14px'; card.append(wBox);
+      (async () => {
+        let w; try { w = await rpc('adm_wallet', { p_user: id }); } catch (e) { return; }
+        const hd = el('div', 'd'); hd.append(document.createTextNode('رصيد المحفظة: ')); const bb = el('b', null, money(w.balance)); bb.style.color = 'var(--text, #fff)'; hd.append(bb); wBox.append(hd);
+        if (w.tx.length) { const det = el('details'), sm = el('summary', 'd', 'حركات المحفظة (' + w.tx.length + ')'); sm.style.cursor = 'pointer'; det.append(sm);
+          for (const x of w.tx) { const e = el('div', 'ev'), l = el('div'); l.append(document.createTextNode((WTX[x.kind] || x.kind) + ' · ' + (x.amount > 0 ? '+' : '') + money(x.amount) + ' · بعدها ' + money(x.after) + (x.by && x.by !== 'system' ? ' · ' + x.by : '') + (x.kind === 'adjust' && x.note ? ' · ' + x.note : '')));
+            e.append(l, el('span', null, when(x.at))); det.append(e); }
+          wBox.append(det); }
+        for (const t of w.topups.filter(t => t.status === 'pending' || t.status === 'review')) wBox.append(el('div', 'd', 'طلب شحن #' + t.no + ' · ' + money(t.amount) + ' من ' + t.from + ' · ' + (TOPST[t.status] || t.status)));
+        if (me.role === 'owner') { const amt = el('input', 'in ltr'); amt.placeholder = 'مبلغ (بالسالب للخصم)'; amt.inputMode = 'text'; amt.maxLength = 9; amt.setAttribute('aria-label', 'مبلغ التعديل'); amt.style.maxWidth = '170px';
+          const why = el('input', 'in'); why.placeholder = 'سبب التعديل (بيتسجل)'; why.maxLength = 200; why.setAttribute('aria-label', 'سبب التعديل');
+          const row = el('div', 'inline'); row.append(amt, why, btn('line', 'عدّل الرصيد', b => { const n = Number(String(amt.value).replace(/[^0-9.\-]/g, '')); if (!n) return toast('اكتب المبلغ');
+            if (b.dataset.sure !== String(n)) { b.dataset.sure = String(n); b.textContent = (n > 0 ? 'أضيف ' : 'أخصم ') + money(Math.abs(n)) + '؟ دوس تاني'; return; }
+            return busy(b, async () => { let r; try { r = await rpc('adm_wallet_adjust', { p_user: id, p_amount: n, p_reason: why.value }); } catch (e) { return toast('التعديل ما اتسجلش'); }
+              toast(r.ok ? 'الرصيد اتعدّل' : r.msg); if (r.ok) open(id); else { delete b.dataset.sure; b.textContent = 'عدّل الرصيد'; } }); })); wBox.append(row); }
+      })();
+
       // lock / unlock
       const lockBox = el('div', 'form'); lockBox.style.marginBottom = '14px';
       if (p.status === 'locked') lockBox.append(btn('line', 'افتح الحساب', b => busy(b, async () => {
@@ -552,11 +571,11 @@ button.stat:hover{border-color:var(--line2)}
           const dd = el('div', 'd'); dd.append(document.createTextNode(when(m.txn_time || m.received_at) + ' · على '), el('span', 'num', m.wallet || '—'));
           mid.append(t, dd);
           const end = el('div', 'end');
-          end.append(m.order_no ? el('span', 'pill done', 'طلب #' + m.order_no) : m.chain_ok === false && !m.review ? el('span', 'pill bad', 'محتاجة مراجعة') : el('span', 'pill idle', 'من غير طلب'));
+          end.append(m.order_no ? el('span', 'pill done', 'طلب #' + m.order_no) : m.used_topup ? el('span', 'pill done', 'شحن محفظة عميل') : m.used_sc ? el('span', 'pill done', 'طلب سوبر سيل') : m.chain_ok === false && !m.review ? el('span', 'pill bad', 'محتاجة مراجعة') : el('span', 'pill idle', 'من غير طلب'));
           top.append(el('div', 'svc ' + (m.order_no ? 'tiktok' : 'itunes'), 'ج'), mid, end); row.append(top);
           let more = null; top.onclick = () => { if (more) { more.remove(); more = null; return; } more = el('div', 'more');
             const kv = el('div', 'kv'), item = (k, val, ltr) => { if (val == null || val === '') return; const c = el('div'); c.append(el('span', null, k), el('b', ltr ? 'num' : null, String(val))); kv.append(c); };
-            item('رقم العملية', m.txn_id, true); item('الرصيد بعدها', m.balance == null ? '' : money(m.balance)); item('الجهاز', m.device); item('ملاحظة النظام', m.chain_note);
+            item('رقم الرسالة', m.id, true); item('رقم العملية', m.txn_id, true); item('الرصيد بعدها', m.balance == null ? '' : money(m.balance)); item('الجهاز', m.device); item('ملاحظة النظام', m.chain_note);
             more.append(kv); const raw = el('p', 'd', m.raw || ''); raw.style.whiteSpace = 'pre-wrap'; more.append(raw);
             if (m.order_no) { const a2 = el('div', 'acts'); a2.append(btn('line sm', 'افتح الطلب', () => go('orders', { service: 'all', state: 'all', q: String(m.order_no) }))); more.append(a2); }
             row.append(more); };
@@ -580,10 +599,53 @@ button.stat:hover{border-color:var(--line2)}
       l.append(who); if (x.name && x.username) { l.append(document.createTextNode(' ')); l.append(el('span', 'num', '@' + x.username)); }
       const d = x.detail || {}, bits = [EVENT[x.kind] || x.kind];
       if (x.kind === 'profile_saved' && d.username) bits.push('@' + d.username + (d.old_username && d.old_username !== d.username ? ' (كان @' + d.old_username + ')' : ''));
-      if (d.phone) bits.push(d.phone); if (d.via === 'transfer') bits.push('من تحويل'); if (d.signup) bits.push('حساب جديد بالرقم'); if (d.by) bits.push(d.by); if (d.reason) bits.push(d.reason);
+      if (d.phone) bits.push(d.phone); if (d.via === 'transfer') bits.push('من تحويل'); if (d.signup) bits.push('حساب جديد بالرقم'); if (d.amount) bits.push(money(d.amount)); if (d.by) bits.push(d.by); if (d.reason) bits.push(d.reason);
       l.append(document.createTextNode(' · ' + bits.join(' · ')));
       e.append(l, el('span', null, when(x.at))); card.append(e);
     }
+  };
+
+  const WTX = { topup: 'شحن', purchase: 'شراء', refund: 'استرجاع', cashback: 'كاش باك', referral: 'إحالة', gift: 'هدية', adjust: 'تعديل', expire: 'انتهى' };
+  const TOPST = { pending: 'مستني التحويل', paid: 'اتضاف', expired: 'وقته خلص', cancelled: 'اتلغى', review: 'محتاج مراجعة' };
+
+  /* ---------- wallet top-ups ---------- */
+  VIEWS.topups = v => {
+    const f = { state: 'review' }, owner = me.role === 'owner';
+    head(v, 'شحن المحافظ', 'طلبات شحن محافظ العملاء. الرصيد بيتضاف لوحده من رسالة التحويل، واللي هنا محتاج عين.');
+    const bar = el('div', 'bar'), list = el('div', 'list'), chips = el('div', 'chips');
+    for (const [val, label] of [['review', 'محتاج مراجعة'], ['pending', 'مستني التحويل'], ['expired', 'وقته خلص'], ['paid', 'اتضاف'], ['all', 'الكل']]) {
+      const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(f.state === val));
+      b.onclick = () => { f.state = val; for (const x of chips.children) x.setAttribute('aria-pressed', String(x === b)); load(); }; chips.append(b); }
+    bar.append(chips); v.append(bar);
+    if (owner) { const sw = el('div', 'card'); sw.style.marginBottom = '12px'; sw.append(el('div', 'd', 'المحفظة ظاهرة لحسابات الفريق بس لحد ما تفتحها للعملاء.'));
+      const a = el('div', 'acts'); a.style.marginTop = '10px';
+      const flip = on => b => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ دوس تاني'; return; }
+        return busy(b, async () => { try { await rpc('adm_wallet_switch', { p_on: on }); toast(on ? 'المحفظة اتفتحت للعملاء' : 'المحفظة اتقفلت على العملاء'); } catch (e) { toast('ما اتغيّرش'); } go('topups'); }); };
+      a.append(btn('main sm', 'افتح المحفظة لكل العملاء', flip(true)), btn('line sm', 'اقفلها على العملاء', flip(false))); sw.append(a); v.append(sw); }
+    v.append(list);
+    const load = async () => {
+      loading(list);
+      let rows; try { rows = await rpc('adm_topups', { p_state: f.state }); } catch (e) { return failed(list, load); }
+      list.textContent = '';
+      if (!rows.length) { list.append(el('div', 'empty', 'مفيش طلبات شحن هنا.')); return; }
+      for (const t of rows) {
+        const row = el('div', 'row'), top = el('button'); top.type = 'button';
+        const mid = el('div'), tt = el('div', 't'); tt.append(el('span', 'num', '#' + t.no)); tt.append(document.createTextNode(' · ' + money(t.amount) + ' من ')); tt.append(el('span', 'num', t.from));
+        mid.append(tt, el('div', 'd', (t.name || (t.username ? '@' + t.username : '') || t.phone || 'عميل') + ' · ' + when(t.created_at)));
+        const end = el('div', 'end'); end.append(el('span', 'pill ' + (t.status === 'paid' ? 'done' : t.status === 'review' ? 'bad' : t.status === 'pending' ? 'wait' : 'idle'), TOPST[t.status] || t.status));
+        top.append(el('div', 'svc tiktok', 'ج'), mid, end); row.append(top);
+        const more = el('div', 'more'); more.hidden = true; top.onclick = () => { more.hidden = !more.hidden; };
+        const kv = el('div', 'kv'), item = (k, val, ltr) => { if (val == null || val === '') return; const c = el('div'); c.append(el('span', null, k), el('b', ltr ? 'num' : null, String(val))); kv.append(c); };
+        item('اتحوّل على', t.via === 'instapay' ? t.ipa_to : t.to, true); item('الطريقة', t.via === 'instapay' ? 'إنستاباي' : 'محفظة كاش'); item('اللي اتضاف', t.credited == null ? '' : money(t.credited)); item('ملاحظة', t.note);
+        more.append(kv); const acts = el('div', 'acts'); acts.append(btn('line sm', 'افتح حساب العميل', () => go('customers', { open: t.user_id })));
+        if (owner && t.status !== 'paid') { const mi = el('input', 'in ltr'); mi.placeholder = 'رقم الرسالة من الخطوط'; mi.inputMode = 'numeric'; mi.maxLength = 12; mi.style.maxWidth = '200px'; mi.setAttribute('aria-label', 'رقم رسالة التحويل');
+          acts.append(mi, btn('main sm', 'ضيف الرصيد من الرسالة دي', b => { const n = Number(digits(mi.value)); if (!n) return toast('اكتب رقم الرسالة');
+            return busy(b, async () => { let r; try { r = await rpc('adm_topup_credit', { p_id: t.id, p_msg: n }); } catch (e) { return toast('الشحن ما اتسجلش'); }
+              toast(r.ok ? 'اتضاف ' + money(r.amount) : r.msg); if (r.ok) load(); }); })); }
+        more.append(acts); row.append(more); list.append(row);
+      }
+    };
+    load();
   };
 
   /* ---------- tickets ---------- */
