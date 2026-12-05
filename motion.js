@@ -1,17 +1,11 @@
-/* Shared motion for the store pages: smooth wheel scrolling, sections that rise in as they are reached,
-   numbers that count up. Built on GSAP + ScrollTrigger + Lenis; does nothing when they are missing or
-   when the visitor asked for reduced motion. */
+/* Shared motion for the store pages: sections that rise in as they are reached and numbers that count up.
+   Scrolling itself is left to the browser. Built on GSAP + ScrollTrigger; does nothing when they are missing
+   or when the visitor asked for reduced motion. */
 (() => {
   'use strict';
   const G = window.gsap, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = !!G && !calm;
   if (ok && window.ScrollTrigger) G.registerPlugin(ScrollTrigger);
-  // Lenis smooths the mouse wheel only; phones keep their own native scrolling.
-  if (ok && window.Lenis && matchMedia('(pointer: fine)').matches) {
-    const lenis = new Lenis({ duration: 1.05 });
-    if (window.ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
-    G.ticker.add(t => lenis.raf(t * 1000)); G.ticker.lagSmoothing(0);
-  }
   const seen = new WeakSet();
   window.motion = {
     // Each matched element rises in once: at load if it is on screen, otherwise when scrolled to.
