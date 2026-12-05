@@ -214,10 +214,10 @@ button.stat:hover{border-color:var(--line2)}
     failed: ['فشل', 'bad'], rejected: ['مرفوض', 'bad'], unpaid: ['التحويل موصلش', 'bad'], cancelled: ['ملغي', 'idle'], expired: ['انتهى وقته', 'idle']
   };
   const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
-  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
+  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', promo_used: 'فعّل كود هدية', promo_try: 'جرّب كود هدية', referral_try: 'جرّب كود دعوة', referral_set: 'جه بدعوة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -227,6 +227,7 @@ button.stat:hover{border-color:var(--line2)}
     ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
     ['tickets', 'التذاكر', ICON('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/>')],
     ['topups', 'شحن المحافظ', ICON('<rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/>')],
+    ['rewards', 'الهدايا والأكواد', ICON('<rect x="3.500" y="9" width="17" height="11" rx="2"/><path d="M12 9v11M3.500 13h17M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/>'), 'owner'],
     ['activity', 'نشاط الموقع', ICON('<path d="M3 12h4l2.500-7 4 14 2.500-7H21"/>')],
     ['lines', 'الخطوط والتحويلات', ICON('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/>')],
     ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>')],
@@ -651,6 +652,34 @@ button.stat:hover{border-color:var(--line2)}
       }
     };
     load();
+  };
+
+  /* ---------- gifts, cashback and codes (owner) ---------- */
+  VIEWS.rewards = async v => {
+    head(v, 'الهدايا والأكواد', 'الكاش باك والدعوات وأكواد الهدايا. كله بيتضاف لمحفظة العميل كرصيد هدايا صالح 90 يوم.', btn('line sm', 'تحديث', () => go('rewards')));
+    const box = el('div'); v.append(box); loading(box);
+    let d; try { d = await rpc('adm_promos'); } catch (e) { return failed(box, () => go('rewards')); }
+    box.textContent = '';
+    const stat = (k, val, s) => { const n = el('div', 'stat'); n.append(el('div', 'k', k), el('div', 'v num', val), el('div', 's', s)); return n; };
+    const g = el('div', 'grid');
+    g.append(stat('أرصدة المحافظ', money(d.wallets), 'كل فلوس العملاء عندنا'), stat('منها هدايا', money(d.gift_live), 'لسه ما اتصرفتش'), stat('كاش باك اتدفع', money(d.totals.cashback_paid), 'من أول يوم'),
+      stat('دعوات اتدفعت', money(d.totals.referral_paid), d.invited + ' عميل جه بدعوة'), stat('في الطريق', money(d.totals.waiting), 'مكافآت لسه ما اتضافتش'));
+    box.append(g);
+    const rc = el('div', 'card'); rc.style.margin = '14px 0'; rc.append(el('h2', null, 'نسبة الكاش باك'));
+    const rr = el('div', 'inline');
+    for (const [k, label] of [['tiktok', 'تيك توك'], ['itunes', 'ايتونز'], ['supercell', 'سوبر سيل']]) { const w = el('div', 'form'); w.style.flex = '1'; w.style.minWidth = '150px'; w.append(el('label', null, label + ' %'));
+      const i = el('input', 'in ltr'); i.value = d.rates[k]; i.inputMode = 'decimal'; i.maxLength = 5; i.setAttribute('aria-label', 'كاش باك ' + label);
+      w.append(i, btn('line sm', 'احفظ', b => busy(b, async () => { let r; try { r = await rpc('adm_cashback_set', { p_service: k, p_pct: Number(i.value) }); } catch (e) { return toast('ما اتحفظش'); } toast(r.ok ? 'اتحفظ' : r.msg); }))); rr.append(w); }
+    rc.append(rr); box.append(rc);
+    const pc = el('div', 'card'); pc.append(el('h2', null, 'أكواد الهدايا'));
+    const f = el('div', 'inline'), mk = (ph, w, mode) => { const i = el('input', 'in ltr'); i.placeholder = ph; i.style.maxWidth = w; if (mode) i.inputMode = mode; i.setAttribute('aria-label', ph); return i; };
+    const c1 = mk('الكود (مثلًا EID50)', '190px'), c2 = mk('المبلغ ج', '110px', 'numeric'), c3 = mk('كام عميل', '110px', 'numeric'), c4 = mk('صالح كام يوم', '130px', 'numeric');
+    f.append(c1, c2, c3, c4, btn('main', 'اعمل الكود', b => busy(b, async () => { let r; try { r = await rpc('adm_promo_save', { p_code: c1.value, p_amount: Number(digits(c2.value)), p_max: Number(digits(c3.value)), p_days: c4.value ? Number(digits(c4.value)) : null }); } catch (e) { return toast('الكود ما اتعملش'); }
+      toast(r.ok ? 'الكود اتعمل' : r.msg); if (r.ok) go('rewards'); })));
+    pc.append(f, el('div', 'd', 'كل عميل بيستخدم الكود مرة واحدة، ولازم يكون رابط رقمه. سيب الأيام فاضية لو الكود من غير تاريخ انتهاء.'));
+    for (const p of d.promos) { const e = el('div', 'ev'), l = el('div'); l.append(el('b', 'num', p.code)); l.append(document.createTextNode(' · ' + money(p.amount) + ' · اتستخدم ' + p.used + ' من ' + p.max_uses + (p.expires_at ? ' · لحد ' + when(p.expires_at) : '') + (p.active ? '' : ' · موقوف')));
+      e.append(l, btn('line sm', p.active ? 'وقّفه' : 'شغّله', b => busy(b, async () => { try { await rpc('adm_promo_switch', { p_code: p.code, p_on: !p.active }); } catch (e2) { return toast('ما اتغيّرش'); } go('rewards'); }))); pc.append(e); }
+    box.append(pc);
   };
 
   /* ---------- tickets ---------- */

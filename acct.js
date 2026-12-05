@@ -5,6 +5,8 @@
   const KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
   const LS = 'sb-yigedrshfiftehckksil-auth-token';
   let sb = null, loading = null;
+  // An invite link (?ref=CODE) is remembered until the visitor opens an account.
+  try { const rc = new URLSearchParams(location.search).get('ref'); if (rc && /^[A-Za-z0-9]{6}$/.test(rc)) localStorage.setItem('7l_ref', rc.toUpperCase()); } catch (e) {}
   const has = () => { try { return !!localStorage.getItem(LS); } catch (e) { return false; } };
   const load = () => loading || (loading = new Promise((res, rej) => {
     if (window.supabase && window.supabase.createClient) return res();

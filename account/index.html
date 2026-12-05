@@ -293,6 +293,22 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       <div class="txs" id="txs"></div>
     </div>
 
+    <div class="card" id="rewards" hidden>
+      <h2>الهدايا والدعوات</h2>
+      <p class="sub" style="margin-top:0" id="rwRates"></p>
+      <div class="det" id="rwGift" hidden style="margin:0 0 12px"></div>
+      <label>كود الدعوة بتاعك</label>
+      <div class="payto" style="margin-top:0"><div class="big"><span id="rwCode"></span><button class="link" id="rwCopy" type="button">انسخ اللينك</button></div>
+        <div id="rwStats" style="font-size:14px;color:var(--muted)"></div></div>
+      <details style="margin-top:10px;font-size:14px;line-height:1.9;color:var(--muted)"><summary style="cursor:pointer;color:var(--mint)">الدعوة بتشتغل إزاي؟</summary>
+        ابعت اللينك لصاحبك. لما يفتح حساب جديد ويشتري، بيرجعلك 0.5% من كل مشترياته لمدة 30 يوم، لحد 300 ج عن كل صاحب. المكافأة بتتضاف لمحفظتك بعد 7 أيام من كل طلب يخلص. رصيد الهدايا صالح 90 يوم من يوم ما يتضاف، وبيتصرف الأول قبل رصيدك.</details>
+      <form id="fRw" novalidate style="margin-top:14px">
+        <label for="rwIn" id="rwInL">معاك كود هدية؟</label>
+        <div style="display:flex;gap:8px"><input class="in" id="rwIn" type="text" maxlength="20" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button class="btn ghost" id="rwGo" type="submit" style="width:auto;padding:0 20px">فعّل</button></div>
+        <div class="msg" id="mRw" role="alert"></div>
+      </form>
+    </div>
+
     <div class="card">
       <h2>طلباتي</h2>
       <div class="orders" id="orders"><div class="skel"></div><div class="skel"></div></div>
@@ -625,6 +641,44 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     b.disabled = false;
     if (!(r.data && r.data.ok)) { $('mTop').textContent = TOP_ERR[r.data && r.data.error] || 'مقدرناش نعمل طلب الشحن. جرّب تاني.'; return; }
     $('tAmt').value = ''; loadWallet();
+  });
+
+  // ---- gifts, cashback and invites ----
+  const RW_ERR = { bad_code: 'الكود مش صح.', already: 'استخدمت الكود ده قبل كده.', used_up: 'الكود ده خلص.', need_phone: 'اربط رقم موبايلك بالحساب الأول عشان تفعّل كود هدية.', too_many: 'جرّبت كتير. حاول بكرة.',
+    self: 'مينفعش تستخدم كود الدعوة بتاعك.', too_late: 'كود الدعوة بيتكتب في أول 14 يوم من فتح الحساب بس.', locked: 'الحساب موقوف. كلّم الدعم.', closed: 'مش متاح دلوقتي.' };
+  let rw = null;
+  const paintRewards = d => {
+    rw = d; show($('rewards'), !!d.enabled); if (!d.enabled) return;
+    $('rwRates').textContent = 'بيرجعلك في محفظتك من كل طلب يخلص: ' + d.rates.tiktok + '% تيك توك · ' + d.rates.itunes + '% ايتونز · ' + d.rates.supercell + '% سوبر سيل.';
+    const g = $('rwGift'); show(g, Number(d.gift) > 0 || Number(d.waiting) > 0); g.textContent = '';
+    if (Number(d.gift) > 0) g.append(el('div', null, 'رصيد هدايا في محفظتك: ' + fmtMoney(d.gift) + (d.gift_ends ? ' · أقرب جزء صالح لحد ' + fmtDate(d.gift_ends) : '')));
+    if (Number(d.waiting) > 0) g.append(el('div', null, 'مكافآت في الطريق: ' + fmtMoney(d.waiting)));
+    $('rwCode').textContent = d.code;
+    $('rwStats').textContent = 'دعيت ' + d.invited + ' · كسبت من الدعوات ' + fmtMoney(d.earned);
+    $('rwInL').textContent = d.can_enter ? 'معاك كود هدية أو كود دعوة من صاحبك؟' : 'معاك كود هدية؟';
+  };
+  const loadRewards = async () => {
+    const r = await sb.rpc('acct_rewards_me'); if (!r.data) return;
+    // came through a friend's invite link: attach it once, quietly
+    let ref = null; try { ref = new URLSearchParams(location.search).get('ref') || localStorage.getItem('7l_ref'); } catch (e) {}
+    if (r.data.enabled && r.data.can_enter && ref && /^[A-Za-z0-9]{6}$/.test(ref)) {
+      const s = await sb.rpc('acct_referral_set', { p_code: ref }); try { localStorage.removeItem('7l_ref'); } catch (e) {}
+      if (s.data && s.data.ok) { r.data.can_enter = false; r.data.has_inviter = true; }
+    }
+    paintRewards(r.data);
+  };
+  $('rwCopy').onclick = async () => { try { await navigator.clipboard.writeText('https://7lwanystore.com/?ref=' + rw.code); $('rwCopy').textContent = 'اللينك اتنسخ'; } catch (e) {} };
+  $('fRw').addEventListener('submit', async e => {
+    e.preventDefault(); const v = $('rwIn').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(), m = $('mRw'), b = $('rwGo'); m.className = 'msg'; m.textContent = '';
+    if (v.length < 4) { m.textContent = 'اكتب الكود.'; return; }
+    b.disabled = true;
+    let r = await sb.rpc('acct_promo_redeem', { p_code: v }), kind = 'promo';
+    // a six-character code that is not a gift code may be a friend's invite code
+    if (r.data && r.data.error === 'bad_code' && v.length === 6 && rw && rw.can_enter) { r = await sb.rpc('acct_referral_set', { p_code: v }); kind = 'ref'; }
+    b.disabled = false;
+    if (!(r.data && r.data.ok)) { m.textContent = RW_ERR[r.data && r.data.error] || 'الكود ما اتفعّلش. جرّب تاني.'; return; }
+    $('rwIn').value = ''; m.className = 'msg ok'; m.textContent = kind === 'promo' ? 'اتضاف ' + fmtMoney(r.data.amount) + ' هدية لمحفظتك.' : 'كود الدعوة اتسجّل.';
+    loadWallet(); loadRewards();
   });
 
   // ---- support tickets ----
@@ -969,7 +1023,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (me && !me.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
-    loadTickets(); loadWallet();
+    loadTickets(); loadWallet(); loadRewards();
   };
 
   $('btnOut').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); });
