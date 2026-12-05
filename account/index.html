@@ -121,6 +121,13 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .st.done{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5)}
 .st.bad{color:var(--bad);border-color:rgba(255,138,138,.4)}
 .st.wait{color:var(--gold);border-color:rgba(245,197,66,.4)}
+.in.area{min-height:110px;padding:12px 16px;resize:vertical;font-family:inherit;line-height:1.7}
+.thread{display:grid;gap:8px;margin:-4px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(7,21,37,.45)}
+.tm{max-width:88%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.06);justify-self:start}
+.tm.staff{background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.35);justify-self:end}
+.tm .by{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.thread .acts{display:flex;gap:10px;flex-wrap:wrap}
+.thread .acts .btn{width:auto;min-height:44px;padding:0 20px}
 .empty{text-align:center;padding:26px 10px;color:var(--muted)}
 .empty a{display:inline-flex;margin-top:14px;width:auto;padding:0 22px}
 .rows{display:grid;gap:10px}
@@ -252,6 +259,26 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     <div class="card">
       <h2>طلباتي</h2>
       <div class="orders" id="orders"><div class="skel"></div><div class="skel"></div></div>
+    </div>
+
+    <div class="card" id="support">
+      <div class="hello">
+        <h2 style="margin:0">الدعم</h2>
+        <button class="btn ghost" id="btnTkNew" type="button" style="width:auto;min-height:44px;padding:0 18px">افتح تذكرة</button>
+      </div>
+      <form id="fTk" hidden novalidate style="margin-top:14px">
+        <label for="tkSub">المشكلة في إيه؟</label>
+        <input class="in ar" id="tkSub" type="text" maxlength="120" placeholder="مثلًا: الطلب اتأخر">
+        <div class="gap"></div>
+        <label for="tkOrd">رقم الطلب (اختياري)</label>
+        <input class="in" id="tkOrd" type="text" maxlength="40" autocapitalize="off" spellcheck="false">
+        <div class="gap"></div>
+        <label for="tkBody">اشرح لنا اللي حصل</label>
+        <textarea class="in ar area" id="tkBody" maxlength="2000"></textarea>
+        <div class="msg" id="mTk" role="alert"></div>
+        <button class="btn main" id="btnTkSend" type="submit">ابعت التذكرة</button>
+      </form>
+      <div class="orders" id="tickets" style="margin-top:14px"></div>
     </div>
 
     <div class="card">
@@ -488,6 +515,67 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       if (o.service === 'itunes' && o.status === 'delivered') box.append(codesBox(o));
     }
   };
+
+  // ---- support tickets ----
+  const TK_STATUS = { open: ['مستنيين رد الدعم', 'wait'], answered: ['الدعم رد عليك', 'done'], closed: ['مقفولة', ''] };
+  const TK_ERR = { subject_short: 'اكتب عنوان للمشكلة.', body_short: 'اشرح المشكلة في كام كلمة.', too_many_open: 'عندك 3 تذاكر مفتوحة. كمّل في واحدة منهم أو اقفلها الأول.',
+    too_many: 'بعت رسائل كتير. جرّب كمان شوية.', closed: 'التذكرة دي اتقفلت. افتح تذكرة جديدة.', not_found: 'التذكرة مش موجودة.' };
+  const tkErr = r => TK_ERR[r && r.data && r.data.error] || 'مقدرناش نبعت. جرّب تاني.';
+
+  const paintThread = (t, box, row) => {
+    box.textContent = '';
+    for (const m of t.msgs || []) {
+      const b = el('div', 'tm' + (m.sender === 'staff' ? ' staff' : ''));
+      b.append(el('span', 'by', (m.sender === 'staff' ? 'الدعم' : 'انت') + ' · ' + fmtWhen(m.at)));
+      b.append(document.createTextNode(m.body)); box.append(b);
+    }
+    const chip = row.querySelector('.st'); const [label, cls] = TK_STATUS[t.status] || ['', '']; chip.textContent = label; chip.className = 'st ' + cls;
+    if (t.status === 'closed') { box.append(el('div', 'hint', 'التذكرة دي مقفولة.')); return; }
+    const ta = el('textarea', 'in ar area'); ta.maxLength = 2000; ta.placeholder = 'اكتب ردك'; ta.style.minHeight = '80px';
+    const msg = el('div', 'msg'); const acts = el('div', 'acts');
+    const send = el('button', 'btn main', 'ابعت الرد'); send.type = 'button';
+    const close = el('button', 'btn ghost', 'المشكلة اتحلت، اقفل التذكرة'); close.type = 'button';
+    const act = async (b, call) => {
+      send.disabled = close.disabled = true; msg.textContent = '';
+      const r = await call();
+      if (r.data && r.data.ok) paintThread(r.data.ticket, box, row);
+      else { msg.textContent = tkErr(r); send.disabled = close.disabled = false; }
+    };
+    send.onclick = () => { if (ta.value.trim().length < 2) { msg.textContent = 'اكتب ردك الأول.'; return; } act(send, () => sb.rpc('acct_ticket_reply', { p_id: t.id, p_body: ta.value })); };
+    close.onclick = () => act(close, () => sb.rpc('acct_ticket_close', { p_id: t.id }));
+    acts.append(send, close); box.append(ta, msg, acts);
+  };
+
+  const paintTickets = list => {
+    const box = $('tickets'); box.textContent = '';
+    if (!list.length) { box.append(el('div', 'empty', 'عندك مشكلة في طلب؟ افتح تذكرة والدعم هيرد عليك هنا.')); return; }
+    for (const t of list) {
+      const row = el('button', 'o'); row.type = 'button'; row.setAttribute('aria-expanded', 'false');
+      const mid = el('div', 'mid'); mid.append(el('div', 't', t.subject));
+      const d = el('div', 'd'); d.append(document.createTextNode(fmtDate(t.updated_at) + ' · تذكرة ')); d.append(el('span', 'num', '#' + t.id)); mid.append(d); row.append(mid);
+      const end = el('div', 'end'); const [label, cls] = TK_STATUS[t.status] || ['', '']; end.append(el('span', 'st ' + cls, label)); row.append(end);
+      const th = el('div', 'thread'); th.hidden = true;
+      row.onclick = async () => {
+        const open = th.hidden; th.hidden = !open; row.setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        th.textContent = 'بنحمّل الرسائل…';
+        const r = await sb.rpc('acct_ticket_get', { p_id: t.id });
+        if (r.data && r.data.ok) paintThread(r.data.ticket, th, row); else th.textContent = 'معرفناش نحمّل التذكرة. دوس عليها تاني.';
+      };
+      box.append(row, th);
+    }
+  };
+
+  const loadTickets = async () => { const r = await sb.rpc('acct_tickets_mine'); paintTickets(Array.isArray(r.data) ? r.data : []); };
+
+  $('btnTkNew').onclick = () => { const f = $('fTk'); show(f, f.hidden); if (!f.hidden) $('tkSub').focus(); };
+  $('fTk').addEventListener('submit', async e => {
+    e.preventDefault(); const b = $('btnTkSend'); $('mTk').textContent = ''; b.disabled = true;
+    const r = await sb.rpc('acct_ticket_new', { p_subject: $('tkSub').value, p_body: $('tkBody').value, p_order: $('tkOrd').value || null });
+    b.disabled = false;
+    if (!(r.data && r.data.ok)) { $('mTk').textContent = tkErr(r); return; }
+    $('tkSub').value = $('tkBody').value = $('tkOrd').value = ''; show($('fTk'), false); loadTickets();
+  });
 
   const fmtWhen = iso => { try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; } };
   const toggleDetail = async (o, row, det) => {
@@ -770,6 +858,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     if (me && !me.phone) paintOffer(session.user);
     if (orders.error) { $('orders').textContent = ''; $('orders').append(el('div', 'empty', 'مقدرناش نحمّل الطلبات. حدّث الصفحة.')); }
     else paintOrders(Array.isArray(orders.data) ? orders.data : []);
+    loadTickets();
   };
 
   $('btnOut').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); });
