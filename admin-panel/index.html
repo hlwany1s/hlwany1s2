@@ -213,7 +213,7 @@ button.stat:hover{border-color:var(--line2)}
   const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -223,10 +223,10 @@ button.stat:hover{border-color:var(--line2)}
     ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
     ['activity', 'نشاط الموقع', ICON('<path d="M3 12h4l2.500-7 4 14 2.500-7H21"/>')],
     ['lines', 'الخطوط والتحويلات', ICON('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/>')],
+    ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>')],
     ['-', 'قريب'],
     ['itunes', 'ايتونز والمخزون', ICON('<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M3 10h18"/>'), 'soon'],
     ['tiktokops', 'ووركر تيك توك', ICON('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10h5M9.500 14h5"/>'), 'soon'],
-    ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>'), 'soon'],
     ['-', 'الإدارة', null, 'owner'],
     ['reports', 'التقارير', ICON('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), 'owner'],
     ['team', 'الفريق', ICON('<path d="M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6z"/>'), 'owner'],
@@ -235,7 +235,6 @@ button.stat:hover{border-color:var(--line2)}
   const SOON = {
     itunes: ['ايتونز والمخزون', ['سحب الأكواد ورسالة العميل الجاهزة', 'إضافة مخزون بالجملة (أحمد وطارق بس)', 'البحث عن كود: اتباع امتى ومين باعه', 'المخزون المتاح لكل فئة']],
     tiktokops: ['شحن تيك توك', ['حالة الووركر والطابور لحظة بلحظة', 'طلب جديد يدوي من الأدمن', 'الفيزا والباي بال المستخدمين في الشحن وسجل الدفع']],
-    calc: ['الحاسبة والأسعار', ['حاسبة العملات والأسعار للأدمنز', 'تعديل أسعار تيك توك والايتونز من مكان واحد']]
   };
 
   const paintNav = counts => {
@@ -575,6 +574,54 @@ button.stat:hover{border-color:var(--line2)}
       l.append(document.createTextNode(' · ' + bits.join(' · ')));
       e.append(l, el('span', null, when(x.at))); card.append(e);
     }
+  };
+
+  /* ---------- calculator and prices ---------- */
+  VIEWS.calc = async v => {
+    const owner = me.role === 'owner';
+    head(v, 'الحاسبة والأسعار', 'نفس أسعار الموقع بالظبط. أي تعديل هنا بيظهر للعملاء فورًا.');
+    const box = el('div'); v.append(box); loading(box);
+    let d; try { d = await rpc('adm_prices'); } catch (e) { return failed(box, () => go('calc')); }
+    box.textContent = '';
+    const tk = d.tiktok.map(r => ({ coins: Number(r.coins), price: Number(r.price) })).sort((a, b) => a.coins - b.coins);
+    // Same rule as the site (tiktok_web_price): an exact package has its own price, anything else uses the rate of the package below it, to the nearest 5.
+    const priceOf = c => { if (!tk.length || !(c > 0)) return 0; const ex = tk.find(r => r.coins === c); if (ex) return ex.price;
+      let b = tk[0]; for (const r of tk) if (r.coins <= c) b = r; return Math.round(c * (b.price / b.coins) / 5) * 5; };
+    const coinsFor = egp => { if (!tk.length || !(egp > 0)) return 0; let best = 0;
+      for (let i = 0; i < tk.length; i++) { const lo = i === 0 ? 1 : tk[i].coins, hi = i + 1 < tk.length ? tk[i + 1].coins - 1 : 10000000;
+        let c = Math.min(hi, Math.floor((egp + 2.5) / (tk[i].price / tk[i].coins))); while (c >= lo && priceOf(c) > egp) c--; if (c >= lo && c > best) best = c; }
+      for (const r of tk) if (r.price <= egp && r.coins > best) best = r.coins;
+      return best; };
+    const nf = n => Number(n).toLocaleString('en-US');
+    const calcCard = (title, ph, run) => { const c = el('div', 'card'), i = el('input', 'in ltr'), out = el('div', 'stat'), cp = btn('line sm', 'انسخ الرقم', async b => { try { await navigator.clipboard.writeText(String(cur)); b.textContent = 'اتنسخ'; } catch (e) { b.textContent = 'انسخه بإيدك'; } setTimeout(() => { b.textContent = 'انسخ الرقم'; }, 1500); });
+      let cur = 0; i.inputMode = 'numeric'; i.placeholder = ph; i.setAttribute('aria-label', ph); out.style.margin = '10px 0'; out.append(el('div', 'k', 'النتيجة'), el('div', 'v', '—'), el('div', 's', ''));
+      i.oninput = () => { i.value = digits(i.value); const r = run(Number(i.value)); cur = r.n; out.children[1].textContent = r.n ? r.text : '—'; out.children[2].textContent = r.n ? r.note : ''; cp.hidden = !r.n; };
+      cp.hidden = true; c.append(el('h2', null, title), i, out, cp); return c; };
+    const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(auto-fit,minmax(260px,1fr))';
+    g.append(calcCard('جنيه ← عملات', 'المبلغ بالجنيه', egp => { const c = coinsFor(egp); return { n: c, text: nf(c) + ' عملة', note: c ? 'سعرها ' + money(priceOf(c)) : '' }; }),
+      calcCard('عملات ← جنيه', 'عدد العملات', c => { const p2 = priceOf(c); return { n: p2, text: money(p2), note: '' }; }),
+      calcCard('سعر كارت ايتونز مصري', 'فئة الكارت (مثلًا 150)', val => { const row = d.itunes.find(r => r.country === 'eg' && Number(r.value) === val); const p2 = row ? Number(row.price) : Math.round(val * 1.3);
+        return { n: val ? p2 : 0, text: money(p2), note: row ? 'من جدول أسعار الموقع' : 'الفئة دي مش في الموقع، محسوبة × 1.3' }; }));
+    box.append(g);
+
+    const priceRow = (label, price, save, extra) => { const e = el('div', 'ev'), l = el('div', null, label), r = el('div', 'inline'); r.style.flexWrap = 'nowrap';
+      if (!owner) { e.append(l, el('b', null, money(price))); return e; }
+      const i = el('input', 'in ltr'); i.inputMode = 'numeric'; i.value = String(Number(price)); i.style.cssText = 'max-width:110px;min-height:38px'; i.setAttribute('aria-label', 'سعر ' + label); i.oninput = () => { i.value = digits(i.value); };
+      r.append(i, btn('line sm', 'احفظ', b => busy(b, async () => { if (!i.value) return; let x; try { x = await save(Number(i.value)); } catch (er) { return toast('معرفناش نحفظ.'); } toast(x.ok ? 'السعر اتغيّر' : x.msg); })));
+      if (extra) r.append(extra); e.append(l, r); return e; };
+    const s1 = el('div', 'sec'); s1.append(el('h2', null, 'أسعار تيك توك (' + tk.length + ' باقة)')); const c1 = el('div', 'card');
+    for (const r of tk) c1.append(priceRow(nf(r.coins) + ' عملة', r.price, val => rpc('adm_tiktok_price_set', { p_coins: r.coins, p_price: val }).then(x => { if (x.ok) r.price = val; return x; })));
+    if (owner) { const nc = el('input', 'in ltr'), np = el('input', 'in ltr'), row = el('div', 'inline'); nc.placeholder = 'عملات'; np.placeholder = 'السعر'; nc.inputMode = np.inputMode = 'numeric'; nc.setAttribute('aria-label', 'عدد عملات الباقة الجديدة'); np.setAttribute('aria-label', 'سعر الباقة الجديدة');
+      nc.oninput = () => { nc.value = digits(nc.value); }; np.oninput = () => { np.value = digits(np.value); }; row.style.marginTop = '12px';
+      row.append(nc, np, btn('main sm', 'ضيف باقة', b => busy(b, async () => { if (!nc.value || !np.value) return; let x; try { x = await rpc('adm_tiktok_price_set', { p_coins: Number(nc.value), p_price: Number(np.value) }); } catch (er) { return toast('معرفناش نحفظ.'); } toast(x.ok ? 'الباقة اتضافت' : x.msg); if (x.ok) go('calc'); })));
+      c1.append(row); }
+    s1.append(c1); box.append(s1);
+    const s2 = el('div', 'sec'); s2.append(el('h2', null, 'أسعار الايتونز في الموقع')); const c2 = el('div', 'card');
+    for (const r of d.itunes) c2.append(priceRow((r.country === 'us' ? r.value + '$ أمريكي' : r.value + ' مصري') + (r.active ? '' : ' · مخفي'), r.price,
+      val => rpc('adm_itunes_price_set', { p_country: r.country, p_value: r.value, p_price: val, p_active: null }),
+      owner ? btn((r.active ? 'bad' : 'line') + ' sm', r.active ? 'اخفيه' : 'اظهره', b => busy(b, async () => { let x; try { x = await rpc('adm_itunes_price_set', { p_country: r.country, p_value: r.value, p_price: Number(r.price), p_active: !r.active }); } catch (er) { return toast('معرفناش نحفظ.'); } toast(x.ok ? (r.active ? 'اتخفى من الموقع' : 'رجع يظهر') : x.msg); if (x.ok) go('calc'); })) : null));
+    s2.append(c2); box.append(s2);
+    if (!owner) box.append(el('p', 'd', 'تعديل الأسعار للمالك بس.'));
   };
 
   /* ---------- reports (owners) ---------- */
