@@ -664,5 +664,6 @@ function enDigits(t){ return String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0
 document.addEventListener('input',e=>{ const el=e.target; if(!el||el.tagName!=='INPUT'||el.type==='password') return;
   if(!/numeric|tel/.test(el.inputMode||'')) return; const v=enDigits(el.value); if(v!==el.value){ const p=el.selectionStart; el.value=v; try{el.setSelectionRange(p,p);}catch{} } },true);
 </script>
+<script src="/lang.js"></script>
 </body>
 </html>
