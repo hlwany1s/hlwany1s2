@@ -121,6 +121,9 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
 .st.done{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5)}
 .st.bad{color:var(--bad);border-color:rgba(255,138,138,.4)}
 .st.wait{color:var(--gold);border-color:rgba(245,197,66,.4)}
+.help{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:-4px 4px 6px;font-size:13.5px}
+.help .link{font-size:13.5px}
+.help a.link{display:inline-block}
 .in.area{min-height:110px;padding:12px 16px;resize:vertical;font-family:inherit;line-height:1.7}
 .thread{display:grid;gap:8px;margin:-4px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(7,21,37,.45)}
 .tm{max-width:88%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.06);justify-self:start}
@@ -485,6 +488,27 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
     return (SERVICE[o.service] || ['', 'طلب'])[1];
   };
 
+  // Under every order: "I have a problem with this order" → a ticket about it, or WhatsApp with the order's details already written.
+  const SUPPORT_WA = '201080236574';
+  const helpRow = o => {
+    const row = el('div', 'help'), ask = el('button', 'link', 'عندي مشكلة في الطلب ده'); ask.type = 'button';
+    ask.onclick = () => {
+      row.textContent = ''; const ref = o.order_no ? String(o.order_no) : '';
+      const tk = el('button', 'link', 'افتح تذكرة'); tk.type = 'button';
+      tk.onclick = () => { show($('fTk'), true); $('tkOrd').value = (SERVICE[o.service] || ['', ''])[1] + ' #' + ref; if (!$('tkSub').value) $('tkSub').value = 'مشكلة في طلب ' + titleOf(o);
+        $('support').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('tkBody').focus({ preventScroll: true }); };
+      const p = me || {}, lines = ['السلام عليكم، عندي استفسار عن طلب من 7lwany Store', 'الطلب: ' + titleOf(o) + (ref ? ' — رقم ' + ref : ''), 'التاريخ: ' + fmtDate(o.created_at),
+        'السعر: ' + fmtMoney(o.price_egp), 'الحالة: ' + statusOf(o.status)[0]];
+      if (p.username) lines.push('اسم المستخدم: @' + p.username);
+      if (p.email) lines.push('الإيميل: ' + p.email);
+      if (p.phone) lines.push('الموبايل: ' + p.phone);
+      lines.push('', 'المشكلة: ');
+      const wa = el('a', 'link', 'استفسار على واتساب'); wa.target = '_blank'; wa.rel = 'noopener'; wa.href = 'https://wa.me/' + SUPPORT_WA + '?text=' + encodeURIComponent(lines.join('\n'));
+      row.append(el('span', null, 'تحب نحلها إزاي؟'), tk, wa);
+    };
+    row.append(ask); return row;
+  };
+
   const paintOrders = list => {
     const box = $('orders'); box.textContent = '';
     if (!list.length) {
@@ -513,6 +537,7 @@ a.o:hover{border-color:var(--line2);transform:translateY(-1px)}
       row.append(end); box.append(row);
       if (inPlace) { const det = el('div', 'det'); det.hidden = true; box.append(det); row.onclick = () => toggleDetail(o, row, det); }
       if (o.service === 'itunes' && o.status === 'delivered') box.append(codesBox(o));
+      box.append(helpRow(o));
     }
   };
 
