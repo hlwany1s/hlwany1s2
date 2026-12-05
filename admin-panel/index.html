@@ -224,6 +224,7 @@ button.stat:hover{border-color:var(--line2)}
   const SECTIONS = [
     ['home', 'الرئيسية', ICON('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')],
     ['orders', 'الطلبات', ICON('<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>')],
+    ['live', 'شغّال دلوقتي', ICON('<circle cx="12" cy="12" r="3"/><path d="M5.500 5.500a9 9 0 0 0 0 13M18.500 5.500a9 9 0 0 1 0 13M8.300 8.300a5 5 0 0 0 0 7.400M15.700 8.300a5 5 0 0 1 0 7.400"/>')],
     ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
     ['tickets', 'التذاكر', ICON('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/>')],
     ['topups', 'شحن المحافظ', ICON('<rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/>')],
@@ -233,7 +234,6 @@ button.stat:hover{border-color:var(--line2)}
     ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>')],
     ['-', 'قريب'],
     ['itunes', 'ايتونز والمخزون', ICON('<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M3 10h18"/>'), 'soon'],
-    ['tiktokops', 'ووركر تيك توك', ICON('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M9.500 10h5M9.500 14h5"/>'), 'soon'],
     ['-', 'الإدارة', null, 'owner'],
     ['reports', 'التقارير', ICON('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), 'owner'],
     ['team', 'الفريق', ICON('<path d="M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6z"/>'), 'owner'],
@@ -241,7 +241,6 @@ button.stat:hover{border-color:var(--line2)}
   ];
   const SOON = {
     itunes: ['ايتونز والمخزون', ['سحب الأكواد ورسالة العميل الجاهزة', 'إضافة مخزون بالجملة (أحمد وطارق بس)', 'البحث عن كود: اتباع امتى ومين باعه', 'المخزون المتاح لكل فئة']],
-    tiktokops: ['شحن تيك توك', ['حالة الووركر والطابور لحظة بلحظة', 'طلب جديد يدوي من الأدمن', 'الفيزا والباي بال المستخدمين في الشحن وسجل الدفع']],
   };
 
   const paintNav = counts => {
@@ -680,6 +679,46 @@ button.stat:hover{border-color:var(--line2)}
     for (const p of d.promos) { const e = el('div', 'ev'), l = el('div'); l.append(el('b', 'num', p.code)); l.append(document.createTextNode(' · ' + money(p.amount) + ' · اتستخدم ' + p.used + ' من ' + p.max_uses + (p.expires_at ? ' · لحد ' + when(p.expires_at) : '') + (p.active ? '' : ' · موقوف')));
       e.append(l, btn('line sm', p.active ? 'وقّفه' : 'شغّله', b => busy(b, async () => { try { await rpc('adm_promo_switch', { p_code: p.code, p_on: !p.active }); } catch (e2) { return toast('ما اتغيّرش'); } go('rewards'); }))); pc.append(e); }
     box.append(pc);
+  };
+
+  /* ---------- running now: TikTok and Supercell orders in progress ---------- */
+  const LIVE_TK = { paid: 'مدفوع · في الطابور', processing: 'بيجهّز الطلب', qr_ready: 'مستني العميل يدخل حسابه', qr_scanned: 'العميل بيدخل حسابه', verify_choose: 'العميل بيختار طريقة التأكيد',
+    verify_code: 'مستني كود التأكيد من العميل', confirm_account: 'مستني العميل يأكد الحساب', recharging: 'بيتشحن دلوقتي' };
+  const LIVE_SC = { new: 'لسه بادئ', login: 'بيدخل حساب اللعبة', code: 'مستني كود الدخول من العميل', choosing: 'العميل بيختار', pending_payment: 'مستني التحويل', paid: 'مدفوع · في الطابور', buying: 'بيشتري دلوقتي' };
+  const ago = sec => sec < 90 ? 'دلوقتي' : sec < 3600 ? 'من ' + Math.round(sec / 60) + ' دقيقة' : sec < 172800 ? 'من ' + Math.round(sec / 3600) + ' ساعة' : 'من ' + Math.round(sec / 86400) + ' يوم';
+  VIEWS.live = v => {
+    head(v, 'شغّال دلوقتي', 'الطلبات اللي بتتنفذ في اللحظة دي. الصفحة بتتحدّث لوحدها.');
+    const box = el('div'); v.append(box); loading(box);
+    const service = (title, d, labels, svc) => {
+      const sec = el('div', 'sec'); sec.append(el('h2', null, title));
+      const up = d.machines.filter(m => m.ago <= 120), g = el('div', 'grid');
+      const st = (k, val, sub, warn, to) => { const n = el(to ? 'button' : 'div', 'stat' + (warn ? ' warn' : '')); if (to) { n.type = 'button'; n.onclick = to; } n.append(el('div', 'k', k), el('div', 'v', String(val)), el('div', 's', sub)); return n; };
+      g.append(st('التنفيذ', up.length ? 'شغّال' : 'واقف', up.length ? up.length + ' جهاز شغّال' : (d.machines.length ? 'آخر مرة اشتغل ' + ago(d.machines[0].ago) : 'مفيش جهاز شغّال') , !up.length),
+        st('بيتنفذ دلوقتي', d.orders.length, 'طلب'), st('محتاج مراجعة', d.review, 'آخر 7 أيام', d.review > 0, () => go('orders', { service: svc, state: 'open' })));
+      if (d.waiting_pay != null) g.append(st('مستني الدفع', d.waiting_pay, 'آخر ساعتين'));
+      sec.append(g);
+      const list = el('div', 'list'); list.style.marginTop = '10px';
+      if (!d.orders.length) list.append(el('div', 'empty', 'مفيش طلبات شغالة دلوقتي.'));
+      for (const o of d.orders) {
+        const row = el('div', 'row'), top = el('button'); top.type = 'button'; top.onclick = () => go('orders', { service: svc, state: 'all', q: String(o.order_no) });
+        const mid = el('div'), t = el('div', 't'); t.append(el('span', 'num', '#' + o.order_no)); t.append(document.createTextNode(' · ' + (o.coins ? Number(o.coins).toLocaleString('en-US') + ' عملة' : (o.what || ''))));
+        const bits = [ago(Math.round((Date.now() - new Date(o.since)) / 1000))]; if (o.username) bits.push('@' + o.username); if (o.account) bits.push(o.account);
+        bits.push(o.customer_here ? 'العميل فاتح الصفحة' : 'العميل مش فاتح الصفحة'); if (o.admin) bits.push(o.admin); else if (o.web) bits.push('من الموقع');
+        mid.append(t, el('div', 'd', bits.join(' · ')));
+        const end = el('div', 'end'), stuck = o.status === 'paid' && !o.customer_here;
+        end.append(el('div', 't', money(o.price_egp)), el('span', 'pill ' + (o.status === 'recharging' || o.status === 'buying' ? 'done' : stuck ? 'idle' : 'wait'), stuck ? 'مدفوع · مستني العميل يفتح اللينك' : (labels[o.status] || o.status)));
+        top.append(el('div', 'svc ' + svc, svc === 'tiktok' ? 'تيك' : 'SC'), mid, end); row.append(top); list.append(row);
+      }
+      sec.append(list); return sec;
+    };
+    const load = async () => {
+      if (current !== 'live' || !box.isConnected) return;
+      let d; try { d = await rpc('adm_live'); } catch (e) { if (box.isConnected) failed(box, load); return; }
+      if (current !== 'live' || !box.isConnected) return;
+      box.textContent = ''; box.append(service('تيك توك', d.tiktok, LIVE_TK, 'tiktok'), service('سوبر سيل (كلاش)', d.supercell, LIVE_SC, 'supercell'));
+      setTimeout(load, 10000);
+    };
+    load();
   };
 
   /* ---------- tickets ---------- */
