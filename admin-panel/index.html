@@ -282,6 +282,9 @@ button.stat:hover{border-color:var(--line2)}
       stat('تيك توك محتاج مراجعة', d.tiktok_review, 'آخر 7 أيام', true, () => go('orders', { service: 'tiktok', state: 'open' })),
       stat('سوبر سيل محتاج مراجعة', d.sc_review, 'آخر 7 أيام', true, () => go('orders', { service: 'supercell', state: 'open' })),
       stat('تيك توك في الطابور', d.tiktok_running, 'مدفوع أو بيتشحن', false, () => go('orders', { service: 'tiktok', state: 'open' })));
+    const duty = el('div', 'stat'); duty.append(el('div', 'k', 'الأدمن اللي شغال دلوقتي'), el('div', 'v', d.duty ? d.duty.name : 'مفيش حد'),
+      el('div', 's', d.duty ? 'مستلم من ' + when(d.duty.since) : 'محدش داس "استلمت حالًا" في البوت'));
+    g1.prepend(duty);
     box.append(g1);
     const s = el('div', 'sec'); s.append(el('h2', null, 'النهارده')); const t = d.today, g2 = el('div', 'grid');
     g2.append(stat('تيك توك', t.tiktok_done, money(t.tiktok_egp)), stat('ايتونز', t.itunes_done, money(t.itunes_egp)), stat('سوبر سيل', t.sc_done, money(t.sc_egp)),
