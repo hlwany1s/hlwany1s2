@@ -246,7 +246,7 @@ const COMEBACK = `<div class="guide">
   <ol>
     <li>دوس على الزرار اللي تحت، هيفتحلك <b>تيك توك</b>.</li>
     <li>في تيك توك دوس <b>«نعم، أنا»</b>.</li>
-    <li><b>ارجع هنا تاني:</b> افتح الشات اللي بعتنالك فيه اللينك، ودوس على <b>نفس اللينك</b>.</li>
+    <li><b>ارجع للصفحة دي تاني</b> — هتلاقيها مفتوحة والطلب بيكمّل لوحده. لو اتقفلت، افتح <b>نفس اللينك</b> من الشات.</li>
   </ol>
   <span class="note">ممكن نطلب منك هنا كود تحقق يوصلك على موبايلك أو إيميلك.</span>
 </div>`;
@@ -299,7 +299,7 @@ function render(o){
           <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
         ${COMEBACK}
         <div id="lnk">
-          <a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>
+          <a href="${esc(o.qr_link)}" target="_blank" rel="noopener" class="btn" id="tlink">افتح تيك توك</a>
           <div class="alt-ways">
             <p class="lbl">أو انسخ اللينك وافتحه:</p>
             <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
