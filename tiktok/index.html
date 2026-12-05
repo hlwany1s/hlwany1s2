@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/acct.js"></script>
 <style>
   :root{
     --bg:#051613; --surface:#0C221E; --surface2:#10302A; --line:rgba(63,224,197,.14); --line2:rgba(63,224,197,.30);
@@ -453,6 +454,9 @@ function vfForm(amt, num, phone, prov){
     <img id="vfi" alt="">
     <button class="btn" id="vfs" onclick="vfSend()" disabled>أنا حوّلت</button>
     <p class="err" id="vfe"></p></div>`;  coinSync();
+  // signed-in customers with a wallet can pay from it instead of transferring
+  if(window.acct && !o.pay_submitted){ const hd=$('box').querySelector('.rows.gold'); if(hd) acct.offerWallet(hd.previousElementSibling, {service:'tiktok', id:ORDER, token:TOKEN, price:o.price_egp,
+    onPaid:()=>{ vfEditing=false; lastKey=''; fastUntil=Date.now()+60000; poll(); }}); }
 }
 function copyTxt(t,b){navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='اتنسخ ✓';setTimeout(()=>b.textContent=o,1500);}).catch(()=>{});}
 function vfPhone(){ let p=($('vfp')?.value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''); if(/^20\d{10}$/.test(p)) p=p.slice(1); return p; }

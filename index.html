@@ -1235,6 +1235,12 @@ function payStep(item, ord, st){
     <button class="buy go" id="pGo" type="button">حوّلت — أكّد الطلب</button>
     <div class="hint">الكود بيتبعتلك على واتساب ${st.contact} بعد ما التحويل يتأكد.</div>`);
   const $ = id => document.getElementById(id);
+  if (window.acct) acct.offerWallet(ckBox.querySelector('.pay'), { service: 'itunes', id: ord.id, token: ord.token, price: st.price, onPaid: () => {
+    track('/checkout/itunes/paid'); px('Purchase',{value:+st.price,content_category:'itunes'}); if (ord.cart) clearCart();
+    ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
+      <p>اتدفع من محفظتك. الكود هيظهر في <a href="/account/" style="text-decoration:underline">حسابك</a> أول ما يتسلّم، وهنبعته كمان على واتساب <b>${st.contact}</b>.</p></div>`;
+    if (window.burst) burst();
+  } });
   const setMode = m => {
     mode = m;
     ckBox.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));

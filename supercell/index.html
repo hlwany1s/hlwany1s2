@@ -796,6 +796,7 @@ function vPay() {
     '<div class="err" id="err"></div><button class="btn mt20" id="go">حوّلت — أكّد الطلب</button></form>';
   $app.innerHTML = h;
   bindBack();
+  if (window.acct) acct.offerWallet($app.querySelector('.amount'), { service: 'supercell', id: order.id, token: order.token, price: st.price_egp, onPaid: () => { ui.lastKey = ''; tick(); } });
   $app.querySelectorAll('.mth').forEach((b) => b.onclick = () => { ui.method = b.dataset.m; vPay(); });
   document.getElementById('cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(m.num); document.getElementById('cp').textContent = 'اتنسخ'; };
   if (ui.proof) showProof();

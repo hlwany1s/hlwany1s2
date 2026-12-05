@@ -214,10 +214,10 @@ button.stat:hover{border-color:var(--line2)}
     failed: ['فشل', 'bad'], rejected: ['مرفوض', 'bad'], unpaid: ['التحويل موصلش', 'bad'], cancelled: ['ملغي', 'idle'], expired: ['انتهى وقته', 'idle']
   };
   const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
-  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
+  const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -449,8 +449,13 @@ button.stat:hover{border-color:var(--line2)}
         let w; try { w = await rpc('adm_wallet', { p_user: id }); } catch (e) { return; }
         const hd = el('div', 'd'); hd.append(document.createTextNode('رصيد المحفظة: ')); const bb = el('b', null, money(w.balance)); bb.style.color = 'var(--text, #fff)'; hd.append(bb); wBox.append(hd);
         if (w.tx.length) { const det = el('details'), sm = el('summary', 'd', 'حركات المحفظة (' + w.tx.length + ')'); sm.style.cursor = 'pointer'; det.append(sm);
-          for (const x of w.tx) { const e = el('div', 'ev'), l = el('div'); l.append(document.createTextNode((WTX[x.kind] || x.kind) + ' · ' + (x.amount > 0 ? '+' : '') + money(x.amount) + ' · بعدها ' + money(x.after) + (x.by && x.by !== 'system' ? ' · ' + x.by : '') + (x.kind === 'adjust' && x.note ? ' · ' + x.note : '')));
-            e.append(l, el('span', null, when(x.at))); det.append(e); }
+          for (const x of w.tx) { const e = el('div', 'ev'), l = el('div'); l.append(document.createTextNode((WTX[x.kind] || x.kind) + ((x.kind === 'purchase' || x.kind === 'refund') && x.note ? ' ' + x.note : '') + ' · ' + (x.amount > 0 ? '+' : '') + money(x.amount) + ' · بعدها ' + money(x.after) + (x.by && x.by !== 'system' ? ' · ' + x.by : '') + (x.kind === 'adjust' && x.note ? ' · ' + x.note : '')));
+            const r2 = el('span'); r2.append(document.createTextNode(when(x.at)));
+            if (x.kind === 'purchase' && !w.tx.some(y => y.kind === 'refund' && y.ref === x.ref)) { r2.append(document.createTextNode(' ')); r2.append(btn('line sm', 'رجّعه للمحفظة', b => {
+              if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'يرجع ' + money(-x.amount) + ' والطلب يتقفل؟ دوس تاني'; return; }
+              return busy(b, async () => { let r; try { r = await rpc('adm_wallet_refund', { p_tx: x.id }); } catch (e) { return toast('الاسترجاع ما اتسجلش'); }
+                toast(r.ok ? 'رجع ' + money(r.amount) + ' للمحفظة' : r.msg); if (r.ok) open(id); else { delete b.dataset.sure; b.textContent = 'رجّعه للمحفظة'; } }); })); }
+            e.append(l, r2); det.append(e); }
           wBox.append(det); }
         for (const t of w.topups.filter(t => t.status === 'pending' || t.status === 'review')) wBox.append(el('div', 'd', 'طلب شحن #' + t.no + ' · ' + money(t.amount) + ' من ' + t.from + ' · ' + (TOPST[t.status] || t.status)));
         if (me.role === 'owner') { const amt = el('input', 'in ltr'); amt.placeholder = 'مبلغ (بالسالب للخصم)'; amt.inputMode = 'text'; amt.maxLength = 9; amt.setAttribute('aria-label', 'مبلغ التعديل'); amt.style.maxWidth = '170px';
