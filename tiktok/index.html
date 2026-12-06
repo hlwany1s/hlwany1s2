@@ -300,7 +300,7 @@ function render(o){
           <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
         ${COMEBACK}
         <div id="lnk">
-          <a href="${esc(o.qr_link)}" class="btn" id="tlink">دخول سريع بتيك توك</a>
+          <a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>
           <div class="alt-ways">
             <p class="lbl">أو انسخ اللينك وافتحه:</p>
             <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
@@ -596,7 +596,7 @@ function tick(){
   const stale = left===0 || !!refreshing, box=$('lnk');
   if(box && box.classList.contains('stale')!==stale){
     box.classList.toggle('stale', stale);
-    $('tlink').textContent = stale ? 'استنى اللينك الجديد…' : 'دخول سريع بتيك توك';
+    $('tlink').textContent = stale ? 'استنى اللينك الجديد…' : 'افتح تيك توك';
     const c=$('cpy'); if(c){ c.disabled=stale; c.textContent = stale ? 'استنى اللينك الجديد…' : 'نسخ اللينك'; }
   }
   $('ttxt').innerHTML = left>0
