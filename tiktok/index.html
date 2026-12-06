@@ -285,7 +285,7 @@ function render(o){
     if(Math.abs(d-resendDeadline)>1500 && !resending) resendDeadline=d;
   }
   if(vfEditing && o.status==='pending_payment') return;      // customer is filling the payment form → don't wipe it
-  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,(o.short_code?'':o.qr_link),o.short_code,o.quick_link,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
+  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,(o.short_code?'':o.qr_link),o.short_code,o.quick_link,o.quick_ready?1:0,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
   if(key===lastKey) return; lastKey=key;
   switch(o.status){
     case 'pending_payment':
@@ -304,7 +304,7 @@ function render(o){
       // short link of our own (/q/<code>) for copy + QR: it always opens the newest login link, so it
       // never expires on the page and the customer never sees TikTok's very long link
       const shortUrl = /^[2-9a-hjkmnp-z]{8}$/.test(o.short_code||'') ? 'https://7lwanystore.com/q/'+o.short_code : '';
-      const quick = QUICK_RE.test(o.quick_link||'');
+      const quick = !!o.quick_ready && QUICK_RE.test(o.quick_link||'');   // made for THIS customer's phone
       const quickWait = !quick && Date.now()-qrSeenAt < QUICK_WAIT;   // quick link on its way → don't offer the old one yet
       clearTimeout(quickTimer);
       if(quickWait) quickTimer = setTimeout(()=>{ lastKey=''; poll(); }, QUICK_WAIT-(Date.now()-qrSeenAt)+300);
