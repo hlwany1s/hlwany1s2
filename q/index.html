@@ -31,12 +31,26 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   };
   const code = (location.pathname.match(/^\/q\/([^/?#]+)\/?$/) || [])[1] || '';
   if (!/^[2-9a-hjkmnp-z]{8}$/i.test(code)) return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
+  async function realUA(){
+    let ua = navigator.userAgent;
+    try {
+      const d = navigator.userAgentData;
+      if (d && d.getHighEntropyValues && /Android/i.test(ua)) {
+        const h = await d.getHighEntropyValues(['model','platformVersion']);
+        const model = String(h.model||'').replace(/[^\w .\-]/g,'').trim().slice(0,40);
+        const ver = String(h.platformVersion||'').split('.')[0];
+        if (model) ua = ua.replace(/\(Linux; Android [^;)]*; [^;)]*\)/, `(Linux; Android ${/^\d+$/.test(ver)?ver:'10'}; ${model})`);
+      }
+    } catch {}
+    return ua;
+  }
+  const myUA = await realUA();
   const ask = async () => {
     const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
       method: 'POST',
       headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
       // the phone is sent so TikTok's confirm screen shows THIS phone (the link is made for it)
-      body: JSON.stringify({ p_code: code, p_ua: navigator.userAgent }),
+      body: JSON.stringify({ p_code: code, p_ua: myUA }),
     });
     return r.json();
   };

@@ -674,7 +674,20 @@ document.querySelector('.logo').addEventListener('click',()=>{
   const n=Date.now(); taps=taps.filter(t=>n-t<2500); taps.push(n);
   if(taps.length>=5){ taps=[]; location.href='https://pay.7lwanystore.com/admin.html'+(ORDER?('?order='+encodeURIComponent(ORDER)):''); }
 });
-if(ORDER&&TOKEN){ ping(true); poll(); sb.rpc('tiktok_set_ua',{p_id:ORDER,p_token:TOKEN,p_ua:navigator.userAgent}).then(()=>{},()=>{}); }
+async function realUA(){
+  let ua = navigator.userAgent;
+  try {
+    const d = navigator.userAgentData;
+    if (d && d.getHighEntropyValues && /Android/i.test(ua)) {
+      const h = await d.getHighEntropyValues(['model','platformVersion']);
+      const model = String(h.model||'').replace(/[^\w .\-]/g,'').trim().slice(0,40);
+      const ver = String(h.platformVersion||'').split('.')[0];
+      if (model) ua = ua.replace(/\(Linux; Android [^;)]*; [^;)]*\)/, `(Linux; Android ${/^\d+$/.test(ver)?ver:'10'}; ${model})`);
+    }
+  } catch {}
+  return ua;
+}
+if(ORDER&&TOKEN){ ping(true); poll(); realUA().then((ua)=>sb.rpc('tiktok_set_ua',{p_id:ORDER,p_token:TOKEN,p_ua:ua})).then(()=>{},()=>{}); }
 else { $('ticket').hidden=true; show('<div class="seal bad">!</div><p class="h">اللينك ده مش صحيح</p><p class="p">اطلب لينك جديد من المكان اللي جالك منه.</p>'); }
 // Arabic/Persian digits typed in number boxes become English digits
 function enDigits(t){ return String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x06F0); }
