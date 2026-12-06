@@ -14,12 +14,13 @@
   h1{margin:0;font-size:20px;font-weight:600}
   p{margin:0;color:#8BAEA6;font-size:15px;line-height:1.7}
   a{color:#051613;background:#3FE0C5;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:14px}
+  a.big{display:block;width:min(100%,360px);box-sizing:border-box;padding:16px 22px;font-size:18px}
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<div class="box" id="box"><div class="spin" aria-hidden="true"></div><p>بنفتحلك تيك توك…</p></div>
+<div class="box" id="box"><div class="spin" aria-hidden="true"></div><p>ثانية واحدة…</p></div>
 <script>
 // /q/<8 characters> → the order's current TikTok login link (quick login when ready, else the normal one).
 // The code is random, and wrong codes are counted per IP on the server.
@@ -39,10 +40,12 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     const d = await r.json();
     const ok = d && d.ok && /^https:\/\/(app-va\.tiktokv\.com\/redirect\?|www\.tiktok\.com\/t\/|v[mt]\.tiktok\.com\/)/.test(d.url || '');
     if (ok) {
-      // a button too, in case the phone doesn't open TikTok by itself
-      box.innerHTML = '<div class="spin" aria-hidden="true"></div><p>بنفتحلك تيك توك…</p><a id="go">افتح تيك توك</a>';
+      // NO automatic redirect: a phone opens the TikTok APP only when the customer taps the link himself
+      // (an automatic jump opens TikTok's website instead). So: one big button to tap.
+      box.innerHTML = '<h1>دوس على الزرار وأكّد في تيك توك</h1><a id="go" class="big">افتح تيك توك</a>'
+        + '<p>بعد ما تأكّد، ارجع للصفحة اللي كنت فاتحها.</p>';
       document.getElementById('go').href = d.url;
-      return location.replace(d.url);
+      return;
     }
     if (d && d.error === 'locked') return show('استنى شوية', 'اتجرّبت لينكات غلط كتير من الجهاز ده. جرّب تاني بعد ربع ساعة.');
     if (d && d.error === 'no_link') return show('اللينك خلص', 'ارجع لصفحة الطلب وصوّر الكود من جديد، أو دوس «افتح تيك توك» من هناك.', true);
