@@ -31,41 +31,17 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   };
   const code = (location.pathname.match(/^\/q\/([^/?#]+)\/?$/) || [])[1] || '';
   if (!/^[2-9a-hjkmnp-z]{8}$/i.test(code)) return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
-  function brandOf(m){            // phone model code → the maker's name people know (TikTok shows this name)
-    const s = String(m||'').toUpperCase();
-    const R = [
-      [/SAMSUNG|GALAXY|^SM-/, 'Samsung'], [/REALME|^RMX/, 'realme'], [/ONEPLUS/, 'OnePlus'],
-      [/OPPO|^CPH\d|^PE[A-Z]{2}\d|^PH[A-Z]{2}\d/, 'OPPO'], [/VIVO|^V2\d{3}|^I2\d{3}/, 'vivo'],
-      [/REDMI/, 'Redmi'], [/POCO/, 'POCO'], [/XIAOMI|^MI |^M2\d{3}[A-Z]|^2[0-9]{3}[0-9A-Z]{4,}/, 'Xiaomi'],
-      [/INFINIX/, 'Infinix'], [/TECNO/, 'TECNO'], [/ITEL/, 'itel'], [/PIXEL/, 'Pixel'],
-      [/HONOR/, 'HONOR'], [/HUAWEI/, 'HUAWEI'], [/NOKIA|^TA-\d/, 'Nokia'], [/MOTOROLA|MOTO |^XT\d{4}/, 'motorola'],
-      [/LENOVO/, 'Lenovo'], [/ZTE|BLADE/, 'ZTE'], [/ASUS|ZENFONE|ROG /, 'ASUS'], [/SONY|^XQ-/, 'Sony'], [/NOTHING/, 'Nothing'],
-    ];
-    for (const [re, name] of R) if (re.test(s)) return name;
-    return m;                      // unknown maker → its own model code
-  }
-  async function realUA(){
-    let ua = navigator.userAgent;
-    try {
-      const d = navigator.userAgentData;
-      if (d && d.getHighEntropyValues && /Android/i.test(ua)) {
-        const h = await d.getHighEntropyValues(['model','platformVersion']);
-        const model = String(h.model||'').replace(/[^\w .\-]/g,'').trim().slice(0,40);
-        const ver = String(h.platformVersion||'').split('.')[0];
-        if (model) ua = ua.replace(/\(Linux; Android [^;)]*; [^;)]*\)/, `(Linux; Android ${/^\d+$/.test(ver)?ver:'10'}; ${brandOf(model)})`);
-      }
-    } catch {}
-    return ua;
-  }
-  const myUA = await realUA();
+  const myUA = navigator.userAgent;  // informational only — the worker now uses one fixed device
   const ask = async () => {
-    const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
-      method: 'POST',
-      headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
-      // the phone is sent so TikTok's confirm screen shows THIS phone (the link is made for it)
-      body: JSON.stringify({ p_code: code, p_ua: myUA }),
-    });
-    return r.json();
+    try {
+      const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
+        method: 'POST',
+        headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_code: code, p_ua: myUA }),
+        signal: AbortSignal.timeout(8000),
+      });
+      return await r.json();
+    } catch { return null; }   // a timeout / offline blip → the loop retries, it never freezes
   };
   const OK = /^https:\/\/(app-va\.tiktokv\.com\/redirect\?|www\.tiktok\.com\/t\/|v[mt]\.tiktok\.com\/)/;
   let shown = false;
@@ -83,18 +59,17 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     for (;;) {
       const d = await ask();
       if (d && d.ok && OK.test(d.url || '')) button(d.url);
-      else if (d && d.error === 'wait') {
-        // the link for this phone is being made (a few seconds) — after 25s any working link is better than waiting
-        if (!shown && Date.now() - t0 > 25000 && OK.test(d.fallback || '')) button(d.fallback);
-        else if (!shown) box.innerHTML = '<div class="spin" aria-hidden="true"></div><p>بنجهّزلك الدخول…</p>';
-      }
       else if (d && d.error === 'locked') return show('استنى شوية', 'اتجرّبت لينكات غلط كتير من الجهاز ده. جرّب تاني بعد ربع ساعة.');
+      else if (d && d.error === 'not_found') return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
       else if (d && d.error === 'no_link') return show('اللينك خلص', 'ارجع لصفحة الطلب وصوّر الكود من جديد، أو دوس «افتح تيك توك» من هناك.', true);
-      else if (!shown) return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
-      // keep the button's link fresh (TikTok's link is renewed every few minutes)
+      else if (!shown) {
+        // still being made, or a transient hiccup → after 25s use any working fallback, otherwise keep waiting
+        if (d && d.error === 'wait' && Date.now() - t0 > 25000 && OK.test(d.fallback || '')) button(d.fallback);
+        else box.innerHTML = '<div class="spin" aria-hidden="true"></div><p>بنجهّزلك الدخول…</p>';
+      }
       await new Promise((res) => setTimeout(res, shown ? 20000 : 1500));
     }
-  } catch (e) {
+    } catch (e) {
     show('النت فصل', 'اتأكد من النت وافتح اللينك تاني.');
   }
 })();
