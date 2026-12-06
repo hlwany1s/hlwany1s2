@@ -285,7 +285,7 @@ function render(o){
     if(Math.abs(d-resendDeadline)>1500 && !resending) resendDeadline=d;
   }
   if(vfEditing && o.status==='pending_payment') return;      // customer is filling the payment form → don't wipe it
-  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,o.qr_link,o.quick_link,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
+  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,(o.short_code?'':o.qr_link),o.short_code,o.quick_link,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
   if(key===lastKey) return; lastKey=key;
   switch(o.status){
     case 'pending_payment':
@@ -301,25 +301,28 @@ function render(o){
       steps(2);
       linkTtl = /^https:\/\/app-va\.tiktokv\.com\//.test(o.qr_link||'') ? QUICK_TTL : QR_TTL;
       if(!qrSeenAt) qrSeenAt = Date.now();
+      // short link of our own (/q/<code>) for copy + QR: it always opens the newest login link, so it
+      // never expires on the page and the customer never sees TikTok's very long link
+      const shortUrl = /^[2-9a-hjkmnp-z]{8}$/.test(o.short_code||'') ? 'https://7lwanystore.com/q/'+o.short_code : '';
       const quick = QUICK_RE.test(o.quick_link||'');
       const quickWait = !quick && Date.now()-qrSeenAt < QUICK_WAIT;   // quick link on its way → don't offer the old one yet
       clearTimeout(quickTimer);
       if(quickWait) quickTimer = setTimeout(()=>{ lastKey=''; poll(); }, QUICK_WAIT-(Date.now()-qrSeenAt)+300);
       qrDeadline = Date.now() + Math.max(0, linkTtl - Number(o.qr_age || 0)) * 1000;
-      show(`<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${linkTtl}</span></div>
+      show(`${shortUrl ? '' : `<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${linkTtl}</span></div>
           <div class="txt" id="ttxt"></div>
-          <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
+          <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>`}
         ${COMEBACK}
         ${quick ? `<a href="${esc(o.quick_link)}" class="btn" id="tquick">افتح تيك توك</a>`
           : quickWait ? `<button class="btn" id="tquick" disabled>بنجهّزلك الدخول<span class="dots"><i>.</i><i>.</i><i>.</i></span></button>` : ''}
         <div id="lnk">
-          ${quick || quickWait ? '' : `<a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>`}
+          ${quick || quickWait ? '' : `<a href="${esc(shortUrl || o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>`}
           <div class="alt-ways">
             <p class="lbl">أو انسخ اللينك وافتحه:</p>
-            <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
+            <div class="linkbox" id="lk">${esc(shortUrl || o.qr_link)}</div>
             <button class="btn alt" id="cpy" onclick="copyLink(this)">نسخ اللينك</button>
             <p class="lbl" style="margin-top:18px">أو صوّر الكود ده من موبايل تاني:</p>
-            <div id="qr">${qrSvg(o.qr_link)}</div>
+            <div id="qr">${qrSvg(shortUrl || o.qr_link)}</div>
           </div>
         </div>
 `);

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#051613">
+<title>شحن عملات تيك توك | حلواني ستور</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#051613;color:#ECF8F4;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+  .box{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(63,224,197,.2);border-top-color:#3FE0C5;animation:r .8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  h1{margin:0;font-size:20px;font-weight:600}
+  p{margin:0;color:#8BAEA6;font-size:15px;line-height:1.7}
+  a{color:#051613;background:#3FE0C5;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:14px}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div class="box" id="box"><div class="spin" aria-hidden="true"></div><p>بنفتحلك تيك توك…</p></div>
+<script>
+// /q/<8 characters> → the order's current TikTok login link (quick login when ready, else the normal one).
+// The code is random, and wrong codes are counted per IP on the server.
+(async () => {
+  const box = document.getElementById('box');
+  const show = (title, text, link) => {
+    box.innerHTML = `<h1>${title}</h1><p>${text}</p>` + (link ? '' : '<a href="/#tiktok">باقات تيك توك</a>');
+  };
+  const code = (location.pathname.match(/^\/q\/([^/?#]+)\/?$/) || [])[1] || '';
+  if (!/^[2-9a-hjkmnp-z]{8}$/i.test(code)) return show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
+  try {
+    const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
+      method: 'POST',
+      headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: code }),
+    });
+    const d = await r.json();
+    const ok = d && d.ok && /^https:\/\/(app-va\.tiktokv\.com\/redirect\?|www\.tiktok\.com\/t\/|v[mt]\.tiktok\.com\/)/.test(d.url || '');
+    if (ok) {
+      // a button too, in case the phone doesn't open TikTok by itself
+      box.innerHTML = '<div class="spin" aria-hidden="true"></div><p>بنفتحلك تيك توك…</p><a id="go">افتح تيك توك</a>';
+      document.getElementById('go').href = d.url;
+      return location.replace(d.url);
+    }
+    if (d && d.error === 'locked') return show('استنى شوية', 'اتجرّبت لينكات غلط كتير من الجهاز ده. جرّب تاني بعد ربع ساعة.');
+    if (d && d.error === 'no_link') return show('اللينك خلص', 'ارجع لصفحة الطلب وصوّر الكود من جديد، أو دوس «افتح تيك توك» من هناك.', true);
+    show('اللينك ده مش صحيح', 'اتأكد إنك نسخت اللينك كامل، أو ارجع لصفحة الطلب وخد لينك جديد.');
+  } catch (e) {
+    show('النت فصل', 'اتأكد من النت وافتح اللينك تاني.');
+  }
+})();
+</script>
+<script src="/lang.js"></script>
+</body>
+</html>

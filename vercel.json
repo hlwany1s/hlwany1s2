@@ -153,6 +153,10 @@
     {
       "source": "/t/:code",
       "destination": "/t/index.html"
+    },
+    {
+      "source": "/q/:code",
+      "destination": "/q/index.html"
     }
   ]
 }
