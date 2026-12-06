@@ -75,6 +75,7 @@
   .btn:active{transform:scale(.985)}
   .btn:focus-visible,.opt:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
+  .btn.quick{background:#000;color:#fff;border:1px solid rgba(255,255,255,.18)}
   .btn.ghost{background:transparent;color:var(--mist);border:1px solid var(--line)}
   .btn.quiet{background:transparent;color:var(--mist);border:0;min-height:44px}
   .btn:disabled{opacity:.45;cursor:default;transform:none}
@@ -299,7 +300,8 @@ function render(o){
           <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
         ${COMEBACK}
         <div id="lnk">
-          <a href="${esc(o.qr_link)}" target="_blank" rel="noopener" class="btn" id="tlink">افتح تيك توك</a>
+          <a href="${esc(o.qr_link)}" class="btn quick" id="tquick">دخول سريع بتيك توك</a>
+          <a href="${esc(o.qr_link)}" target="_blank" rel="noopener" class="btn alt" id="tlink">افتح تيك توك</a>
           <div class="alt-ways">
             <p class="lbl">أو انسخ اللينك وافتحه:</p>
             <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
@@ -596,6 +598,7 @@ function tick(){
   if(box && box.classList.contains('stale')!==stale){
     box.classList.toggle('stale', stale);
     $('tlink').textContent = stale ? 'استنى اللينك الجديد…' : 'افتح تيك توك';
+    $('tquick').textContent = stale ? 'استنى اللينك الجديد…' : 'دخول سريع بتيك توك';
     const c=$('cpy'); if(c){ c.disabled=stale; c.textContent = stale ? 'استنى اللينك الجديد…' : 'نسخ اللينك'; }
   }
   $('ttxt').innerHTML = left>0
