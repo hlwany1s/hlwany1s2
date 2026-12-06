@@ -8,15 +8,24 @@
   let lang = 'ar'; try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) {}
 
   // the switch itself: in the page header when there is one, otherwise a small fixed button
+  // the switch: a slim tab fixed on the side of the screen (same place on every page, phone and laptop),
+  // so it never pushes or squeezes a page's own header
   const mount = () => {
     if (document.getElementById('langBtn')) return;
+    const st = document.createElement('style');
+    st.textContent = `#langBtn{position:fixed;z-index:60;top:calc(50% - 48px);right:0;writing-mode:vertical-rl;
+      padding:14px 7px;border:1px solid rgba(233,185,73,.55);border-right:0;border-radius:12px 0 0 12px;
+      background:rgba(6,18,14,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+      color:#E9B949;font:600 13px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,.35);transition:padding .2s,background .2s}
+      #langBtn:hover,#langBtn:focus-visible{padding-right:11px;background:rgba(11,29,23,.92);outline:none}
+      #langBtn:focus-visible{box-shadow:0 0 0 2px #E9B949}`;
+    document.head.append(st);
     const b = document.createElement('button'); b.id = 'langBtn'; b.type = 'button'; b.setAttribute('data-keep', '');
-    b.textContent = lang === 'en' ? 'عربي' : 'English'; b.setAttribute('aria-label', lang === 'en' ? 'اعرض الموقع بالعربي' : 'Show the site in English');
-    b.style.cssText = 'flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid rgba(214,236,224,.28);background:rgba(6,18,14,.6);color:#F4F7F5;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer';
+    b.textContent = lang === 'en' ? 'عربي' : 'English';
+    b.setAttribute('aria-label', lang === 'en' ? 'اعرض الموقع بالعربي' : 'Show the site in English');
     b.onclick = () => { try { localStorage.setItem(KEY, lang === 'en' ? 'ar' : 'en'); } catch (e) {} location.reload(); };
-    const bar = document.querySelector('header .wrap') || document.querySelector('.top .wrap') || document.querySelector('header');
-    if (bar) { b.style.marginInlineStart = '8px'; bar.append(b); }
-    else { b.style.cssText += ';position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top));inset-inline-end:12px'; document.body.append(b); }
+    document.body.append(b);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   if (lang !== 'en') return;
