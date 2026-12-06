@@ -624,11 +624,12 @@ setInterval(tick, 250);
 // tell the worker the customer is on the page (it only starts/keeps the TikTok session while we're here)
 const ACTIVE=['paid','processing','qr_ready','qr_scanned','verify_choose','verify_code','confirm_account'];
 let lastStatus='', lastPing=0;
+let myUA=null;
 async function ping(force){
   if(!ORDER||!TOKEN||paused) return;
   if(!force && (Date.now()-lastPing<5000 || (lastStatus && !ACTIVE.includes(lastStatus)))) return;
   lastPing=Date.now();
-  sb.rpc('tiktok_customer_ping',{p_id:ORDER,p_token:TOKEN}).then(()=>{},()=>{});
+  sb.rpc('tiktok_customer_ping',{p_id:ORDER,p_token:TOKEN,p_ua:myUA}).then(()=>{},()=>{});
 }
 
 // the order itself stays on the ticket the whole time: "150 coins for 110 EGP"
@@ -700,7 +701,8 @@ async function realUA(){
   } catch {}
   return ua;
 }
-if(ORDER&&TOKEN){ ping(true); poll(); realUA().then((ua)=>sb.rpc('tiktok_set_ua',{p_id:ORDER,p_token:TOKEN,p_ua:ua})).then(()=>{},()=>{}); }
+// the phone goes with the very first ping → the worker knows it the moment it starts, and the first link is for it
+if(ORDER&&TOKEN){ poll(); realUA().then((ua)=>{myUA=ua;},()=>{}).finally(()=>ping(true)); }
 else { $('ticket').hidden=true; show('<div class="seal bad">!</div><p class="h">اللينك ده مش صحيح</p><p class="p">اطلب لينك جديد من المكان اللي جالك منه.</p>'); }
 // Arabic/Persian digits typed in number boxes become English digits
 function enDigits(t){ return String(t).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x06F0); }
