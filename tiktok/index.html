@@ -285,7 +285,7 @@ function render(o){
     if(Math.abs(d-resendDeadline)>1500 && !resending) resendDeadline=d;
   }
   if(vfEditing && o.status==='pending_payment') return;      // customer is filling the payment form → don't wipe it
-  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,(o.short_code?'':o.qr_link),o.short_code,o.quick_link,o.quick_ready?1:0,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,JSON.stringify(o.verify_hints||{})].join('|');
+  const key=[o.status,o.coins,o.charged_coins,o.pay_submitted?1:0,o.pay_phone,o.pay_ipa,o.ip_number,o.pay_opts,o.need_id?1:0,Number(o.pay_wait||0)>180?1:0,o.verify_attempt,o.account_image,(o.short_code?'':o.qr_link),o.short_code,o.quick_link,o.quick_ready?1:0,o.code_pending?1:0,o.verify_method,o.verify_sent_to,o.tiktok_username,o.result_image,JSON.stringify(o.verify_hints||{})].join('|');
   if(key===lastKey) return; lastKey=key;
   switch(o.status){
     case 'pending_payment':
@@ -651,6 +651,7 @@ let live=false, timer=null, inflight=false, again=false;
 if(ORDER&&TOKEN){
   sb.channel('ord-'+TOKEN).on('broadcast',{event:'u'},()=>poll()).subscribe((s)=>{ live = s==='SUBSCRIBED'; if(live) poll(); });
 }
+let doneAt=0;
 async function poll(){
   if(inflight){ again=true; return; }
   inflight=true; clearTimeout(timer);
@@ -658,7 +659,10 @@ async function poll(){
     const{data}=await sb.rpc('tiktok_order_status',{p_id:ORDER,p_token:TOKEN});
     if(data){ lastStatus=data.status; window._lastOrder=data; showOrder(data); render(data); }
     ping(false);
-    if(!data||!['done','cancelled','needs_review'].includes(data.status)){
+    // "done" comes first, its proof picture a second or two later → keep looking for it (max 30s)
+    if(data&&data.status==='done'&&!data.result_image&&!doneAt) doneAt=Date.now();
+    const proofDue = data&&data.status==='done'&&!data.result_image&&Date.now()-doneAt<30000;
+    if(!data||proofDue||!['done','cancelled','needs_review'].includes(data.status)){
       // right after a tap: every 400ms (in case the live channel is late); otherwise 1.5s, or 4s while live works
       const fast = Date.now()<fastUntil;
       timer=setTimeout(poll, fast?400:(live?4000:1500));
