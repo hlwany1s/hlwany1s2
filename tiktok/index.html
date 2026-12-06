@@ -217,6 +217,8 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':
 const fmt = (n) => Number(n||0).toLocaleString('en');
 let lastKey = '';
 const QR_TTL = 45;            // seconds — must match the worker's QR_REFRESH_SEC
+const QUICK_TTL = 240;        // quick-login link (app-va.tiktokv.com) — must match the worker's QUICK_REFRESH_SEC
+let linkTtl = QR_TTL;         // life of the link on screen now
 let qrDeadline = 0;           // when the current TikTok link expires (local clock)
 
 // the 4 stages on the ticket: payment → login → confirm → top-up
@@ -294,8 +296,9 @@ function render(o){
         <p class="p">بنجهّزلك لينك الدخول. ثواني ومتقفلش الصفحة.</p>`); break;
     case 'qr_ready':
       steps(2);
-      qrDeadline = Date.now() + Math.max(0, QR_TTL - Number(o.qr_age || 0)) * 1000;
-      show(`<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${QR_TTL}</span></div>
+      linkTtl = /^https:\/\/app-va\.tiktokv\.com\//.test(o.qr_link||'') ? QUICK_TTL : QR_TTL;
+      qrDeadline = Date.now() + Math.max(0, linkTtl - Number(o.qr_age || 0)) * 1000;
+      show(`<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${linkTtl}</span></div>
           <div class="txt" id="ttxt"></div>
           <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
         ${COMEBACK}
@@ -586,7 +589,7 @@ function tick(){
   const el=$('timer'); if(!el) return;
   const left=Math.max(0,Math.ceil((qrDeadline-Date.now())/1000));
   $('tsec').textContent=left;
-  el.querySelector('.ring').style.setProperty('--p', Math.round(left/QR_TTL*100));
+  el.querySelector('.ring').style.setProperty('--p', Math.round(left/linkTtl*100));
   el.classList.toggle('warn2', left<=15 && left>5);
   el.classList.toggle('late', left<=5);
   if(refreshing && Date.now()-refreshing>20000){        // no new link came → let them press again
