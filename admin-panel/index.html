@@ -796,7 +796,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       let d; try { d = await rpc('adm_live'); } catch (e) { if (box.isConnected) failed(box, load); return; }
       if (current !== 'live' || !box.isConnected) return;
       box.textContent = ''; box.append(service('تيك توك', d.tiktok, LIVE_TK, 'tiktok'), service('سوبر سيل (كلاش)', d.supercell, LIVE_SC, 'supercell'));
-      setTimeout(load, 2500);
+      setTimeout(load, 4000);
     };
     load();
   };
