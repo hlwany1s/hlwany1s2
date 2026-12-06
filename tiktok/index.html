@@ -674,6 +674,19 @@ document.querySelector('.logo').addEventListener('click',()=>{
   const n=Date.now(); taps=taps.filter(t=>n-t<2500); taps.push(n);
   if(taps.length>=5){ taps=[]; location.href='https://pay.7lwanystore.com/admin.html'+(ORDER?('?order='+encodeURIComponent(ORDER)):''); }
 });
+function brandOf(m){            // phone model code → the maker's name people know (TikTok shows this name)
+  const s = String(m||'').toUpperCase();
+  const R = [
+    [/SAMSUNG|GALAXY|^SM-/, 'Samsung'], [/REALME|^RMX/, 'realme'], [/ONEPLUS/, 'OnePlus'],
+    [/OPPO|^CPH\d|^PE[A-Z]{2}\d|^PH[A-Z]{2}\d/, 'OPPO'], [/VIVO|^V2\d{3}|^I2\d{3}/, 'vivo'],
+    [/REDMI/, 'Redmi'], [/POCO/, 'POCO'], [/XIAOMI|^MI |^M2\d{3}[A-Z]|^2[0-9]{3}[0-9A-Z]{4,}/, 'Xiaomi'],
+    [/INFINIX/, 'Infinix'], [/TECNO/, 'TECNO'], [/ITEL/, 'itel'], [/PIXEL/, 'Pixel'],
+    [/HONOR/, 'HONOR'], [/HUAWEI/, 'HUAWEI'], [/NOKIA|^TA-\d/, 'Nokia'], [/MOTOROLA|MOTO |^XT\d{4}/, 'motorola'],
+    [/LENOVO/, 'Lenovo'], [/ZTE|BLADE/, 'ZTE'], [/ASUS|ZENFONE|ROG /, 'ASUS'], [/SONY|^XQ-/, 'Sony'], [/NOTHING/, 'Nothing'],
+  ];
+  for (const [re, name] of R) if (re.test(s)) return name;
+  return m;                      // unknown maker → its own model code
+}
 async function realUA(){
   let ua = navigator.userAgent;
   try {
@@ -682,7 +695,7 @@ async function realUA(){
       const h = await d.getHighEntropyValues(['model','platformVersion']);
       const model = String(h.model||'').replace(/[^\w .\-]/g,'').trim().slice(0,40);
       const ver = String(h.platformVersion||'').split('.')[0];
-      if (model) ua = ua.replace(/\(Linux; Android [^;)]*; [^;)]*\)/, `(Linux; Android ${/^\d+$/.test(ver)?ver:'10'}; ${model})`);
+      if (model) ua = ua.replace(/\(Linux; Android [^;)]*; [^;)]*\)/, `(Linux; Android ${/^\d+$/.test(ver)?ver:'10'}; ${brandOf(model)})`);
     }
   } catch {}
   return ua;
