@@ -220,6 +220,8 @@ const QR_TTL = 45;            // seconds — must match the worker's QR_REFRESH_
 const QUICK_TTL = 240;        // quick-login link (app-va.tiktokv.com) — must match the worker's QUICK_REFRESH_SEC
 let linkTtl = QR_TTL;         // life of the link on screen now
 const QUICK_RE = /^https:\/\/app-va\.tiktokv\.com\/redirect\?/;   // TikTok's quick-login app link
+const QUICK_WAIT = 25000;     // wait this long for the quick link before the button falls back to the QR link
+let qrSeenAt = 0, quickTimer = 0;
 let qrDeadline = 0;           // when the current TikTok link expires (local clock)
 
 // the 4 stages on the ticket: payment → login → confirm → top-up
@@ -298,14 +300,20 @@ function render(o){
     case 'qr_ready':
       steps(2);
       linkTtl = /^https:\/\/app-va\.tiktokv\.com\//.test(o.qr_link||'') ? QUICK_TTL : QR_TTL;
+      if(!qrSeenAt) qrSeenAt = Date.now();
+      const quick = QUICK_RE.test(o.quick_link||'');
+      const quickWait = !quick && Date.now()-qrSeenAt < QUICK_WAIT;   // quick link on its way → don't offer the old one yet
+      clearTimeout(quickTimer);
+      if(quickWait) quickTimer = setTimeout(()=>{ lastKey=''; poll(); }, QUICK_WAIT-(Date.now()-qrSeenAt)+300);
       qrDeadline = Date.now() + Math.max(0, linkTtl - Number(o.qr_age || 0)) * 1000;
       show(`<div class="timer" id="timer"><div class="ring"><span class="num" id="tsec">${linkTtl}</span></div>
           <div class="txt" id="ttxt"></div>
           <button class="renew" id="newlink" onclick="newLink()">↻ لينك جديد</button></div>
         ${COMEBACK}
-        ${QUICK_RE.test(o.quick_link||'') ? `<a href="${esc(o.quick_link)}" class="btn" id="tquick">افتح تيك توك</a>` : ''}
+        ${quick ? `<a href="${esc(o.quick_link)}" class="btn" id="tquick">افتح تيك توك</a>`
+          : quickWait ? `<button class="btn" id="tquick" disabled>بنجهّزلك الدخول<span class="dots"><i>.</i><i>.</i><i>.</i></span></button>` : ''}
         <div id="lnk">
-          ${QUICK_RE.test(o.quick_link||'') ? '' : `<a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>`}
+          ${quick || quickWait ? '' : `<a href="${esc(o.qr_link)}" class="btn" id="tlink">افتح تيك توك</a>`}
           <div class="alt-ways">
             <p class="lbl">أو انسخ اللينك وافتحه:</p>
             <div class="linkbox" id="lk">${esc(o.qr_link)}</div>
