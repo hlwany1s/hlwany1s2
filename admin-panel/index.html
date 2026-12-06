@@ -730,6 +730,30 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     verify_code: 'مستني كود التأكيد من العميل', confirm_account: 'مستني العميل يأكد الحساب', recharging: 'بيتشحن دلوقتي' };
   const LIVE_SC = { new: 'لسه بادئ', login: 'بيدخل حساب اللعبة', code: 'مستني كود الدخول من العميل', choosing: 'العميل بيختار', pending_payment: 'مستني التحويل', paid: 'مدفوع · في الطابور', buying: 'بيشتري دلوقتي' };
   const ago = sec => sec < 90 ? 'دلوقتي' : sec < 3600 ? 'من ' + Math.round(sec / 60) + ' دقيقة' : sec < 172800 ? 'من ' + Math.round(sec / 3600) + ' ساعة' : 'من ' + Math.round(sec / 86400) + ' يوم';
+  // ---- TikTok live step detail ----
+  const TK_STEP_OF = { paid:0, processing:0, qr_ready:0, qr_scanned:0, verify_choose:0, verify_code:0, confirm_account:1, recharging:2 };
+  const TK_STEP_NAMES = ['الدخول', 'تأكيد الحساب', 'الدفع والشحن'];
+  const nEn = v => Number(v||0).toLocaleString('en-US');
+  function tkDetail(o){
+    const s=o.status, t=o.timing||{};
+    if(s==='paid' && !o.customer_here) return '⏳ مدفوع — مستني العميل يفتح اللينك';
+    if(s==='paid' || s==='processing') return t.quick_link ? ('🔗 اللينك طلع في '+t.quick_link+'ث — مستني العميل') : '⚙️ بيجهّزلك لينك الدخول…';
+    if(s==='qr_ready') return '🔗 اللينك جاهز — ' + (o.customer_here?'العميل فاتح الصفحة':'مستني العميل يفتحه');
+    if(s==='qr_scanned') return '📲 العميل بيدخل حسابه في تيك توك';
+    if(s==='verify_choose') return '🔐 العميل بيختار طريقة التأكيد';
+    if(s==='verify_code') return '✍️ مستني كود التأكيد' + (o.verify_kind==='password'?' (كلمة السر)':'') + (o.verify_to?(' على '+o.verify_to):'');
+    if(s==='confirm_account') return '👤 مستني العميل يأكد إن ده حسابه';
+    if(s==='recharging'){ let x='💳 بيدفع ويشحن'; if(o.pay_via) x+=' · '+o.pay_via; if(o.charged>0) x+=' · اتشحن '+nEn(o.charged)+' من '+nEn(o.coins); return x; }
+    return LIVE_TK[s]||s;
+  }
+  function tkSteps(o){
+    const cur = TK_STEP_OF[o.status] ?? 0, wrap=el('div'); wrap.style.cssText='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+    TK_STEP_NAMES.forEach((name,i)=>{ const p=el('span','pill '+(i<cur?'done':(i===cur?'wait':'idle')), (i<cur?'✓ ':'')+name); p.style.fontSize='12px'; wrap.append(p); });
+    return wrap;
+  }
+  function liveSince(iso){ const sp=el('span','num livesince'); sp.dataset.ts=String(new Date(iso).getTime()); sp.textContent='0ث'; return sp; }
+  if(!window.__liveTicker){ window.__liveTicker = setInterval(()=>{ for(const sp of document.querySelectorAll('.livesince')){ const sec=Math.max(0,Math.round((Date.now()-Number(sp.dataset.ts))/1000)); sp.textContent = sec<60 ? (sec+'ث') : (Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')); } }, 1000); }
+
   VIEWS.live = v => {
     head(v, 'شغّال دلوقتي', 'الطلبات اللي بتتنفذ في اللحظة دي. الصفحة بتتحدّث لوحدها.');
     const box = el('div'); v.append(box); loading(box);
@@ -749,6 +773,11 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
         const bits = [ago(Math.round((Date.now() - new Date(o.since)) / 1000))]; if (o.username) bits.push('@' + o.username); if (o.account) bits.push(o.account);
         bits.push(o.customer_here ? 'العميل فاتح الصفحة' : 'العميل مش فاتح الصفحة'); if (o.admin) bits.push(o.admin); else if (o.web) bits.push('من الموقع');
         mid.append(t, el('div', 'd', bits.join(' · ')));
+        if (svc === 'tiktok') {
+          const dl = el('div', 'd'); dl.style.cssText = 'margin-top:5px;color:var(--mint);font-weight:600;font-size:14px'; dl.textContent = tkDetail(o);
+          const since = el('div', 'd'); since.style.marginTop = '3px'; since.append(document.createTextNode('في الخطوة دي من ')); since.append(liveSince(o.updated_at));
+          mid.append(dl, tkSteps(o), since);
+        }
         const end = el('div', 'end'), stuck = o.status === 'paid' && !o.customer_here;
         end.append(el('div', 't', money(o.price_egp)), el('span', 'pill ' + (o.status === 'recharging' || o.status === 'buying' ? 'done' : stuck ? 'idle' : 'wait'), stuck ? 'مدفوع · مستني العميل يفتح اللينك' : (labels[o.status] || o.status)));
         top.append(svcIcon(svc, o.id, 'SC'), mid, end); row.append(top); list.append(row);
@@ -760,7 +789,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       let d; try { d = await rpc('adm_live'); } catch (e) { if (box.isConnected) failed(box, load); return; }
       if (current !== 'live' || !box.isConnected) return;
       box.textContent = ''; box.append(service('تيك توك', d.tiktok, LIVE_TK, 'tiktok'), service('سوبر سيل (كلاش)', d.supercell, LIVE_SC, 'supercell'));
-      setTimeout(load, 10000);
+      setTimeout(load, 2500);
     };
     load();
   };
