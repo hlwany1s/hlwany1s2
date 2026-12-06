@@ -221,8 +221,15 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const busy = async (b, fn) => { b.disabled = true; try { return await fn(); } finally { b.disabled = false; } };
   // Calls a panel function. A refused call means the session is not staff any more: back to sign-in.
   const rpc = async (name, args) => {
-    const r = await sb.rpc(name, args || {});
-    if (r.error) { if (/not_staff|owner_only|JWT/i.test(r.error.message || '')) { await sb.auth.signOut({ scope: 'local' }); } throw new Error('rpc'); }
+    let r = await sb.rpc(name, args || {});
+    // access token expired (the 1-hour JWT) → refresh the saved session once and retry, instead of logging out.
+    // Only sign out when the refresh itself fails (the session is really dead) or the account isn't staff any more.
+    if (r.error && /JWT|token is expired|invalid (claim|token)/i.test(r.error.message || '')) {
+      const { data, error } = await sb.auth.refreshSession();
+      if (!error && data && data.session) { r = await sb.rpc(name, args || {}); }
+      else { await sb.auth.signOut({ scope: 'local' }); throw new Error('rpc'); }
+    }
+    if (r.error) { if (/not_staff|owner_only/i.test(r.error.message || '')) { await sb.auth.signOut({ scope: 'local' }); } throw new Error('rpc'); }
     return r.data;
   };
   const ICON = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
