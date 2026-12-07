@@ -796,7 +796,10 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       let d; try { d = await rpc('adm_live'); } catch (e) { if (box.isConnected) failed(box, load); return; }
       if (current !== 'live' || !box.isConnected) return;
       box.textContent = ''; box.append(service('تيك توك', d.tiktok, LIVE_TK, 'tiktok'), service('سوبر سيل (كلاش)', d.supercell, LIVE_SC, 'supercell'));
-      setTimeout(load, 4000);
+      // live moment-by-moment while orders are actually running (every 2s); relaxes to 8s when nothing's happening,
+      // so it never loads the database for no reason. The per-second counters tick in the browser between refreshes.
+      const busyNow = (d.tiktok.orders.length + d.supercell.orders.length) > 0;
+      setTimeout(load, busyNow ? 2000 : 8000);
     };
     load();
   };
