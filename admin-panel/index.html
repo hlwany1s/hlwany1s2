@@ -170,6 +170,11 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 .gc .t img{width:22px;height:22px;border-radius:50%}
 .gc .v{font-family:var(--display);font-weight:800;font-size:30px;direction:ltr;text-align:end;line-height:1}
 .gc .n{font-size:13px;opacity:.95}
+.gc.img{padding:0;justify-content:flex-end;background:#0b0b0b center/cover no-repeat}
+.gc.img::after{display:none}
+.gc.img .band{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:8px 12px;background:rgba(6,18,14,.86);border-top:1px solid rgba(233,185,73,.55)}
+.gc.img .band .v{font-size:22px}
+.gc.img .badge{position:absolute;top:8px;inset-inline-start:8px;z-index:1;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px rgba(6,18,14,.7)}
 .pc .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
 .pc .meta b{color:var(--white);font-size:15px}
 .cat-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -268,7 +273,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', promo_used: 'فعّل كود هدية', promo_try: 'جرّب كود هدية', referral_try: 'جرّب كود دعوة', referral_set: 'جه بدعوة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    shop_item_save: 'حفظ منتج مورّد', shop_item_remove: 'شال منتج مورّد', usd_rate_set: 'غيّر سعر الدولار', promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    shop_item_save: 'حفظ منتج مورّد', shop_item_image: 'غيّر صورة منتج مورّد', shop_item_remove: 'شال منتج مورّد', usd_rate_set: 'غيّر سعر الدولار', promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -760,7 +765,14 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     const n = face != null ? Number(face) : Number((t.replace(/,/g, '').match(/\d+(\.\d+)?/) || [0])[0]);
     return n ? n.toLocaleString('en-US') + cur : '';
   };
-  const autoCard = (name, title, face, brandKey, category) => {
+  const autoCard = (name, title, face, brandKey, category, picture) => {
+    if (picture && /^https:\/\/cdn\.g2bulk\.com\//.test(picture)) {
+      // the supplier's own picture (brand logo) on top, our name and value on a band at the bottom
+      const c = el('div', 'gc img'); c.style.backgroundImage = 'url("' + picture.replace(/["\\]/g, '') + '")';
+      const lg = new Image(); lg.src = 'logo.webp'; lg.alt = ''; lg.className = 'badge';
+      const b = el('div', 'band'); b.append(el('div', 'n', name), el('div', 'v', faceOf(title, face)));
+      c.append(lg, b); return c;
+    }
     const [, , color] = brandOf((category || '') + ' ' + (title || ''), brandKey);
     const c = el('div', 'gc'); c.style.background = color;
     const t = el('div', 't'); const lg = new Image(); lg.src = 'logo.webp'; lg.alt = ''; t.append(el('span', null, '7lwany Store'), lg);
@@ -784,12 +796,20 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     const grid = el('div', 'pcards');
     for (const p of it.items) {
       const pc = el('div', 'pc'), cost = egp(p.usd), gain = Number(p.price) - cost;
-      pc.append(autoCard(p.name_ar, p.title, p.face, p.brand, p.category));
+      pc.append(autoCard(p.name_ar, p.title, p.face, p.brand, p.category, p.image_mode === 'supplier' ? p.sup_image : null));
       const m1 = el('div', 'meta'); const a = el('span'); a.append(el('b', 'num', money(p.price))); a.append(document.createTextNode(' سعرك'));
       const g2 = el('span', 'num', 'تكلفة ' + money(cost) + ' · ' + (gain >= 0 ? 'مكسب ' : 'خسارة ') + money(Math.abs(gain))); if (gain < 0) g2.style.color = 'var(--bad)';
       m1.append(a, g2);
       const m2 = el('div', 'meta'); m2.append(el('span', null, p.title), el('span', 'pill ' + (p.gone || p.stock === 0 ? 'bad' : 'idle'), p.gone ? 'اتشال عند المورّد' : p.stock === 0 ? 'خلصان' : p.stock < 0 ? 'متاح' : 'متاح ' + p.stock));
       const acts = el('div', 'acts');
+      const pic = el('div', 'chips'); pic.setAttribute('role', 'group'); pic.setAttribute('aria-label', 'الصورة');
+      for (const [mode, label] of [['supplier', 'صورة المورّد'], ['auto', 'كارت المتجر']]) {
+        const c = el('button', null, label); c.type = 'button'; c.setAttribute('aria-pressed', String(p.image_mode === mode));
+        if (mode === 'supplier' && !p.sup_image) continue;
+        c.onclick = () => busy(c, async () => { let r; try { r = await rpc('adm_shop_item_image', { p_id: p.id, p_mode: mode }); } catch (e) { return toast('ما اتغيّرش'); } if (!r.ok) return toast(r.msg); go('supplier', f); });
+        pic.append(c);
+      }
+      pc.append(pic);
       acts.append(btn('line sm', 'عدّل', () => editItem(p)), btn('line sm', 'شيله', b => {
         if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟'; return; }
         return busy(b, async () => { try { await rpc('adm_shop_item_remove', { p_id: p.id }); } catch (e) { return toast('ما اتشالش'); } go('supplier', f); });
