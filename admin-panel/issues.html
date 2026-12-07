@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المشاكل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="/vendor/supabase.js"></script>
+<script src="/tt-auth.js"></script>
+<style>
+  :root{--bg:#06110f;--card:rgba(13,32,28,.9);--line:rgba(45,212,191,.18);--line2:rgba(45,212,191,.35);--text:#eafaf6;--muted:#8fb3ab;--teal:#2dd4bf;--gold:#f5c542;--err:#ff6b6b;--ok:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+  h1{font-size:22px;margin:4px 0 16px;display:flex;align-items:center;gap:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  input{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--line2);background:rgba(0,0,0,.35);color:var(--text);font:inherit;font-size:17px;outline:none;direction:ltr;text-align:center}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px 14px;cursor:pointer;background:var(--teal);color:#04201b}
+  button.alt{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line2)}
+  button.warn{background:var(--gold)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted);font-size:14px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line2)}
+  .tag.needs_review{color:var(--gold);border-color:rgba(245,197,66,.5)} .tag.failed{color:var(--err);border-color:rgba(255,107,107,.5)} .tag.done{color:var(--ok)}
+  .err{color:var(--err);direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-word}
+  .ev{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+  .ev summary{cursor:pointer;font-weight:700}
+  img.shot{width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line2);background:#fff}
+  pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:12px;background:rgba(0,0,0,.4);border-radius:10px;padding:10px;max-height:320px;overflow:auto}
+  .ltr{direction:ltr;display:inline-block}
+  a{color:inherit;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔒 لوحة المشاكل — 7lwany Store</h1>
+  <div class="row" style="margin:-6px 0 14px"><a href="/panel"><button class="alt">↩️ لوحة الشحن</button></a><a href="/"><button class="alt">لوحة الإدارة</button></a></div>
+  <div id="app"></div>
+</div>
+<script>
+const sb = TT.sb;
+const ORDER = new URLSearchParams(location.search).get('order');
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (d) => d ? new Date(d).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'medium' }) : '';
+const ST = { needs_review:'محتاج مراجعة', failed:'وقف', done:'اتشحن', cancelled:'اتلغى', paid:'مستني العميل' };
+
+async function load() {
+  $('app').innerHTML = '<p class="muted">بيحمّل…</p>';
+  const { data, error } = await sb.rpc('adm_tt_issues', { p_order: ORDER || null });
+  if (error) { if (TT.denied(error.message)) return TT.out(); $('app').innerHTML = `<div class="card"><p class="err" style="direction:rtl;text-align:right">حصل خطأ: ${esc(error.message)}</p></div>`; return; }
+  const list = data?.orders || [];
+  $('app').innerHTML = (ORDER ? '' : `<p class="muted">آخر ١٤ يوم: الطلبات اللي وقفت أو حصل فيها مشكلة.</p>`) +
+    (list.length ? list.map(card).join('') : '<div class="card">مفيش مشاكل 🎉</div>') +
+    `<div class="row"><button class="alt" onclick="load()">↻ تحديث</button>${ORDER ? '<a href="/issues"><button class="alt">كل المشاكل</button></a>' : ''}</div>`;
+}
+
+function card(o) {
+  const canRetry = ['failed','needs_review','cancelled'].includes(o.status);
+  const canDone = ['failed','needs_review'].includes(o.status);
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>${Number(o.coins).toLocaleString('en')} عملة ${o.tiktok_username ? '— <span class="ltr">' + esc(o.tiktok_username) + '</span>' : ''}</b>
+      <span class="tag ${esc(o.status)}">${ST[o.status] || esc(o.status)}</span>
+    </div>
+    <p class="muted" style="margin:6px 0">طلب <span class="ltr">${esc(o.id.slice(0,8))}</span> · ${fmt(o.created_at)} · ${esc(o.pay_method)}
+      ${o.tiktok_balance != null ? ` · الرصيد قبل: ${o.tiktok_balance}` : ''}${o.balance_after != null ? ` · بعد: ${o.balance_after}` : ''}
+      ${o.charge_attempted_at ? ' · <b style="color:var(--gold)">داس Pay</b>' : ''}</p>
+    ${o.error ? `<div class="err">${esc(o.error)}</div>` : ''}
+    ${(o.debug || []).map((d) => `<details class="ev" ontoggle="openEv(this, ${d.id})"><summary>📸 ${esc(d.label)} — ${fmt(d.at)}</summary>
+        <div id="ev${d.id}" class="muted">بيحمّل الصورة…</div></details>`).join('')}
+    <div class="row" style="margin-top:12px">
+      ${canRetry ? `<button onclick="act(this,'${o.id}','retry')">🔁 خلّي اللينك يشتغل تاني</button>` : ''}
+      ${canDone ? `<button class="warn" onclick="act(this,'${o.id}','done')">✅ العملات وصلت — علّمه اتشحن</button>` : ''}
+    </div></div>`;
+}
+
+async function openEv(el, id) {
+  if (!el.open || el.dataset.loaded) return;
+  el.dataset.loaded = 1;
+  const { data } = await sb.rpc('adm_tt_issue', { p_id: id });
+  const box = $('ev' + id);
+  if (!data) { box.textContent = 'مش متاح'; return; }
+  const urls = (data.url || '').split('\n');
+  const safe = (s) => /^(data:image\/|https:\/\/[a-z0-9-]+\.supabase\.co\/)/i.test(String(s || ''));
+  box.innerHTML = (data.error ? `<div class="err">${esc(data.error)}</div>` : '') +
+    (data.images || []).filter(safe).map((src, i) => `<p class="muted ltr" style="margin:10px 0 0">${esc(urls[i] || '')}</p><img class="shot" src="${esc(src)}">`).join('') +
+    (data.log ? `<details style="margin-top:8px"><summary>📜 اللوج</summary><pre>${esc(data.log)}</pre></details>` : '');
+}
+
+// two taps to confirm (no browser popups)
+async function act(btn, id, action) {
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.dataset.txt = btn.textContent; btn.textContent = 'متأكد؟ دوس تاني'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = btn.dataset.txt; } }, 4000); return; }
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('adm_tt_action', { p_order: id, p_action: action });
+  btn.textContent = error || !data?.ok ? '❌ ما اتعملش' : '✅ تم';
+  setTimeout(load, 900);
+}
+
+TT.ready.then(load);
+</script>
+</body>
+</html>

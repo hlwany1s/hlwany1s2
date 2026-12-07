@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#06110f">
+<title>المحافظ | 7lwany</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="/vendor/supabase.js"></script>
+<script src="/tt-auth.js"></script>
+<style>
+  :root{--bg:#06110f;--card:rgba(13,32,28,.88);--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);--text:#eafaf6;--muted:#8fb3ab;
+    --teal:#2dd4bf;--green:#22c55e;--gold:#f5c542;--err:#ff6b6b;--warn:#f59e0b;--vf:#e60000;--or:#ff7900;--ip:#7c3aed}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{min-height:100vh;color:var(--text);font-family:Cairo,system-ui,sans-serif;background:
+    radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.14),transparent 60%),var(--bg)}
+  .wrap{max-width:980px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 60px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+  .top h1{margin:0;font-size:22px;font-weight:900}
+  .top .muted{font-size:12.5px}
+  .tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+  .tabs button{flex:1;min-width:max-content;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:inherit;font-weight:800;font-size:14.5px}
+  .tabs button.on{color:#04201b;background:#fff;border-color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat .l{color:var(--muted);font-size:12.5px;font-weight:700}
+  .stat .v{font-size:22px;font-weight:900;direction:ltr;text-align:right;margin-top:2px}
+  .stat.bad .v{color:var(--err)} .stat.good .v{color:var(--green)}
+  .muted{color:var(--muted);font-size:13.5px} .err{color:var(--err)} .ok{color:var(--green)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  input,select{width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--line2);background:rgba(0,0,0,.35);color:var(--text);font:inherit;font-size:15.5px;outline:none}
+  input:focus,select:focus{border-color:#fff}
+  label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin:8px 0 4px}
+  button.b{border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-weight:800;padding:8px 12px;border-radius:11px;font-size:13.5px;cursor:pointer}
+  button.b.pri{background:#fff;color:#04201b;border-color:#fff}
+  button.b.red{color:#ffb4b4;border-color:rgba(255,107,107,.4)}
+  button.main{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:13px;font:inherit;font-weight:900;font-size:16.5px;color:#04201b;background:#fff}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row>.grow{flex:1;min-width:140px}
+  .w{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(0,0,0,.18)}
+  .w.off{opacity:.55}
+  .w .h{display:flex;align-items:center;gap:10px}
+  .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex:none}
+  .ic.vodafone{background:var(--vf)} .ic.orange{background:var(--or)} .ic.instapay{background:var(--ip)}
+  .w .name{font-weight:900;font-size:16.5px}
+  .w .bal{margin-inline-start:auto;text-align:left}
+  .w .bal b{font-size:18px;display:block;direction:ltr}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px}
+  .bar .t{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  .bar .t b{color:var(--text);direction:ltr}
+  .bar .tr{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar .tr i{display:block;height:100%;border-radius:8px;background:var(--green)}
+  .bar.warn .tr i{background:var(--warn)} .bar.full .tr i{background:var(--err)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chips button{padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-weight:800;font-size:13px}
+  .chips button.on{background:#fff;color:#04201b;border-color:#fff}
+  .m{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+  .m:first-child{border-top:0}
+  .m .amt{font-weight:900;font-size:17px;min-width:90px;direction:ltr;text-align:right}
+  .m .amt.in{color:var(--green)} .m .amt.out{color:var(--err)}
+  .m .body{flex:1;min-width:0}
+  .m .body div{overflow-wrap:anywhere}
+  .st{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);margin-inline-start:4px}
+  .st.order{color:var(--green);border-color:rgba(34,197,94,.45)} .st.free{color:var(--muted)} .st.sus{color:var(--err);border-color:rgba(255,107,107,.5)} .st.ign{color:var(--muted);text-decoration:line-through}
+  details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:4px}
+  details pre{white-space:pre-wrap;font:inherit;font-size:12.5px;background:rgba(0,0,0,.3);border-radius:10px;padding:8px;margin:6px 0 0;color:var(--muted)}
+  .dev{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+  .dev:first-child{border-top:0}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 10px rgba(34,197,94,.6)}
+  .dot.late{background:var(--warn);box-shadow:none} .dot.dead{background:var(--err);box-shadow:none}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet .in{width:100%;max-width:520px;background:#0b1a17;border:1px solid var(--line2);border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+  .hide{display:none}
+  .st.rcv{color:#04201b;background:var(--gold, #f5c542);border-color:transparent}
+  .w.line{cursor:pointer;transition:border-color .2s,background .2s}
+  .w.line:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.04)}
+  .w .arr{color:var(--muted);font-size:22px;margin-inline-start:4px}
+  .mini{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 5px}
+  .mini b{color:var(--text);direction:ltr;display:inline-block}
+  .devh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .devh b{font-size:16px}
+  @media (max-width:560px){.bars{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>💰 المحافظ</h1><div class="muted" id="upd">…</div></div>
+    <div class="row"><span id="bell"></span><a href="/panel" style="text-decoration:none"><button class="b">↩️ اللوحة</button></a></div></div>
+  <div id="app"></div>
+</div>
+<script>
+const sb = TT.sb;
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => Number(n || 0).toLocaleString('en', { maximumFractionDigits: 2 });
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+const PROV = { vodafone: ['VF', 'فودافون كاش'], orange: ['OR', 'أورنج كاش'], instapay: ['IP', 'إنستاباي'] };
+let PASS = 'staff';                    // signed in through the admin panel (checked by tt-auth.js)
+let tab = store.get('w_tab') || 'wallets';
+let data = null;                       // overview
+let f = { wkey: '', status: 'all', dir: 'in', q: '', page: 0 };
+const PAGE = 100;
+
+function ago(d) {
+  if (!d) return '—';
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 60) return 'دلوقتي';
+  if (s < 3600) return `من ${Math.round(s / 60)} د`;
+  if (s < 86400) return `من ${Math.round(s / 3600)} س`;
+  return `من ${Math.round(s / 86400)} يوم`;
+}
+const when = (d) => new Date(d).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const wname = (w) => w.label || w.number || (w.provider === 'orange' ? `أورنج (${w.device || '?'} شريحة ${w.sim || '?'})` : w.provider === 'instapay' ? `إنستاباي (${w.device || '?'})` : w.wkey);
+const wByKey = (k) => (data?.wallets || []).find((w) => w.wkey === k);
+
+// ---------- sign-in: the admin panel's own ----------
+function loginView(msg = '') {
+  if (TT.denied(msg)) return TT.out();
+  $('app').innerHTML = `<div class="card"><p class="err" style="margin:0">${esc(msg)}</p><button class="main" onclick="load(true)">جرّب تاني</button></div>`;
+}
+
+// ---------- data ----------
+async function load(first) {
+  if (!PASS) return loginView();
+  const { data: d, error } = await sb.rpc('adm_tt_wallets');
+  if (error) return loginView(error.message);
+  if (!d) return loginView();
+  const prevLast = data ? data.last_in_id : null;
+  data = d;
+  if (prevLast != null && d.last_in_id > prevLast) notifyNew(prevLast);
+  $('upd').textContent = 'اتحدّث ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  if (tab === 'line' && lineKey) f.wkey = lineKey;
+  if (!$('view')) render(); else if (tab === 'wallets') walletsView(); else if (tab === 'phones') phonesView();
+  else if (tab === 'line') { lineHead(); if (!first) loadMoney(); }
+  if ((tab === 'money' || tab === 'line') && first) loadMoney();
+}
+setInterval(() => { if (data && !document.hidden && !$('sheet')) load(false); }, 8000);
+
+function render() {
+  const w = data.wallets || [];
+  const inToday = w.reduce((s, x) => s + Number(x.in_today || 0), 0);
+  const outToday = w.reduce((s, x) => s + Number(x.out_today || 0), 0);
+  $('app').innerHTML = `
+    <div class="grid">
+      <div class="stat good"><div class="l">استلمنا النهارده</div><div class="v">${fmt(inToday)}</div></div>
+      <div class="stat"><div class="l">اتربط بطلبات</div><div class="v">${fmt(data.matched_today)}</div></div>
+      <div class="stat"><div class="l">مش لطلب</div><div class="v">${fmt(data.unmatched_today)}</div></div>
+      <div class="stat ${data.suspicious ? 'bad' : ''}" onclick="go('money');setStatus('review')" style="cursor:pointer"><div class="l">محتاج مراجعة</div><div class="v">${data.suspicious}</div></div>
+      <div class="stat"><div class="l">طلع النهارده</div><div class="v">${fmt(outToday)}</div></div>
+    </div>
+    <div class="tabs">
+      <button class="${tab === 'wallets' || tab === 'line' ? 'on' : ''}" onclick="go('wallets')">📱 الخطوط (${w.filter((x) => x.active).length})</button>
+      <button class="${tab === 'money' ? 'on' : ''}" onclick="go('money')">💸 الفلوس</button>
+      <button class="${tab === 'phones' ? 'on' : ''}" onclick="go('phones')">📡 الموبايلات (${(data.devices || []).length})</button>
+    </div>
+    <div id="view"></div>`;
+  $('bell').innerHTML = bellBtn();
+  if (tab === 'wallets') walletsView(); else if (tab === 'line') lineView(); else if (tab === 'money') moneyView(); else phonesView();
+}
+function go(t) {
+  if (t === 'money' && tab !== 'money') f = { wkey: '', status: 'all', dir: 'in', q: '', page: 0 };
+  tab = t; store.set('w_tab', t); render();
+}
+
+// ---------- numbers ----------
+function bar(label, used, limit, alertPct) {
+  const p = limit > 0 ? Math.min(100, used / limit * 100) : 0;
+  const cls = p >= 100 ? 'full' : p >= alertPct ? 'warn' : '';
+  return `<div class="bar ${cls}"><div class="t"><span>${label}</span><span><b>${fmt(used)}</b> / ${fmt(limit)} · فاضل <b>${fmt(Math.max(0, limit - used))}</b></span></div>
+    <div class="tr"><i style="width:${p}%"></i></div></div>`;
+}
+function lineCard(w) {
+  const [ab, pname] = PROV[w.provider] || ['?', w.provider];
+  const needNum = !w.number && w.provider !== 'vodafone';
+  const pIn = w.daily_limit > 0 ? Math.min(100, w.in_today / w.daily_limit * 100) : 0;
+  return `<div class="w line ${w.active ? '' : 'off'}" onclick="openLine('${esc(w.wkey)}')">
+    <div class="h"><div class="ic ${esc(w.provider)}">${ab}</div>
+      <div style="min-width:0"><div class="name"><span class="${/^[\d+]+$/.test(wname(w)) ? 'ltr' : ''}">${esc(wname(w))}</span>${w.label && w.number ? ` <span class="muted ltr">${esc(w.number)}</span>` : ''}${w.active ? '' : ' <span class="st">متوقف</span>'}${isRcv(w) ? ' <span class="st rcv">⭐ رقم الاستلام</span>' : ''}</div>
+        <div class="muted">${pname}${w.sim ? ' · شريحة ' + esc(w.sim) : ''} · آخر رسالة ${ago(w.last_at || w.last_msg_at)}</div></div>
+      <div class="bal">${w.balance != null ? `<span class="muted">الرصيد</span><b>${fmt(w.balance)}</b>` : ''}</div><span class="arr">‹</span></div>
+    ${needNum ? `<div class="err" style="margin-top:8px;font-size:13.5px">⚠️ اكتب رقم الشريحة دي — افتحها ودوس «تعديل»</div>` : ''}
+    <div class="mini"><span>النهارده <b>+${fmt(w.in_today)}</b>${Number(w.out_today) ? ` · <b class="err">−${fmt(w.out_today)}</b>` : ''} · ${w.n_today || 0} تحويل</span>
+      <span>فاضل من ليميت اليوم <b>${fmt(Math.max(0, w.daily_limit - w.in_today))}</b></span></div>
+    <div class="bar ${pIn >= 100 ? 'full' : pIn >= w.alert_pct ? 'warn' : ''}"><div class="tr"><i style="width:${pIn}%"></i></div></div></div>`;
+}
+function walletsView() {
+  const ws = data.wallets || [], ds = data.devices || [];
+  const devs = [...new Set([...ds.map((d) => d.device), ...ws.map((w) => w.device || '?')])].filter((d) => ws.some((w) => (w.device || '?') === d));
+  const add = `<button class="b pri" style="width:100%;margin-bottom:10px" onclick="addWallet()">➕ ضيف خط (رقم كاش)</button>`;
+  $('view').innerHTML = add + (ws.length ? devs.map((dn) => {
+    const d = ds.find((x) => x.device === dn) || {};
+    const s = d.last_seen ? (Date.now() - new Date(d.last_seen)) / 1000 : 1e9;
+    const lines = ws.filter((w) => (w.device || '?') === dn);
+    return `<div class="card"><div class="devh"><span class="dot ${s < 6 * 3600 ? '' : s < 24 * 3600 ? 'late' : 'dead'}"></span>
+        <b>📱 ${dn === '?' ? 'من غير موبايل لسه' : esc(dn)}</b><span class="muted">${d.battery != null ? `🔋 ${d.battery}% · ` : ''}آخر حاجة ${ago(d.last_seen)} · ${lines.length} ${lines.length === 1 ? 'خط' : 'خطوط'}</span></div>
+      ${lines.map(lineCard).join('')}</div>`;
+  }).join('') + `<p class="muted" style="margin:6px 4px 0">دوس على أي خط تشوف كل رسايله. أي خط يستلم أول تحويل بيتضاف لوحده تحت الموبايل بتاعه.</p>`
+  : '<div class="card"><p class="muted">لسه مفيش خطوط — ضيف خط، أو أول تحويل يوصل على أي شريحة بيضيفه لوحده.</p></div>');
+}
+// the number customers are sent to right now (set here or from the panel)
+const isRcv = (w) => !!(w.number && data.receive && data.receive.number === w.number && w.provider === (data.receive.provider || 'vodafone'));
+async function setReceive(id, b) {
+  const w = data.wallets.find((x) => x.id === id); if (!w) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `متأكد؟ اللينكات الجديدة هتروح على ${w.number}`; return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data: r } = await sb.rpc('adm_tt_set_vf', { p_number: w.number, p_provider: w.provider });
+  if (!r?.ok) { b.disabled = false; b.textContent = '❌ ما اتغيرش'; return; }
+  toast(`⭐ رقم الاستلام بقى ${w.number}`, ''); load(false);
+}
+// add a wallet number by hand (Orange SMS don't carry our number → tell us which phone + SIM it's on)
+let addProv = 'orange';
+function addWallet() {
+  const devs = (data.devices || []).map((d) => d.device);
+  const el = document.createElement('div'); el.className = 'sheet'; el.id = 'sheet';
+  el.onclick = (e) => { if (e.target === el) el.remove(); };
+  el.innerHTML = `<div class="in"><p style="margin:0 0 6px;font-weight:900;font-size:17px">➕ خط جديد</p>
+    <label>نوع المحفظة</label>
+    <div class="chips" id="a_prov">${[['vodafone', '🔴 فودافون كاش'], ['orange', '🟠 أورنج كاش']].map(([k, l]) =>
+      `<button class="${addProv === k ? 'on' : ''}" onclick="addProv='${k}';[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x===this));$('a_simrow').classList.toggle('hide',addProv!=='orange')">${l}</button>`).join('')}</div>
+    <label>الرقم</label><input id="a_number" inputmode="tel" class="ltr" style="text-align:center" placeholder="01xxxxxxxxx">
+    <label>اسم مختصر (اختياري)</label><input id="a_label" placeholder="مثلاً: أورنج محمد">
+    <label>الشريحة دي في أنهي موبايل؟</label>
+    <select id="a_dev" style="width:100%;padding:11px;border-radius:12px;background:rgba(0,0,0,.35);color:inherit;border:1.5px solid var(--line2);font:inherit">
+      ${devs.map((d) => `<option value="${esc(d)}">📱 ${esc(d)}</option>`).join('')}<option value="">لسه مش متركبة</option></select>
+    <div id="a_simrow" class="${addProv === 'orange' ? '' : 'hide'}"><label>في أنهي مكان شريحة؟</label>
+      <div class="chips" id="a_sim">${[['1', 'شريحة 1'], ['2', 'شريحة 2'], ['', 'مش عارف']].map(([k, l], i) =>
+        `<button data-v="${k}" class="${i === 2 ? 'on' : ''}" onclick="[...this.parentNode.children].forEach(x=>x.classList.toggle('on',x===this))">${l}</button>`).join('')}</div>
+      <p class="muted" style="margin:4px 0 0;font-size:12.5px">رسايل أورنج مش مكتوب فيها رقمنا — فبنعرفها من الموبايل ومكان الشريحة. لو في الموبايل خط أورنج واحد بس، «مش عارف» كفاية.</p></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="a_rcv" type="checkbox" style="width:auto"> ⭐ خلّيه رقم الاستلام (الزباين يحوّلوا عليه من دلوقتي)</label>
+    <div class="row" style="margin-top:14px"><button class="b pri grow" onclick="saveAdd(this)">💾 ضيف</button><button class="b" onclick="$('sheet').remove()">إلغاء</button></div>
+    <p class="err" id="a_msg"></p></div>`;
+  document.body.appendChild(el);
+}
+async function saveAdd(b) {
+  const sim = (document.querySelector('#a_sim button.on') || {}).dataset?.v || '';
+  const num = $('a_number').value;
+  b.disabled = true; b.textContent = '⏳';
+  const { data: r } = await sb.rpc('adm_tt_wallet_add', { p_provider: addProv, p_number: num,
+    p_label: $('a_label').value || null, p_device: $('a_dev').value || null, p_sim: addProv === 'orange' ? sim || null : null });
+  if (!r?.ok) { b.disabled = false; b.textContent = '💾 ضيف';
+    $('a_msg').textContent = r?.error === 'bad_number' ? 'الرقم مش صحيح (11 رقم يبدأ بـ 01)' : r?.error === 'exists' ? 'الرقم ده موجود في خط تاني — افتحه وعدّله' : 'ما اتضافش'; return; }
+  if ($('a_rcv').checked) await sb.rpc('adm_tt_set_vf', { p_number: num, p_provider: addProv });
+  $('sheet').remove(); toast('✅ الخط اتضاف', ''); load(false);
+}
+// ---------- one line: its numbers + all its messages ----------
+let lineKey = store.get('w_line') || '';
+function openLine(k) { lineKey = k; store.set('w_line', k); f = { wkey: k, status: 'all', dir: 'all', q: '', page: 0 }; go('line'); scrollTo(0, 0); }
+function lineHead() {
+  const w = wByKey(lineKey); const el = $('lhead'); if (!el) return;
+  if (!w) { el.innerHTML = '<p class="muted">الخط ده مش موجود</p>'; return; }
+  const [ab, pname] = PROV[w.provider] || ['?', w.provider];
+  el.innerHTML = `<div class="w" style="border:0;background:none;padding:0;margin:0"><div class="h"><div class="ic ${esc(w.provider)}">${ab}</div>
+      <div><div class="name" style="font-size:19px"><span class="${/^[\d+]+$/.test(wname(w)) ? 'ltr' : ''}">${esc(wname(w))}</span>${w.label && w.number ? ` <span class="muted ltr">${esc(w.number)}</span>` : ''}</div>
+        <div class="muted">${pname} · 📱 ${esc(w.device || '?')}${w.sim ? ' · شريحة ' + esc(w.sim) : ''} · آخر رسالة ${ago(w.last_at || w.last_msg_at)}</div></div>
+      <div class="bal">${w.balance != null ? `<span class="muted">الرصيد</span><b>${fmt(w.balance)}</b>` : ''}</div></div>
+    <div class="bars">
+      ${bar('استلم النهارده', w.in_today, w.daily_limit, w.alert_pct)}
+      ${bar('بعت النهارده', w.out_today, w.daily_limit, w.alert_pct)}
+      ${bar('استلم الشهر ده', w.in_month, w.monthly_limit, w.alert_pct)}
+      ${bar('بعت الشهر ده', w.out_month, w.monthly_limit, w.alert_pct)}
+    </div>
+    <div class="row" style="margin-top:10px"><button class="b" onclick="editWallet(${w.id})">✏️ تعديل</button>
+      ${isRcv(w) ? '<span class="st rcv" style="align-self:center">⭐ ده رقم الاستلام دلوقتي</span>'
+        : w.number && w.provider !== 'instapay' ? `<button class="b" onclick="setReceive(${w.id}, this)">⭐ خلّيه رقم الاستلام</button>` : ''}</div></div>`;
+}
+function lineView() {
+  $('view').innerHTML = `<button class="b" style="margin-bottom:10px" onclick="go('wallets')">→ كل الخطوط</button>
+    <div class="card" id="lhead"></div><div id="mv"></div>`;
+  lineHead(); f.wkey = lineKey; moneyView(true);
+}
+function editWallet(id) {
+  const w = data.wallets.find((x) => x.id === id); if (!w) return;
+  const el = document.createElement('div'); el.className = 'sheet'; el.id = 'sheet';
+  el.onclick = (e) => { if (e.target === el) el.remove(); };
+  el.innerHTML = `<div class="in"><p style="margin:0 0 6px;font-weight:900;font-size:17px">${esc(wname(w))}</p>
+    <label>اسم مختصر</label><input id="e_label" value="${esc(w.label || '')}" placeholder="مثلاً: شريحة محمد">
+    <label>رقم الموبايل اللي الزباين بيحوّلوا عليه</label><input id="e_number" inputmode="tel" class="ltr" style="text-align:center" value="${esc(w.number || '')}" placeholder="01xxxxxxxxx" ${w.provider === 'vodafone' ? 'disabled' : ''}>
+    <div class="row"><div class="grow"><label>ليميت اليوم</label><input id="e_daily" inputmode="numeric" value="${Number(w.daily_limit)}"></div>
+      <div class="grow"><label>ليميت الشهر</label><input id="e_monthly" inputmode="numeric" value="${Number(w.monthly_limit)}"></div></div>
+    <div class="row"><div class="grow"><label>نبّهني عند (٪ من الليميت)</label><input id="e_alert" inputmode="numeric" value="${w.alert_pct}"></div>
+      <div class="grow"><label>الترتيب</label><input id="e_sort" inputmode="numeric" value="${w.sort}"></div></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input id="e_active" type="checkbox" style="width:auto" ${w.active ? 'checked' : ''}> شغال (يستقبل)</label>
+    <div class="row" style="margin-top:14px"><button class="b pri grow" onclick="saveWallet(${w.id}, this)">💾 حفظ</button><button class="b" onclick="$('sheet').remove()">إلغاء</button></div>
+    <p class="err" id="e_msg"></p></div>`;
+  document.body.appendChild(el);
+}
+async function saveWallet(id, b) {
+  const num = (v) => Number(String(v).replace(/[^\d.]/g, ''));
+  const body = { label: $('e_label').value, daily_limit: num($('e_daily').value), monthly_limit: num($('e_monthly').value),
+    alert_pct: num($('e_alert').value) || 90, sort: num($('e_sort').value) || 100, active: $('e_active').checked };
+  if (!$('e_number').disabled) body.number = $('e_number').value;
+  b.disabled = true; b.textContent = '⏳';
+  const { data: r } = await sb.rpc('adm_tt_wallet_save', { p_id: id, p_data: body });
+  if (!r?.ok) { b.disabled = false; b.textContent = '💾 حفظ'; $('e_msg').textContent = r?.error === 'bad_number' ? 'الرقم مش صحيح' : 'ما اتحفظش'; return; }
+  $('sheet').remove(); load(false);
+}
+function statement(wkey) { openLine(wkey); }
+
+// ---------- money ----------
+function setStatus(s) { f.status = s; f.page = 0; moneyView(); }
+function moneyView(inLine) {
+  const ws = data.wallets || [];
+  inLine = inLine === true || tab === 'line';
+  ($('mv') || $('view')).innerHTML = `<div class="card">
+    <div class="row">${inLine ? '' : `<div class="grow"><select id="f_w" onchange="f.wkey=this.value;f.page=0;loadMoney()"><option value="">كل الأرقام</option>
+      ${ws.map((w) => `<option value="${esc(w.wkey)}" ${f.wkey === w.wkey ? 'selected' : ''}>${esc((PROV[w.provider] || ['', ''])[1] + ' · ' + wname(w))}</option>`).join('')}</select></div>`}
+      <div class="grow"><input id="f_q" placeholder="🔍 رقم، اسم، يوزر، رقم عملية، مبلغ" value="${esc(f.q)}"></div></div>
+    <div class="chips">
+      ${[['all', 'الكل'], ['order', 'اتربط بطلب'], ['no_order', 'مش لطلب'], ['review', '⚠️ محتاج مراجعة']].map(([k, l]) => `<button class="${f.status === k ? 'on' : ''}" onclick="setStatus('${k}')">${l}</button>`).join('')}
+      <span style="width:8px"></span>
+      ${[['in', '⬇️ وارد'], ['out', '⬆️ صادر'], ['all', 'الاتجاهين']].map(([k, l]) => `<button class="${f.dir === k ? 'on' : ''}" onclick="f.dir='${k}';f.page=0;moneyView()">${l}</button>`).join('')}
+    </div>
+    <div class="row" style="justify-content:space-between"><div class="muted" id="m_sum">…</div><button class="b" onclick="exportCsv(this)">⬇️ تصدير Excel</button></div>
+    <div id="m_list" style="margin-top:6px"><p class="muted">⏳</p></div>
+    <div class="row" id="m_pager" style="justify-content:center;margin-top:8px"></div></div>`;
+  let tm; $('f_q').addEventListener('input', (e) => { clearTimeout(tm); tm = setTimeout(() => { f.q = e.target.value; f.page = 0; loadMoney(); }, 350); });
+  loadMoney();
+}
+async function fetchMoney(limit, offset) {
+  const { data: r } = await sb.rpc('adm_tt_wallet_msgs', { p_wkey: f.wkey || null, p_status: f.status,
+    p_q: f.q || null, p_dir: f.dir, p_limit: limit, p_offset: offset });
+  return r;
+}
+function fromOf(m) {
+  if (m.provider === 'instapay') return `<span class="ltr">${esc(m.other_name || '?')}</span>`;
+  return `${m.other_phone ? `<span class="ltr">${esc(m.other_phone)}</span>` : ''}${m.other_name ? ` · ${esc(m.other_name)}` : ''}` || '—';
+}
+async function loadMoney() {
+  const r = await fetchMoney(PAGE, f.page * PAGE);
+  if (!r || !$('m_list')) return;
+  $('m_sum').innerHTML = `${fmt(r.total)} عملية · وارد <b class="ok ltr">${fmt(r.sum_in)}</b> · صادر <b class="err ltr">${fmt(r.sum_out)}</b>`;
+  $('m_list').innerHTML = r.rows.length ? r.rows.map((m) => {
+    const w = wByKey(m.wallet);
+    const status = m.kind === 'out' ? '' : m.order_id ? `<span class="st order">طلب #${m.order_no}</span> ${ordState(m)}`
+      : m.chain_ok === false && !m.review ? `<span class="st sus">⚠️ الرصيد مش مظبوط</span>`
+      : m.review === 'ignored' ? `<span class="st ign">اتجاهل</span>` : `<span class="st free">مش لطلب</span>`;
+    return `<div class="m"><div class="amt ${m.kind}">${m.kind === 'in' ? '+' : '−'}${fmt(m.amount)}</div>
+      <div class="body"><div>${m.kind === 'in' ? 'من' : 'لـ'} ${fromOf(m)} ${status}</div>
+        <div class="muted">${when(m.txn_time || m.received_at)} · على ${esc(w ? wname(w) : (m.wallet || '?'))}${m.balance != null ? ` · رصيد <span class="ltr">${fmt(m.balance)}</span>` : ''}${m.txn_id ? ` · <span class="ltr">${esc(m.txn_id)}</span>` : ''}</div>
+        ${m.chain_ok === false && !m.review ? `<div class="err" style="font-size:12.5px">${esc(m.chain_note || '')}</div>
+          <div class="row" style="margin-top:6px"><button class="b" onclick="review(${m.id},'accepted',this)">✅ الفلوس وصلت فعلاً</button><button class="b red" onclick="review(${m.id},'ignored',this)">🚫 تجاهل</button></div>` : ''}
+        ${m.order_id && m.order_token ? `<div class="row" style="margin-top:6px"><button class="b" onclick="copyLink('${m.order_id}','${esc(m.order_token)}',this)">🔗 نسخ لينك الطلب</button></div>` : ''}
+        ${m.kind === 'in' && !m.order_id && m.review !== 'ignored' ? `<div class="row" style="margin-top:6px"><button class="b" onclick="linkSheet(${m.id}, ${Number(m.amount)}, '${esc(m.other_phone || m.other_name || '')}')">🧾 اربطه بطلب</button></div>` : ''}
+        <details><summary>نص الرسالة</summary><pre>${esc(m.raw)}</pre></details></div></div>`;
+  }).join('') : '<p class="muted" style="text-align:center">مفيش عمليات</p>';
+  const pages = Math.ceil(r.total / PAGE);
+  $('m_pager').innerHTML = pages > 1 ? `<button class="b" ${f.page ? '' : 'disabled'} onclick="f.page--;loadMoney()">السابق</button>
+    <span class="muted">${f.page + 1} / ${pages}</span><button class="b" ${f.page + 1 < pages ? '' : 'disabled'} onclick="f.page++;loadMoney()">التالي</button>` : '';
+}
+const OST = { done: ['✅ اتشحن', 'order'], recharging: ['⚡ بيشحن دلوقتي', 'free'], needs_review: ['⚠️ محتاج مراجعة', 'sus'], failed: ['⚠️ وقف', 'sus'],
+  cancelled: ['اتلغى', 'ign'] };
+function ordState(m) {
+  if (m.order_closed && m.order_status !== 'done') return '<span class="st ign">🔒 مقفول</span>';
+  const [l, c] = OST[m.order_status] || ['⏳ لسه ما اتشحنش', 'free'];
+  return `<span class="st ${c}">${l}</span>`;
+}
+function copyLink(id, token, b) {
+  const t = TT.customerLink(id, token);
+  const done = () => { const o = b.textContent; b.textContent = '✅ اتنسخ'; setTimeout(() => (b.textContent = o), 1400); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => {}); else done();
+}
+// ---------- link a transfer to a waiting order by hand ----------
+async function linkSheet(msgId, amount, who) {
+  const el = document.createElement('div'); el.className = 'sheet'; el.id = 'sheet';
+  el.onclick = (e) => { if (e.target === el) el.remove(); };
+  el.innerHTML = `<div class="in"><p style="margin:0 0 4px;font-weight:900;font-size:17px">اربط تحويل <span class="ltr">${fmt(amount)}</span> ج بطلب</p>
+    <p class="muted" style="margin:0 0 10px">من <span class="ltr">${esc(who)}</span> — اختار الطلب اللي الفلوس دي بتاعته</p><div id="lk_list"><p class="muted">⏳</p></div>
+    <button class="b" style="margin-top:10px" onclick="$('sheet').remove()">إلغاء</button></div>`;
+  document.body.appendChild(el);
+  const { data: os } = await sb.rpc('adm_tt_waiting_orders');
+  const list = (Array.isArray(os) ? os : []).sort((a, b) => Math.abs(a.price_egp - amount) - Math.abs(b.price_egp - amount));
+  $('lk_list').innerHTML = list.length ? list.map((o) => {
+    const same = Number(o.price_egp) === amount;
+    const coins = same ? o.coins : Math.floor(o.coins * amount / o.price_egp);
+    return `<div class="w" style="margin-bottom:8px"><div class="row" style="justify-content:space-between">
+        <div><b>طلب #${o.no}</b> · ${fmt(o.coins)} عملة بـ <b class="ltr">${fmt(o.price_egp)}</b> ج ${same ? '<span class="st order">نفس المبلغ</span>' : amount < o.price_egp ? `<span class="st sus">أقل — هيتشحن ${fmt(coins)} عملة بس</span>` : `<span class="st sus">أكتر من المطلوب — هيتشحن ${fmt(coins)} عملة</span>`}
+          <div class="muted">${o.pay_ipa ? `إنستاباي <span class="ltr">${esc(o.pay_ipa)}</span>` : o.pay_phone ? `من <span class="ltr">${esc(o.pay_phone)}</span>` : 'الزبون لسه ما كتبش بياناته'} · ${o.status === 'needs_review' ? '⚠️ في المراجعة' : '⏳ مستني'} · ${ago(o.created_at)}</div></div>
+        <button class="b pri" onclick="doLink(${msgId}, '${o.id}', this)">اربط</button></div></div>`;
+  }).join('') : '<p class="muted">مفيش طلبات مستنية دفع دلوقتي.</p>';
+}
+async function doLink(msgId, orderId, b) {
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط تاني'; return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data: r } = await sb.rpc('adm_tt_link_msg', { p_msg: msgId, p_order: orderId });
+  if (!r?.ok) {
+    b.disabled = false; b.dataset.sure = ''; b.textContent = 'اربط';
+    alertBox(r?.error === 'too_little' ? 'المبلغ قليل — أقل من 30 عملة' : r?.error === 'already_linked' ? 'التحويل ده اتربط بطلب قبل كده' : r?.error === 'order_not_waiting' ? 'الطلب ده اتدفع أو اتقفل' : 'ما اتربطش');
+    return;
+  }
+  const link = TT.customerLink(r.id, r.token);
+  $('sheet').querySelector('.in').innerHTML = `<p style="margin:0 0 6px;font-weight:900;font-size:18px;color:var(--green)">✅ طلب #${r.no} بقى مدفوع</p>
+    <p class="muted" style="margin:0 0 10px">هيتشحن ${fmt(r.coins)} عملة. قول للزبون يفتح نفس اللينك تاني ويكمّل.</p>
+    <div class="row"><button class="b pri" onclick="navigator.clipboard?.writeText('${link}');this.textContent='✅ اتنسخ'">🔗 نسخ لينك الطلب</button>
+      <button class="b" onclick="$('sheet').remove()">تمام</button></div>`;
+  load(false); loadMoney();
+}
+function alertBox(t) { toast('⚠️ ' + t, ''); }
+async function review(id, action, b) {
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = action === 'accepted' ? 'متأكد إنها وصلت؟ اضغط تاني' : 'متأكد؟ اضغط تاني'; return; }
+  b.disabled = true;
+  await sb.rpc('adm_tt_msg_review', { p_id: id, p_action: action });
+  load(false); loadMoney();
+}
+async function exportCsv(b) {
+  b.disabled = true; b.textContent = '⏳';
+  const r = await fetchMoney(1000, 0);
+  b.disabled = false; b.textContent = '⬇️ تصدير Excel';
+  if (!r?.rows) return;
+  const head = ['الوقت', 'الاتجاه', 'المبلغ', 'المصاريف', 'من/إلى رقم', 'الاسم/اليوزر', 'المحفظة', 'الرصيد بعد', 'رقم العملية', 'الطلب', 'الحالة'];
+  const rows = r.rows.map((m) => [new Date(m.txn_time || m.received_at).toLocaleString('en-GB'), m.kind === 'in' ? 'وارد' : 'صادر', m.amount, m.fee || '',
+    m.other_phone || '', m.other_name || '', (wByKey(m.wallet) && wname(wByKey(m.wallet))) || m.wallet || '', m.balance ?? '', m.txn_id || '', m.order_no || '',
+    m.order_id ? 'طلب' : m.chain_ok === false && !m.review ? 'مراجعة' : m.review || 'مش لطلب']);
+  const csv = '﻿' + [head, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `wallets-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+
+// ---------- new transfer → desktop notification + banner ----------
+async function notifyNew(afterId) {
+  const { data: r } = await sb.rpc('adm_tt_wallet_msgs', { p_dir: 'in', p_limit: 10, p_offset: 0 });
+  for (const m of (r?.rows || []).filter((x) => x.id > afterId).reverse()) {
+    const w = wByKey(m.wallet);
+    const title = `${m.chain_ok === false ? '⚠️' : '💰'} استلمت ${fmt(m.amount)} ج`;
+    const body = `من ${m.other_phone || m.other_name || '?'} على ${w ? wname(w) : (m.wallet || '?')}${m.order_no ? ' · طلب #' + m.order_no : ''}`;
+    try { if (window.Notification && Notification.permission === 'granted') new Notification(title, { body, tag: 'vf-in-' + m.id }); } catch {}
+    toast(title, body);
+  }
+  if ((tab === 'money' || tab === 'line') && $('m_list')) loadMoney();
+}
+function toast(t, b) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;background:#0b1a17;border:1px solid var(--green);border-radius:14px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);min-width:260px;max-width:92vw;text-align:center';
+  el.innerHTML = `<b style="color:var(--green);font-size:16px">${esc(t)}</b><div class="muted">${esc(b)}</div>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 8000);
+}
+function bellBtn() {
+  if (!window.Notification || Notification.permission === 'granted') return '';
+  return `<button class="b" onclick="Notification.requestPermission().then(()=>render())">🔔 الإشعارات</button>`;
+}
+
+// ---------- phones ----------
+function phonesView() {
+  const ds = data.devices || [], ws = data.wallets || [];
+  $('view').innerHTML = `<div class="card">${ds.length ? ds.map((d) => {
+    const s = d.last_seen ? (Date.now() - new Date(d.last_seen)) / 1000 : 1e9;
+    const cls = s < 6 * 3600 ? '' : s < 24 * 3600 ? 'late' : 'dead';
+    const mine = ws.filter((w) => w.device === d.device);
+    return `<div class="dev"><span class="dot ${cls}"></span><div style="flex:1">
+      <div style="font-weight:900">${esc(d.device)}${d.battery != null ? ` <span class="muted">🔋 ${d.battery}%</span>` : ''}</div>
+      <div class="muted">آخر حاجة وصلت منه ${ago(d.last_seen)}${mine.length ? ' · ' + mine.map((w) => esc(wname(w))).join('، ') : ''}</div></div></div>`;
+  }).join('') : '<p class="muted">لسه مفيش موبايلات</p>'}
+  <p class="muted" style="margin:8px 0 0">🟢 وصل منه حاجة آخر 6 ساعات · 🟡 آخر يوم · 🔴 أكتر من يوم. الموبايل بيبان لما توصله رسالة محفظة أو إشعار إنستاباي.</p></div>`;
+}
+
+TT.ready.then(() => load(true));
+</script>
+</body>
+</html>

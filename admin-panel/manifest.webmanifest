@@ -1,0 +1,12 @@
+{
+  "name": "لوحة شحن تيك توك — 7lwany",
+  "short_name": "شحن تيك توك",
+  "start_url": "/panel",
+  "scope": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#051613",
+  "theme_color": "#051613",
+  "icons": [{ "src": "/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

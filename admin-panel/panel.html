@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#051613">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شحن تيك توك">
+<title>لوحة الشحن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/vendor/supabase.js"></script>
+<script src="/tt-auth.js"></script>
+<style>
+  /* tokens — same family as the customer page */
+  :root{--bg:#051613;--surface:#0C221E;--surface2:#10302A;--card:var(--surface);--line:rgba(63,224,197,.14);--line2:rgba(63,224,197,.30);
+    --text:#ECF8F4;--muted:#8BAEA6;--teal:#3FE0C5;--teal2:#2CC2A9;--ink:#03231D;--green:#4ADE80;--gold:#F2C14E;--gold2:#B8872A;--err:#FF7A6B}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{min-height:100vh;min-height:100dvh;color:var(--text);background:var(--bg);font-family:'Readex Pro',system-ui,sans-serif;font-size:15.5px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;background-image:radial-gradient(620px 320px at 50% -140px,rgba(63,224,197,.12),transparent 70%)}
+  .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom))}
+  b{font-weight:600}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 16px}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo img{width:52px;height:52px;border-radius:50%;display:block;animation:neon 3.2s ease-in-out infinite alternate;
+    box-shadow:0 0 0 1.5px rgba(63,224,197,.55),0 0 18px rgba(63,224,197,.5),0 0 44px rgba(63,224,197,.24)}
+  @keyframes neon{from{box-shadow:0 0 0 1.5px rgba(63,224,197,.45),0 0 12px rgba(63,224,197,.38),0 0 30px rgba(63,224,197,.16)}
+    to{box-shadow:0 0 0 1.5px rgba(63,224,197,.75),0 0 24px rgba(63,224,197,.66),0 0 60px rgba(63,224,197,.30)}}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap;color:var(--muted)}
+  .pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+  .pill.ok{color:var(--green);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)}
+  .pill.bad{color:var(--gold);border-color:rgba(242,193,78,.45);background:rgba(242,193,78,.07)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+  .tabs button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:12px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;font-size:14.5px;cursor:pointer}
+  .tabs button.on{color:var(--ink);background:var(--teal);font-weight:600}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+  .seg{display:flex;gap:4px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;padding:10px 8px;border-radius:10px;font-size:14.5px;cursor:pointer}
+  .seg button.on{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+  label{display:block;color:var(--muted);font-size:13.5px;font-weight:500;margin:14px 0 7px}
+  input,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(0,0,0,.28);color:var(--text);font:inherit;font-size:17px;outline:none;transition:border-color .15s,box-shadow .15s}
+  input::placeholder,textarea::placeholder{color:rgba(139,174,166,.5)}
+  input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(63,224,197,.13)}
+  input.big{font-size:34px;font-weight:600;text-align:center;direction:ltr;padding:14px;letter-spacing:.5px;font-feature-settings:'tnum' 1}
+  .calc{margin:10px 0 2px;padding:12px;border-radius:14px;background:rgba(242,193,78,.06);border:1px solid rgba(242,193,78,.30);text-align:center}
+  .calc b{font-size:24px;color:var(--gold);font-feature-settings:'tnum' 1}
+  .calc small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+  button.main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:16px;padding:13px;border:0;border-radius:14px;font:inherit;font-weight:600;font-size:17px;color:var(--ink);background:var(--teal);cursor:pointer}
+  button.main:disabled{opacity:.5;cursor:default}
+  button.alt{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:var(--surface2);color:var(--text);font:inherit;font-weight:500;font-size:14.5px;padding:11px 12px;border-radius:12px;cursor:pointer}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1}
+  .linkbox{direction:ltr;word-break:break-all;font-size:13.5px;background:rgba(0,0,0,.3);border:1px dashed var(--line2);border-radius:12px;padding:11px;margin:12px 0;user-select:all;-webkit-user-select:all}
+  .ok{color:var(--green)} .err{color:var(--err)} .muted{color:var(--muted);font-size:13.5px}
+  .err:empty{display:none}
+  .ord{display:flex;align-items:center;gap:10px;padding:12px 4px;border-top:1px solid var(--line);border-radius:12px;transition:background .15s}
+  .ord:first-child{border-top:0}
+  .ord .c{font-weight:600;font-size:18px;color:var(--gold);min-width:72px;direction:ltr;text-align:right;font-feature-settings:'tnum' 1}
+  .ord .m{flex:1;min-width:0}
+  .ord .m div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);vertical-align:1px}
+  .st.done{color:var(--green);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.06)} .st.bad{color:var(--err);border-color:rgba(255,122,107,.45);background:rgba(255,122,107,.06)}
+  .st.wait{color:var(--muted)} .st.live{color:var(--teal);background:rgba(63,224,197,.07)}
+  .ord button{padding:8px 10px;font-size:13px;flex:0 0 auto}
+  table{width:100%;border-collapse:collapse}
+  td{padding:5px 3px} td input{padding:11px;font-size:16px;text-align:center;direction:ltr}
+  td.x{width:46px} td.x button{width:44px;padding:10px 0}
+  .ltr{direction:ltr;display:inline-block;unicode-bidi:isolate}
+  .hide{display:none}
+  button{transition:transform .1s ease,background .15s ease,border-color .15s ease,opacity .15s}
+  button:active:not(:disabled){transform:scale(.98)}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (hover:hover){button.alt:hover{border-color:var(--teal)} .ord:hover{background:rgba(255,255,255,.02)} button.main:hover{filter:brightness(1.05)}}
+  .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* the finished link — a ticket like the customer's */
+  .done-box{position:relative;margin-top:16px;padding:16px;border-radius:18px;border:1px solid rgba(74,222,128,.35);background:linear-gradient(180deg,rgba(74,222,128,.09),rgba(63,224,197,.03));animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .done-head{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;color:var(--green)}
+  .tick{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:0 0 auto}
+  .tick svg{width:18px;height:18px;stroke:#062314;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .1s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .done-sub{color:var(--muted);font-size:13px;margin:4px 40px 0 0}
+  button.open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;padding:13px;border:0;border-radius:14px;
+    font:inherit;font-weight:600;font-size:16.5px;color:#2A1D00;background:var(--gold);cursor:pointer}
+  button.open .ico{width:20px;height:20px}
+  button.danger{color:#FFB8AE;border-color:rgba(255,122,107,.35);background:transparent}
+  @media (hover:hover){button.danger:hover{background:rgba(255,122,107,.08);border-color:var(--err)}}
+  .paygrid{display:grid;gap:8px;margin:0 0 10px}
+  .payopt{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:rgba(0,0,0,.22);cursor:pointer;transition:border-color .2s,background .2s,opacity .2s;opacity:.75}
+  .payopt.on{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.06);opacity:1}
+  .payopt.dis{opacity:.5;cursor:default}
+  .payopt .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .payopt .ph b{font-size:16px}
+  .payopt .sw{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;flex:none;
+    color:#FFB8AE;background:rgba(255,122,107,.08);border:1px solid rgba(255,122,107,.4)}
+  .payopt.on .sw{color:#062314;background:var(--green);border-color:var(--green)}
+  .pinfo{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);cursor:default}
+  .pinfo a{color:var(--teal)}
+  .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .nav a{text-decoration:none}
+  .nav button{width:100%}
+  .nav .wide{grid-column:1/-1}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tick svg{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><a href="/" title="لوحة الإدارة"><img src="/logo.webp" alt="حلواني ستور" width="52" height="52"></a></div>
+    <span class="pill" id="wk">…</span>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+const sb = TT.sb;
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => Number(n).toLocaleString('en');
+// "١٠٠٠" / "۱۰۰۰" / "1,000" / "1000.5" → number (Arabic keyboard digits work too)
+const toLatin = (s) => String(s ?? '').replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6F0).replace(/٫/g, '.');
+const num = (s) => Number(toLatin(s).replace(/[^\d.]/g, '')) || 0;
+const int = (s) => Math.floor(Number(toLatin(s).replace(/[^\d]/g, '')) || 0);
+const linkOf = (o) => TT.customerLink(o.id, o.token);
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+
+let PASS = 'staff';       // signed in through the admin panel (checked by tt-auth.js)
+let prices = [];          // [{coins, price}]
+let limits = null;        // {per_order, per_day, used_today}
+let vf = null;            // Vodafone Cash receiving number: {number, today, month, started, last_balance}
+let ip = null;            // InstaPay receiving account {number, label, today, daily_limit}
+let tab = store.get('panel_tab') || 'new';
+let pay = store.get('panel_pay') || 'card';   // 'card' = already paid, 'vfcash' = customer pays Vodafone Cash on the link (checked automatically)
+let mode = store.get('panel_mode') || 'egp';   // 'egp' = customer paid X EGP, 'coins' = type coins
+
+// ---------- calculator: straight line between the two nearest packages ("المتوسط") ----------
+function coinsFromEgp(egp) {
+  const pts = [...prices].sort((a, b) => a.price - b.price);
+  if (!pts.length || !(egp > 0)) return null;
+  if (egp <= pts[0].price) return { coins: Math.floor(egp * pts[0].coins / pts[0].price), lo: pts[0], hi: null };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (egp <= b.price) return { coins: Math.floor(a.coins + (egp - a.price) * (b.coins - a.coins) / (b.price - a.price)), lo: a, hi: b };
+  }
+  const z = pts[pts.length - 1];
+  return { coins: Math.floor(egp * z.coins / z.price), lo: z, hi: null };
+}
+function egpFromCoins(c) {
+  const pts = [...prices].sort((a, b) => a.coins - b.coins);
+  if (!pts.length || !(c > 0)) return null;
+  if (c <= pts[0].coins) return Math.ceil(c * pts[0].price / pts[0].coins);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (c <= b.coins) return Math.ceil(a.price + (c - a.coins) * (b.price - a.price) / (b.coins - a.coins));
+  }
+  const z = pts[pts.length - 1];
+  return Math.ceil(c * z.price / z.coins);
+}
+
+// ---------- sign-in: the admin panel's own ----------
+function loginView(msg = '') {
+  if (TT.denied(msg)) return TT.out();
+  $('wk').textContent = 'مش متاحة'; $('wk').className = 'pill';
+  $('app').innerHTML = `<div class="card"><p class="err" style="margin:0">${esc(msg)}</p><button class="main" onclick="boot()">جرّب تاني</button></div>`;
+}
+function logout() { location.href = '/'; }
+
+async function boot(fromLogin) {
+  if (!PASS) return loginView();
+  const { data, error } = await sb.rpc('adm_tt_prices');
+  if (error) return loginView(error.message);
+  if (!data) return loginView();
+  prices = (data.prices || []).map((p) => ({ coins: Number(p.coins), price: Number(p.price) }));
+  limits = data.limits || null;
+  vf = data.vf || null;
+  ip = data.ip || null;
+  render();
+  refreshRecent();
+}
+
+// ---------- screens ----------
+function render() {
+  $('app').innerHTML = `
+    <div class="tabs" role="tablist">
+      <button class="${tab === 'new' ? 'on' : ''}" onclick="go('new')">${ICON.plus}لينك جديد</button>
+      <button class="${tab === 'orders' ? 'on' : ''}" onclick="go('orders')">${ICON.list}الطلبات</button>
+      <button class="${tab === 'prices' ? 'on' : ''}" onclick="go('prices')">${ICON.tag}الأسعار</button>
+    </div>
+    <div id="view"></div>
+    <nav class="nav">
+      <a class="wide" href="/wallets"><button class="alt">${ICON.wallet}المحافظ والتحويلات</button></a>
+      <a href="/issues"><button class="alt">${ICON.alert}المشاكل</button></a>
+      <button class="alt" onclick="logout()">${ICON.out}لوحة الإدارة</button>
+    </nav>`;
+  if (tab === 'new') newView(); else if (tab === 'orders') ordersView(); else pricesView();
+}
+function go(t) { tab = t; store.set('panel_tab', t); render(); }
+
+function newView(fresh) {
+  // re-drawing (pay switch, wallet/InstaPay toggles, number edits) keeps what was already typed
+  const keep = fresh ? {} : { amt: $('amt')?.value || '', coins: $('coins')?.value || '', note: $('note')?.value || '' };
+  const noPrices = !prices.length;
+  $('view').innerHTML = `<div class="card">
+    <div class="seg"><button class="${mode === 'egp' ? 'on' : ''}" onclick="setMode('egp')">الزبون حوّل (جنيه)</button>
+      <button class="${mode === 'coins' ? 'on' : ''}" onclick="setMode('coins')">عدد العملات</button></div>
+    ${mode === 'egp' && noPrices ? `<p class="err" style="margin:0 0 8px">لسه مفيش أسعار — ضيفها من تبويب «💲 الأسعار».</p>` : ''}
+    <input id="amt" class="big" inputmode="decimal" placeholder="${mode === 'egp' ? 'المبلغ بالجنيه' : 'عدد العملات'}" autocomplete="off">
+    <div id="calc" class="calc hide"></div>
+    <div id="coinsBox" class="${mode === 'egp' ? '' : 'hide'}">
+      <label>العملات اللي هتتشحن (اتحسبت لوحدها — تقدر تعدّلها)</label>
+      <input id="coins" class="big" inputmode="numeric" placeholder="0" autocomplete="off" style="font-size:24px">
+    </div>
+    <label>الدفع</label>
+    <div class="seg"><button class="${pay === 'card' ? 'on' : ''}" onclick="setPay('card')">✅ دفع خلاص</button>
+      <button class="${pay === 'vfcash' ? 'on' : ''}" onclick="setPay('vfcash')">⏳ لسه هيدفع</button></div>
+    ${pay === 'vfcash' ? payBox() : ''}
+    <label>ملاحظة (اختياري — اسم الزبون مثلاً)</label>
+    <input id="note" placeholder="مثلاً: أحمد واتساب" autocomplete="off">
+    <button class="main" id="mk" onclick="makeLink()">اعمل اللينك</button>
+    ${limits ? `<p class="muted" style="margin:8px 0 0;text-align:center">🛡️ الحد: ${limits.per_order < limits.per_day ? fmt(limits.per_order) + ' عملة للينك · ' : ''}${fmt(limits.per_day)} عملة في اليوم (اتبقى ${fmt(Math.max(0, limits.per_day - limits.used_today))})</p>` : ''}
+    <div id="res"></div></div>`;
+  const amt = $('amt'), coins = $('coins');
+  amt.addEventListener('input', () => {
+    const v = num(amt.value);
+    const box = $('calc');
+    if (mode === 'egp') {
+      const r = coinsFromEgp(v);
+      if (!r) { box.classList.add('hide'); coins.value = ''; updBtn(); return; }
+      coins.value = r.coins;
+      box.classList.remove('hide');
+      updBtn();
+      box.innerHTML = `<b>${fmt(r.coins)}</b> عملة<small>${r.hi ? `محسوبة بين باقة ${fmt(r.lo.coins)} (${fmt(r.lo.price)}ج) وباقة ${fmt(r.hi.coins)} (${fmt(r.hi.price)}ج)` : `بسعر باقة ${fmt(r.lo.coins)} (${fmt(r.lo.price)}ج)`}</small>`;
+    } else {
+      coins.value = v ? Math.floor(v) : '';
+      updBtn();
+      const e = egpFromCoins(v);
+      if (e) { box.classList.remove('hide'); box.innerHTML = `≈ <b>${fmt(e)}</b> جنيه<small>حسب جدول الأسعار</small>`; } else box.classList.add('hide');
+    }
+  });
+  coins.addEventListener('input', updBtn);
+  amt.addEventListener('keydown', (e) => { if (e.key === 'Enter') makeLink(); });
+  if (keep.amt) { amt.value = keep.amt; amt.dispatchEvent(new Event('input')); if (keep.coins) { coins.value = keep.coins; updBtn(); } }
+  if (keep.note) $('note').value = keep.note;
+  amt.focus();
+}
+// the button always says what it will do: «اعمل لينك 1,612 عملة»
+function updBtn() {
+  const c = int($('coins')?.value), b = $('mk');
+  if (!b) return;
+  b.textContent = c >= 30 ? `اعمل لينك ${fmt(c)} عملة ونسخه` : 'اعمل اللينك';
+}
+function setMode(m) { mode = m; store.set('panel_mode', m); newView(true); }
+function setPay(m) { pay = m; store.set('panel_pay', m); newView(); }
+// which ways the customer may pay on the link: 📱 wallet and/or 🏦 InstaPay (at least one)
+let opts = (store.get('panel_opts') || 'wallet,instapay').split(',').filter((x) => x === 'wallet' || x === 'instapay');
+if (!opts.length) opts = ['wallet', 'instapay'];
+const ipOn = () => !!(ip && ip.number);
+const optOn = (k) => opts.includes(k) && (k !== 'instapay' || ipOn());
+function toggleOpt(k) {
+  if (k === 'instapay' && !ipOn()) return;
+  const on = opts.includes(k);
+  if (on && opts.filter((x) => x !== k && optOn(x)).length === 0) return;   // keep at least one
+  opts = on ? opts.filter((x) => x !== k) : [...opts, k];
+  store.set('panel_opts', opts.join(',')); newView();
+}
+function payBox() {
+  const w = optOn('wallet'), i = optOn('instapay');
+  const sw = (on) => `<span class="sw">${on ? '✓ شغّال' : '✕ مقفول'}</span>`;
+  return `<label style="margin-top:2px">هيدفع إزاي؟ <span class="muted" style="font-weight:600">(دوس على الكارت يفتح أو يقفل)</span></label>
+    <div class="paygrid">
+      <div class="payopt ${w ? 'on' : ''}" onclick="toggleOpt('wallet')">
+        <div class="ph"><b>📱 محفظة</b><span class="muted">فودافون / أورنج كاش</span>${sw(w)}</div>
+        ${w ? '<div onclick="event.stopPropagation()">' + vfBox() + '</div>' : ''}
+      </div>
+      <div class="payopt ${i ? 'on' : ''} ${ipOn() ? '' : 'dis'}" onclick="toggleOpt('instapay')">
+        <div class="ph"><b>🏦 إنستاباي</b><span class="muted">${ipOn() ? 'تحويل من أي بنك' : 'مش متاح'}</span>${sw(i)}</div>
+        ${ipOn() ? (i ? '<div onclick="event.stopPropagation()">' + ipBox() + '</div>' : '')
+          : `<div class="pinfo muted">لسه مفيش رقم إنستاباي — ضيفه من <a href="/wallets">💰 المحافظ</a> (افتح خط إنستاباي ← تعديل ← رقم الموبايل).</div>`}
+      </div>
+    </div>`;
+}
+// the InstaPay number customers send to — changed right here, same as the wallet number
+function ipBox() {
+  return `<div id="ipbox" class="pinfo">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1">🏦 إنستاباي على <b class="ltr" style="font-size:16px">${esc(ip.number)}</b>${ip.label ? `<div class="muted" style="font-size:12.5px">${esc(ip.label)}</div>` : ''}</div>
+      <button class="alt" style="padding:7px 10px;font-size:13px" onclick="ipEditNum()">✏️ غيّر الرقم</button></div>
+    <div class="muted" style="margin-top:4px">اتسلم النهارده: <b class="ltr">${fmt(ip.today || 0)}</b>ج من <b class="ltr">${fmt(ip.daily_limit || 0)}</b> · الزبون بيكتب يوزر إنستاباي بتاعه</div></div>`;
+}
+function ipEditNum() {
+  $('ipbox').innerHTML = `<label style="margin-top:0">رقم إنستاباي الجديد اللي الزباين هيحوّلوا عليه</label>
+    <input id="ipn" inputmode="tel" class="ltr" style="width:100%;text-align:center;font-size:20px" placeholder="01xxxxxxxxx" value="${esc(ip.number)}">
+    <label>الاسم اللي بيظهر للزبون في إنستاباي (اختياري)</label>
+    <input id="ipl" style="width:100%;font-size:15px" placeholder="reda m***** i*****" value="${esc(ip.label || '')}">
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="ipSaveNum(this)" style="border-color:var(--teal)">💾 حفظ</button>
+      <button class="alt" onclick="newView()">إلغاء</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">الرقم الجديد لازم يكون على الموبايل اللي عليه أوتوميشن إشعارات إنستاباي، عشان التحويلات تتأكد لوحدها.</p>
+    <p class="err" id="ipm" style="margin:6px 0 0"></p>`;
+  $('ipn').focus();
+}
+async function ipSaveNum(b) {
+  const n = toLatin($('ipn').value).replace(/\D/g, ''), l = $('ipl').value.trim();
+  if (!/^01[0125]\d{8}$/.test(n)) { $('ipm').textContent = 'الرقم مش صحيح (11 رقم يبدأ بـ 01)'; return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data } = await sb.rpc('adm_tt_wallet_save', { p_id: ip.id, p_data: { number: n, label: l } });
+  if (!data?.ok) { b.disabled = false; b.textContent = '💾 حفظ'; $('ipm').textContent = data?.error === 'bad_number' ? 'الرقم مش صحيح' : 'ما اتحفظش'; return; }
+  ip = { ...ip, number: n, label: l || null }; newView();
+}
+// the number customers send Vodafone Cash to — changed by hand (e.g. when its receive limit is reached)
+function vfBox() {
+  if (!vf) return '';
+  return `<div id="vfbox" class="pinfo">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1">${vf.provider === 'orange' ? '🟠 أورنج كاش' : '🔴 فودافون كاش'} على <b class="ltr" style="font-size:16px">${esc(vf.number)}</b></div>
+      <button class="alt" style="padding:7px 10px;font-size:13px" onclick="vfEditNum()">✏️ غيّر الرقم</button></div>
+    <div class="muted" style="margin-top:4px">اتسلم النهارده: <b class="ltr">${fmt(vf.today)}</b>ج · الشهر ده: <b class="ltr">${fmt(vf.month)}</b>ج</div>
+    ${vf.started ? '' : `<div class="err" style="margin-top:6px;font-size:13.5px">⚠️ الرقم ده لسه ما اتبدأش: حوّل عليه أي مبلغ صغير الأول (من أي رقم) عشان نبدأ نحسب رصيده — قبلها التحويلات مش هتتأكد لوحدها.</div>`}
+    <button class="alt" style="margin-top:8px;padding:7px 10px;font-size:12.5px" onclick="vfAnchor()">🔄 ظبط الرصيد (لو رسالة ضاعت)</button>
+    <div class="muted" style="margin-top:4px;font-size:12.5px">الشحن بيبدأ لوحده لما رسالة التحويل توصل والرصيد يطابق. لو حوّل مبلغ أقل أو أكتر، بيتشحن بالنسبة للي وصل فعلاً.</div></div>`;
+}
+let vfProv = 'vodafone';
+function vfSetProv(p) { vfProv = p; const b = $('vfps').children; b[0].className = p === 'vodafone' ? 'on' : ''; b[1].className = p === 'orange' ? 'on' : ''; }
+// a wallet SMS got lost → its balance count is broken → type the balance the wallet app shows now, counting restarts from it
+function vfAnchor() {
+  $('vfbox').innerHTML = `<label style="margin-top:0">الرصيد اللي ظاهر دلوقتي في أبلكيشن المحفظة (${esc(vf.number)})</label>
+    <input id="vfb" inputmode="decimal" class="ltr" style="width:100%;text-align:center;font-size:20px" placeholder="12345.67">
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">اكتبه بالظبط بالقروش، وما يكونش فيه تحويل لسه داخل في نفس اللحظة.</p>
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="vfSaveAnchor(this)" style="border-color:var(--teal)">💾 حفظ</button>
+      <button class="alt" onclick="newView()">إلغاء</button></div>
+    <p class="err" id="vfm" style="margin:6px 0 0"></p>`;
+  $('vfb').focus();
+}
+async function vfSaveAnchor(b) {
+  const v = Number(toLatin($('vfb').value).replace(/[^\d.]/g, ''));
+  if (!(v >= 0) || $('vfb').value.trim() === '') { $('vfm').textContent = 'اكتب الرصيد'; return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data } = await sb.rpc('adm_tt_vf_anchor', { p_balance: v });
+  if (!data?.ok) { b.disabled = false; b.textContent = '💾 حفظ'; $('vfm').textContent = data?.error === 'no_messages_yet' ? 'لسه مفيش رسايل من المحفظة دي' : 'ما اتحفظش'; return; }
+  vf = data.vf; newView();
+}
+function vfEditNum() {
+  vfProv = vf.provider || 'vodafone';
+  $('vfbox').innerHTML = `<label style="margin-top:0">نوع المحفظة</label>
+    <div class="seg" id="vfps"><button class="${vfProv === 'vodafone' ? 'on' : ''}" onclick="vfSetProv('vodafone')">🔴 فودافون كاش</button>
+      <button class="${vfProv === 'orange' ? 'on' : ''}" onclick="vfSetProv('orange')">🟠 أورنج كاش</button></div>
+    <label style="margin-top:0">الرقم الجديد اللي الزباين هيحوّلوا عليه</label>
+    <input id="vfn" inputmode="tel" class="ltr" style="width:100%;text-align:center;font-size:20px" placeholder="01xxxxxxxxx" value="${esc(vf.number)}">
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="vfSaveNum(this)" style="border-color:var(--teal)">💾 حفظ</button>
+      <button class="alt" onclick="newView()">إلغاء</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">اللينكات اللي اتبعتت قبل كده هتفضل على الرقم القديم. الرقم الجديد لازم شريحته تكون على موبايل فيه الأوتوميشن بتاع الرسايل.</p>
+    <p class="err" id="vfm" style="margin:6px 0 0"></p>`;
+  $('vfn').focus();
+}
+async function vfSaveNum(b) {
+  b.disabled = true; b.textContent = '⏳';
+  const { data } = await sb.rpc('adm_tt_set_vf', { p_number: toLatin($('vfn').value), p_provider: vfProv });
+  if (!data?.ok) { b.disabled = false; b.textContent = '💾 حفظ'; $('vfm').textContent = 'الرقم مش صحيح (11 رقم يبدأ بـ 01)'; return; }
+  vf = data.vf; newView();
+}
+
+function buildMsg(c, link, no, vf, egp, ways) {
+  if (vf) return [
+    `اتفضل لينك شحن ${fmt(c)} عملة تيك توك 🎉${no ? ` (طلب رقم #${no})` : ''}${egp ? ` — المبلغ ${fmt(egp)} جنيه` : ''}`,
+    link,
+    '',
+    '📌 الخطوات:',
+    '1️⃣ افتح اللينك — هتلاقي المبلغ والرقم اللي هتحوّل عليه' + (ways === 'instapay' ? ' بإنستاباي.' : ways === 'wallet' ? ' (محفظة فودافون/أورنج كاش).' : ' (محفظة أو إنستاباي).'),
+    '2️⃣ حوّل نفس المبلغ بالظبط، واكتب ' + (ways === 'instapay' ? 'يوزر إنستاباي بتاعك' : ways === 'wallet' ? 'الرقم اللي حوّلت منه' : 'الرقم اللي حوّلت منه أو يوزر إنستاباي') + ' وارفع صورة التحويل.',
+    '3️⃣ أول ما التحويل يتأكد (ثواني) هيظهرلك زرار «اضغط هنا لفتح تيك توك» ← دوس عليه واضغط «تأكيد».',
+    '4️⃣ ارجع للشات وافتح نفس اللينك تاني — كمّل الخطوات لحد «تم الشحن ✅».',
+    '',
+    '⚠️ متقفلش الصفحة غير لما يظهر «تم الشحن».',
+  ].join('\n');
+  return [
+    `اتفضل لينك شحن ${fmt(c)} عملة تيك توك 🎉${no ? ` (طلب رقم #${no})` : ''}`,
+    link,
+    '',
+    '📌 الخطوات (اقراها الأول):',
+    '1️⃣ افتح اللينك اللي فوق واستنى ثواني لحد ما يظهرلك زرار «اضغط هنا لفتح تيك توك».',
+    '2️⃣ دوس عليه ← هيفتح تطبيق تيك توك ← اضغط «تأكيد / Confirm» عشان تسجّل دخول.',
+    '3️⃣ ارجع هنا للشات تاني وافتح نفس اللينك اللي فوق 👆 — هتلاقي الخطوات مكمّلة.',
+    '4️⃣ لو طلب كود تحقق: اختار الطريقة واكتب الكود اللي هيوصلك.',
+    '5️⃣ هيظهرلك اسم حسابك ورصيدك ← دوس «أيوه، اشحن».',
+    '6️⃣ خليك جوه الصفحة لحد ما يظهرلك «تم الشحن ✅» مع الرصيد الجديد.',
+    '',
+    '⚠️ متقفلش الصفحة ولا تخرج منها غير لما يظهر «تم الشحن» — الشحن كله بياخد حوالي دقيقة.',
+  ].join('\n');
+}
+
+async function makeLink() {
+  const c = int($('coins').value);
+  const res = $('res');
+  if (!(c >= 30)) { res.innerHTML = `<p class="err">أقل حاجة 30 عملة</p>`; return; }
+  const egp = mode === 'egp' ? (num($('amt').value) || null) : egpFromCoins(c);
+  if (pay === 'vfcash' && !(egp > 0)) { res.innerHTML = `<p class="err">اللينك اللي لسه هيدفع محتاج مبلغ بالجنيه — اكتب المبلغ أو ضيف الأسعار</p>`; return; }
+  $('mk').disabled = true; $('mk').textContent = '⏳ بيتعمل…';
+  const { data, error } = await sb.rpc('adm_tt_new_order', { p_coins: c, p_price_egp: egp, p_note: $('note').value || null, p_pay: pay,
+    p_opts: pay === 'vfcash' ? opts.filter(optOn).join(',') : null });
+  $('mk').disabled = false; updBtn();
+  if (error || !data || data.denied) {
+    const m = String(error?.message || '');
+    if (/not_staff/.test(m)) return TT.out();
+    const msg = /over_order_limit:(\d+)/.test(m) ? `أكبر من الحد المسموح للينك الواحد (${fmt(m.match(/over_order_limit:(\d+)/)[1])} عملة). لو محتاج أكتر اعمله من الماك.`
+      : /over_daily_limit:(-?\d+)/.test(m) ? `عدّيت حد اليوم — فاضل ${fmt(Math.max(0, Number(m.match(/over_daily_limit:(-?\d+)/)[1])))} عملة بس.`
+      : /no_instapay/.test(m) ? 'مفيش رقم إنستاباي متسجل — ضيفه من المحافظ أو علّم على المحفظة'
+      : 'حصل خطأ: ' + m;
+    res.innerHTML = `<p class="err">❌ ${esc(msg)}</p>`; return;
+  }
+  if (limits) limits.used_today += c;
+  const link = linkOf(data);
+  const msg = buildMsg(c, link, data.no, pay === 'vfcash', egp, data.opts);
+  window.__last = { link, msg, id: data.id };
+  let copied = false;
+  try { await navigator.clipboard.writeText(msg); copied = true; } catch {}
+  res.innerHTML = `<div class="done-box">
+    <div class="done-head"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>لينك ${fmt(c)} عملة جاهز${data.no ? ` — طلب <span class="ltr">#${data.no}</span>` : ''}</div>
+    ${copied ? '<div class="done-sub">الرسالة بالخطوات اتنسخت — الصقها للزبون على طول</div>' : ''}
+    <div class="linkbox">${esc(link)}</div>
+    <button class="open" onclick="openLink(window.__last.link)">${ICON.open}فتح اللينك</button>
+    <div class="row" style="margin-top:8px">
+      <button class="alt" onclick="copyText(window.__last.msg, this)">${ICON.copy}نسخ الرسالة</button>
+      <button class="alt" onclick="copyText(window.__last.link, this)">${ICON.link}نسخ اللينك</button>
+    </div>
+    <button class="alt danger" style="width:100%;margin-top:8px" onclick="closeLink(window.__last.id, this)">${ICON.lock}اقفل اللينك ده</button></div>`;
+  refreshRecent();
+}
+const ICON = {
+  plus: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  list: '<svg class="ico" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  tag: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>',
+  wallet: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h15V6"/></svg>',
+  alert: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 4l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0z"/></svg>',
+  out: '<svg class="ico" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+  open: '<svg class="ico" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  link: '<svg class="ico" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  lock: '<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
+// opens the customer link in a new tab right next to this one
+function openLink(url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+const canClose = (o) => !o.closed && !o.charging && !['done', 'recharging', 'needs_review'].includes(o.status);
+async function closeLink(id, b) {
+  if (b.dataset.sure !== '1') { b.dataset.orig = b.textContent; b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط تاني'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = b.dataset.orig; } }, 4000); return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data, error } = await sb.rpc('adm_tt_action', { p_order: id, p_action: 'close' });
+  if (error || !data?.ok) {
+    const r = data?.reason;
+    b.textContent = r === 'charging' ? '⚠️ بيشحن دلوقتي — مينفعش' : r === 'done' ? 'اتشحن خلاص' : '❌ ما اتقفلش';
+    b.disabled = false; return;
+  }
+  b.textContent = '✅ اتقفل';
+  refreshRecent();
+}
+function copyText(t, b) {
+  const done = () => { const o = b.textContent; b.textContent = '✅ اتنسخ'; setTimeout(() => (b.textContent = o), 1400); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done)); else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch {} a.remove(); }
+
+// ---------- recent orders + worker status ----------
+const ST = { paid: ['مستني الزبون يفتح', 'wait'], processing: ['بيبدأ', 'live'], qr_ready: ['الزبون بيسجّل', 'live'], qr_scanned: ['الزبون بيسجّل', 'live'],
+  verify_choose: ['بيتحقق', 'live'], verify_code: ['بيتحقق', 'live'], confirm_account: ['بيأكد الحساب', 'live'], recharging: ['بيشحن…', 'live'],
+  done: ['اتشحن ✅', 'done'], failed: ['وقف', 'bad'], needs_review: ['محتاج مراجعة', 'bad'], cancelled: ['اتلغى', 'wait'], pending_payment: ['مش مدفوع', 'wait'] };
+let recent = [];
+async function refreshRecent() {
+  if (!PASS) return;
+  const { data, error } = await sb.rpc('adm_tt_recent', { p_limit: 5000 });
+  if (error && /not_staff/.test(error.message)) return TT.out();
+  if (!data) return;
+  recent = data.orders || [];
+  const wk = $('wk');
+  if (data.worker_seen) {
+    const ago = (new Date(data.now) - new Date(data.worker_seen)) / 1000;
+    if (ago < 70) { wk.textContent = 'الوركر شغال'; wk.className = 'pill ok'; }
+    else { wk.textContent = `الوركر واقف (${ago < 3600 ? Math.round(ago / 60) + ' د' : Math.round(ago / 3600) + ' س'})`; wk.className = 'pill bad'; }
+  } else { wk.textContent = 'الوركر لسه ما اشتغلش'; wk.className = 'pill bad'; }
+  if (tab === 'orders') { if ($('olist')) drawOrders(); else ordersView(); }
+}
+setInterval(refreshRecent, 10_000);
+const LIVE = ['processing', 'qr_ready', 'qr_scanned', 'verify_choose', 'verify_code', 'confirm_account', 'recharging'];
+const FILTERS = [
+  ['all', 'الكل', () => true],
+  ['wait', 'مستني', (o) => !o.closed && ['paid', 'pending_payment'].includes(o.status)],
+  ['live', 'شغال دلوقتي', (o) => !o.closed && LIVE.includes(o.status)],
+  ['done', 'اتشحن', (o) => o.status === 'done'],
+  ['closed', 'مقفول / اتلغى', (o) => o.closed || o.status === 'cancelled'],
+  ['review', 'محتاج مراجعة', (o) => !o.closed && ['needs_review', 'failed'].includes(o.status)],
+];
+let oq = '', of = store.get('panel_filter') || 'all', openId = null;
+const noteOf = (o) => String(o.payment_ref || '').replace(/^panel:?\s*/, '').replace(/^manual.*/, '');
+function matches(o, q) {
+  if (!q) return true;
+  const id = (q.match(/order=([0-9a-f-]{36})/) || q.match(/^([0-9a-f]{8}-[0-9a-f-]{27})$/) || [])[1];
+  if (id) return o.id === id;
+  const n = q.replace(/^#/, '');
+  if (/^\d+$/.test(n)) return String(o.no) === n || String(o.no).startsWith(n) || String(o.coins) === n;
+  return [o.tiktok_username, noteOf(o), o.id].some((v) => String(v || '').toLowerCase().includes(q.replace(/^@/, '')));
+}
+function ordersView() {
+  $('view').innerHTML = `<div class="card">
+    <input id="oq" placeholder="🔍 رقم الطلب، يوزر، ملاحظة، أو الصق اللينك" autocomplete="off" value="${esc(oq)}" style="font-size:16px">
+    <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px"></div>
+    <div id="olist"></div></div>`;
+  $('oq').addEventListener('input', (e) => { oq = toLatin(e.target.value).trim().toLowerCase(); drawOrders(); });
+  drawOrders();
+}
+function setFilter(f) { of = f; store.set('panel_filter', f); drawOrders(); }
+function drawOrders() {
+  if (!$('olist')) return;
+  const found = recent.filter((o) => matches(o, oq));
+  $('chips').innerHTML = FILTERS.map(([k, label, fn]) => {
+    const n = found.filter(fn).length;
+    return `<button class="alt" onclick="setFilter('${k}')" style="padding:7px 11px;font-size:13px;flex:0 0 auto;${of === k ? 'background:rgba(63,224,197,.14);border-color:var(--teal)' : ''}">${label} <b style="color:var(--gold)">${n}</b></button>`;
+  }).join('');
+  const list = found.filter((FILTERS.find((f) => f[0] === of) || FILTERS[0])[2]);
+  const t = (d) => new Date(d).toLocaleString('ar-EG', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' });
+  $('olist').innerHTML = list.length ? list.map((o) => {
+    const i = recent.indexOf(o);
+    const [label, cls] = o.closed ? ['مقفول 🔒', 'bad'] : o.status === 'pending_payment' && o.pay_method === 'vfcash' ? (o.pay_submitted ? ['📱 بيتأكد من التحويل', 'live'] : ['📱 مستني التحويل', 'wait']) : (ST[o.status] || [o.status, 'wait']);
+    const note = noteOf(o);
+    const open = openId === o.id;
+    return `<div class="ord" style="flex-wrap:wrap;cursor:pointer" onclick="toggleOrder('${o.id}', event)"><div class="c">${fmt(o.coins)}</div>
+      <div class="m"><div><b class="ltr" style="color:var(--muted)">#${o.no}</b> <span class="st ${cls}">${esc(label)}</span> ${o.tiktok_username ? `<span class="ltr">${esc(o.tiktok_username)}</span>` : ''}</div>
+        <div class="muted">${t(o.created_at)}${o.price_egp ? ` · ${fmt(o.price_egp)}ج` : ''}${note ? ` · ${esc(note)}` : ''}</div></div>
+      <button class="alt" onclick="copyText(linkOf(recent[${i}]), this)">🔗</button>${canClose(o) ? `<button class="alt" onclick="closeLink('${o.id}', this)">🔒</button>` : ''}
+      ${open ? `<div style="flex-basis:100%;margin-top:10px;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)" onclick="event.stopPropagation()">
+        <div class="muted">اتعمل: ${t(o.created_at)}${o.finished_at ? ` · اتشحن: ${t(o.finished_at)}` : ''}</div>
+        ${o.balance_before != null && o.balance_after != null ? `<div style="margin-top:6px">الرصيد: <b class="ltr">${fmt(o.balance_before)}</b> ← <b class="ltr" style="color:var(--gold)">${fmt(o.balance_after)}</b></div>` : ''}
+        ${o.pay_method === 'vfcash' ? `<div style="margin-top:6px">${o.pay_ipa ? `🏦 إنستاباي من <b class="ltr">${esc(o.pay_ipa)}</b>` : `${o.vf_provider === 'orange' ? '🟠 أورنج كاش' : '🔴 فودافون كاش'}${o.vf_to ? ` على <b class="ltr">${esc(o.vf_to)}</b>` : ''}${o.pay_phone ? ` من <b class="ltr">${esc(o.pay_phone)}</b>` : ''}`} · ${o.pay_txn ? `✅ اتأكد <span class="ltr muted">${esc(o.pay_txn)}</span>` : o.pay_submitted ? '⏳ مستني الرسالة' : 'لسه ما حوّلش'}</div>
+          ${o.coins_ordered ? `<div style="margin-top:4px;color:var(--gold)">⚠️ اتطلب ${fmt(o.coins_ordered)} عملة — اللي وصل ${fmt(o.price_egp)}ج ← بيتشحن ${fmt(o.coins)}</div>` : ''}
+          ${o.error && /^vfcash/.test(o.error) ? `<div class="err" style="margin-top:4px">${esc(o.error)}</div>` : ''}
+          <button class="alt" style="width:100%;margin-top:8px" onclick="vfDetails('${o.id}', this)">📱 صورة التحويل والرسايل</button><div id="vf-${o.id}"></div>` : ''}
+        ${o.result_image ? `<a href="${esc(o.result_image)}" target="_blank"><img src="${esc(o.result_image)}" style="width:100%;margin-top:8px;border-radius:10px" loading="lazy"></a>` : ''}
+        <div class="row" style="margin-top:8px">
+          <button class="open" style="margin:0 0 8px;flex-basis:100%" onclick="openLink(linkOf(recent[${i}]))">${ICON.open}فتح اللينك</button>
+          <button class="alt" onclick="copyText(buildMsg(recent[${i}].coins, linkOf(recent[${i}]), recent[${i}].no, recent[${i}].pay_method === 'vfcash', recent[${i}].price_egp, recent[${i}].pay_opts), this)">📋 نسخ الرسالة بالخطوات</button>
+          <button class="alt" onclick="copyText(linkOf(recent[${i}]), this)">🔗 نسخ اللينك</button>
+        </div></div>` : ''}</div>`;
+  }).join('') : '<p class="muted" style="margin:12px 0 0;text-align:center">مفيش طلبات بالشكل ده</p>';
+}
+// Vodafone Cash: the customer's screenshot next to the real SMS we received — and a manual "money is there" button
+async function vfDetails(id, b) {
+  b.disabled = true; b.textContent = '⏳';
+  const { data } = await sb.rpc('adm_tt_vf', { p_order: id });
+  b.remove();
+  const o = recent.find((x) => x.id === id) || {};
+  const box = $('vf-' + id); if (!box || !data) return;
+  const msgs = data.msgs || [];
+  box.innerHTML = `${data.proof ? `<a href="${esc(data.proof)}" target="_blank"><img src="${esc(data.proof)}" style="width:100%;max-height:420px;object-fit:contain;margin-top:8px;border-radius:10px;background:#000"></a>` : '<p class="muted">الزبون لسه ما رفعش صورة</p>'}
+    <div class="muted" style="margin-top:8px">رسايل فودافون كاش اللي ممكن تكون بتاعته:</div>
+    ${msgs.length ? msgs.map((m) => `<div style="margin-top:6px;padding:8px;border-radius:10px;border:1px solid ${m.order_id === id ? 'var(--teal)' : m.chain_ok === false ? '#f87171' : 'var(--line)'};font-size:13.5px">
+      <b>${fmt(m.amount)}ج</b> من <span class="ltr">${esc(m.other_phone || '?')}</span> ${m.order_id === id ? '✅ اتربطت بالطلب ده' : m.order_id ? '· لطلب تاني' : ''}
+      <div class="muted">${m.other_name ? esc(m.other_name) + ' · ' : ''}${m.chain_ok === true ? '✅ الرصيد مظبوط' : m.chain_ok === false ? '⛔ الرصيد مش مظبوط' : 'أول رسالة'}</div></div>`).join('') : '<p class="muted">مفيش رسايل مطابقة</p>'}
+    ${!o.is_paid && !o.charging ? `<button class="alt" style="width:100%;margin-top:10px;border-color:var(--gold)" onclick="vfPaid('${id}', this)">✅ اتأكدت بنفسي إن الفلوس وصلت — ابدأ الشحن</button>` : ''}`;
+}
+async function vfPaid(id, b) {
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد إن الفلوس في المحفظة؟ اضغط تاني'; return; }
+  b.disabled = true; b.textContent = '⏳';
+  const { data } = await sb.rpc('adm_tt_action', { p_order: id, p_action: 'vf_paid' });
+  b.textContent = data?.ok ? '✅ الطلب بقى مدفوع — الزبون يفتح اللينك' : '❌ ما ينفعش (اتدفع أو اتشحن قبل كده)';
+  refreshRecent();
+}
+function toggleOrder(id, e) { if (e.target.closest('button')) return; openId = openId === id ? null : id; drawOrders(); }
+
+// ---------- prices ----------
+function pricesView() {
+  const rows = prices.length ? [...prices].sort((a, b) => a.coins - b.coins) : [{ coins: '', price: '' }];
+  $('view').innerHTML = `<div class="card">
+    <p class="muted" style="margin:0 0 8px">كل سطر = باقة: عدد العملات وسعرها بالجنيه. الحاسبة بتحسب أي مبلغ بين باقتين بالنسبة (المتوسط).</p>
+    <table id="pt"><thead><tr><td class="muted">العملات</td><td class="muted">السعر (جنيه)</td><td></td></tr></thead><tbody>
+      ${rows.map((r) => rowHtml(r)).join('')}</tbody></table>
+    <div class="row" style="margin-top:8px"><button class="alt" onclick="addRow()">➕ سطر</button></div>
+    <label>أو الصق الأسعار كلها مرة واحدة (سطر لكل باقة: «العملات السعر»)</label>
+    <textarea id="paste" rows="4" placeholder="70 35&#10;350 160&#10;1400 600" style="direction:ltr;font-size:15px"></textarea>
+    <button class="main" onclick="savePrices()">💾 حفظ الأسعار</button>
+    <p id="pm" class="muted" style="margin:10px 0 0"></p></div>`;
+}
+const rowHtml = (r) => `<tr><td><input inputmode="numeric" value="${esc(r.coins)}" placeholder="1000"></td><td><input inputmode="decimal" value="${esc(r.price)}" placeholder="450"></td>
+  <td class="x"><button class="alt" onclick="this.closest('tr').remove()">✕</button></td></tr>`;
+function addRow() { $('pt').querySelector('tbody').insertAdjacentHTML('beforeend', rowHtml({ coins: '', price: '' })); }
+async function savePrices() {
+  let rows = [...$('pt').querySelectorAll('tbody tr')].map((tr) => { const [a, b] = tr.querySelectorAll('input'); return { coins: int(a.value), price: num(b.value) }; });
+  const pasted = $('paste').value.trim();
+  if (pasted) {
+    rows = pasted.split(/\n+/).map((l) => (toLatin(l).replace(/[,،]/g, '').match(/[\d.]+/g) || [])).filter((m) => m.length >= 2).map((m) => ({ coins: Number(m[0]), price: Number(m[1]) }));
+  }
+  rows = rows.filter((r) => r.coins >= 1 && r.price > 0);
+  if (!rows.length) { $('pm').textContent = '⚠️ مفيش أسعار صح'; return; }
+  const { data, error } = await sb.rpc('adm_tt_set_prices', { p_rows: rows });
+  if (error || !data?.ok) { $('pm').textContent = '❌ ما اتحفظش: ' + (error?.message || ''); return; }
+  prices = rows; pricesView(); $('pm').textContent = `✅ اتحفظ ${rows.length} باقة`;
+}
+
+TT.ready.then(() => boot(false));
+</script>
+<script src="/pwa.js"></script>
+</body>
+</html>
