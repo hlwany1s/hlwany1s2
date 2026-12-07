@@ -160,6 +160,21 @@ button.stat:hover{border-color:var(--line2)}
 @media (max-width:860px) and (prefers-reduced-motion:reduce){aside{transition:none}}
 @media (prefers-reduced-motion:no-preference){.btn,.chips button,nav button{transition:background .15s,color .15s,border-color .15s}}
 h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:-.01em}
+
+/* supplier products: our own card when a product has no picture of its own */
+.pcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.pc{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;display:grid;gap:10px}
+.gc{aspect-ratio:1.586;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;border:1px solid rgba(233,185,73,.55);position:relative;overflow:hidden}
+.gc::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 115% -25%,rgba(255,255,255,.05) 0 1px,transparent 1px 12px);pointer-events:none}
+.gc .t{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.92}
+.gc .t img{width:22px;height:22px;border-radius:50%}
+.gc .v{font-family:var(--display);font-weight:800;font-size:30px;direction:ltr;text-align:end;line-height:1}
+.gc .n{font-size:13px;opacity:.95}
+.pc .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.pc .meta b{color:var(--white);font-size:15px}
+.cat-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cat-row:last-child{border-bottom:0}
+.cat-row .d{color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -253,7 +268,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', promo_used: 'فعّل كود هدية', promo_try: 'جرّب كود هدية', referral_try: 'جرّب كود دعوة', referral_set: 'جه بدعوة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
   const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
-    promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
+    shop_item_save: 'حفظ منتج مورّد', shop_item_remove: 'شال منتج مورّد', usd_rate_set: 'غيّر سعر الدولار', promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
   let me = null, current = 'home';
@@ -275,6 +290,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     ['-', 'قريب'],
     ['itunes', 'ايتونز والمخزون', ICON('<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M3 10h18"/>'), 'soon'],
     ['-', 'الإدارة', null, 'owner'],
+    ['supplier', 'منتجات المورّد', ICON('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>'), 'owner'],
     ['reports', 'التقارير', ICON('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'), 'owner'],
     ['team', 'الفريق', ICON('<path d="M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6z"/>'), 'owner'],
     ['log', 'سجل الإدارة', ICON('<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.500"/>'), 'owner']
@@ -726,6 +742,119 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     for (const p of d.promos) { const e = el('div', 'ev'), l = el('div'); l.append(el('b', 'num', p.code)); l.append(document.createTextNode(' · ' + money(p.amount) + ' · اتستخدم ' + p.used + ' من ' + p.max_uses + (p.expires_at ? ' · لحد ' + when(p.expires_at) : '') + (p.active ? '' : ' · موقوف')));
       e.append(l, btn('line sm', p.active ? 'وقّفه' : 'شغّله', b => busy(b, async () => { try { await rpc('adm_promo_switch', { p_code: p.code, p_on: !p.active }); } catch (e2) { return toast('ما اتغيّرش'); } go('rewards'); }))); pc.append(e); }
     box.append(pc);
+  };
+
+
+  // ---- supplier (G2Bulk): pick products, give them our name, price and look ----
+  const BRANDS = [
+    [/steam/i, 'steam', '#1B2838', 'ستيم'], [/psn|playstation/i, 'psn', '#0B3C8C', 'بلايستيشن'], [/roblox/i, 'roblox', '#2B2B2B', 'روبلوكس'],
+    [/google play/i, 'googleplay', '#0F6B4D', 'جوجل بلاي'], [/xbox/i, 'xbox', '#155E1F', 'إكس بوكس'], [/itunes|apple/i, 'itunes', '#3A3A3C', 'ايتونز'],
+    [/razer/i, 'razer', '#1E3B12', 'ريزر جولد'], [/netflix/i, 'netflix', '#5C0A0E', 'نتفليكس'], [/pubg/i, 'pubg', '#5A4410', 'ببجي'],
+    [/valorant/i, 'valorant', '#5B1A22', 'فالورانت'], [/nintendo/i, 'nintendo', '#6B0F14', 'نينتندو'], [/amazon/i, 'amazon', '#2B2F36', 'أمازون'],
+    [/free ?fire/i, 'freefire', '#5A2A0A', 'فري فاير'], [/yalla/i, 'yalla', '#3B2266', 'يلا'], [/jawaker/i, 'jawaker', '#0D3B55', 'جواكر'],
+  ];
+  const brandOf = (txt, key) => (key && BRANDS.find(b => b[1] === key)) || BRANDS.find(b => b[0].test(txt || '')) || [null, '', '#123D30', ''];
+  // "Steam Global 20 USD" → "20$", "40 GBP PSN UK" → "40£", "800 Robux Global" → "800 R$"
+  const faceOf = (title, face) => {
+    const t = String(title || ''), cur = /GBP|£/i.test(t) ? '£' : /EUR|€/i.test(t) ? '€' : /robux/i.test(t) ? ' R$' : /USD|\$/i.test(t) ? '$' : '';
+    const n = face != null ? Number(face) : Number((t.replace(/,/g, '').match(/\d+(\.\d+)?/) || [0])[0]);
+    return n ? n.toLocaleString('en-US') + cur : '';
+  };
+  const autoCard = (name, title, face, brandKey, category) => {
+    const [, , color] = brandOf((category || '') + ' ' + (title || ''), brandKey);
+    const c = el('div', 'gc'); c.style.background = color;
+    const t = el('div', 't'); const lg = new Image(); lg.src = 'logo.webp'; lg.alt = ''; t.append(el('span', null, '7lwany Store'), lg);
+    c.append(t, el('div', 'v', faceOf(title, face)), el('div', 'n', name));
+    return c;
+  };
+  VIEWS.supplier = async (v, arg) => {
+    head(v, 'منتجات المورّد', 'كتالوج G2Bulk كله هنا. مفيش حاجة بتظهر للزبون غير اللي انت تضيفه، باسمك وسعرك.',
+      btn('line sm', 'حدّث الكتالوج', b => busy(b, async () => { try { await rpc('adm_sup_refresh'); } catch (e) { return toast('ما اتحدّثش'); } toast('بيتحدّث… ثواني'); setTimeout(() => go('supplier', arg), 6000); })));
+    const box = el('div'); v.append(box); loading(box);
+    let it, cat;
+    const f = Object.assign({ q: '', cat: null }, arg || {});
+    try { [it, cat] = await Promise.all([rpc('adm_shop_items'), rpc('adm_sup_catalog', { p_q: f.q || null, p_cat: f.cat })]); } catch (e) { return failed(box, () => go('supplier', arg)); }
+    box.textContent = '';
+    const rate = Number(it.rate) || 55, egp = usd => Math.round(Number(usd) * rate);
+
+    // our products
+    const mine = el('div', 'card'); mine.style.marginBottom = '14px';
+    mine.append(el('h2', null, 'منتجاتك (' + it.items.length + ')'));
+    const note = el('div', 'd'); note.style.margin = '-6px 0 12px'; note.textContent = 'لسه مسودة: هتظهر في الموقع لما نشغّل الشراء من المورّد بالمفتاح الجديد.'; mine.append(note);
+    const grid = el('div', 'pcards');
+    for (const p of it.items) {
+      const pc = el('div', 'pc'), cost = egp(p.usd), gain = Number(p.price) - cost;
+      pc.append(autoCard(p.name_ar, p.title, p.face, p.brand, p.category));
+      const m1 = el('div', 'meta'); const a = el('span'); a.append(el('b', 'num', money(p.price))); a.append(document.createTextNode(' سعرك'));
+      const g2 = el('span', 'num', 'تكلفة ' + money(cost) + ' · ' + (gain >= 0 ? 'مكسب ' : 'خسارة ') + money(Math.abs(gain))); if (gain < 0) g2.style.color = 'var(--bad)';
+      m1.append(a, g2);
+      const m2 = el('div', 'meta'); m2.append(el('span', null, p.title), el('span', 'pill ' + (p.gone || p.stock === 0 ? 'bad' : 'idle'), p.gone ? 'اتشال عند المورّد' : p.stock === 0 ? 'خلصان' : p.stock < 0 ? 'متاح' : 'متاح ' + p.stock));
+      const acts = el('div', 'acts');
+      acts.append(btn('line sm', 'عدّل', () => editItem(p)), btn('line sm', 'شيله', b => {
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'متأكد؟'; return; }
+        return busy(b, async () => { try { await rpc('adm_shop_item_remove', { p_id: p.id }); } catch (e) { return toast('ما اتشالش'); } go('supplier', f); });
+      }));
+      pc.append(m1, m2, acts); grid.append(pc);
+    }
+    if (!it.items.length) grid.append(el('div', 'empty', 'لسه ما ضفتش منتجات. اختار من الكتالوج تحت.'));
+    mine.append(grid); box.append(mine);
+
+    // add / edit form (one at a time, above the catalogue)
+    const formBox = el('div'); box.append(formBox);
+    const form = (title, init, save) => {
+      formBox.textContent = ''; const c = el('div', 'card'); c.style.marginBottom = '14px';
+      c.append(el('h2', null, title));
+      const prev = el('div'); prev.style.maxWidth = '300px'; prev.style.marginBottom = '12px';
+      const two = el('div', 'kv');
+      const mk = (label, val, ltr, mode) => { const w = el('div'); w.append(el('span', null, label)); const i = el('input', 'in' + (ltr ? ' ltr' : '')); i.value = val ?? ''; if (mode) i.inputMode = mode; i.setAttribute('aria-label', label); w.append(i); two.append(w); return i; };
+      const nAr = mk('الاسم اللي يظهر للزبون', init.name_ar), nEn = mk('الاسم بالإنجليزي', init.name_en, true), pr = mk('سعرك بالجنيه', init.price, true, 'decimal');
+      const hint = el('div', 'd'); const draw = () => { prev.textContent = ''; prev.append(autoCard(nAr.value || init.title, init.title, init.face, init.brand, init.category));
+        const cost = egp(init.usd), p = Number(digits(pr.value)); hint.textContent = 'تكلفتك ' + money(cost) + ' (' + init.usd + '$ × ' + rate + ')' + (p ? ' · ' + (p >= cost ? 'مكسب ' + money(p - cost) + ' (' + Math.round((p - cost) / cost * 100) + '%)' : 'خسارة ' + money(cost - p)) : ''); };
+      nAr.oninput = draw; pr.oninput = draw; draw();
+      const m = el('div', 'd'); m.style.color = 'var(--bad)';
+      c.append(prev, two, hint, m, el('div', 'acts'));
+      c.lastChild.append(btn('main', 'احفظ', b => busy(b, async () => { let r; try { r = await save({ name_ar: nAr.value, name_en: nEn.value, price: Number(digits(pr.value)) }); } catch (e) { return toast('ما اتحفظش'); }
+        if (!r.ok) return say(m, r.msg); toast('اتحفظ'); go('supplier', f); })), btn('line sm', 'إلغاء', () => { formBox.textContent = ''; }));
+      formBox.append(c); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); nAr.focus();
+    };
+    const editItem = p => form('عدّل: ' + p.name_ar, { name_ar: p.name_ar, name_en: p.name_en, price: p.price, title: p.title, face: p.face, brand: p.brand, category: p.category, usd: p.usd },
+      x => rpc('adm_shop_item_save', { p_id: p.id, p_product: p.product_id, p_name_ar: x.name_ar, p_name_en: x.name_en || null, p_price: x.price, p_active: null, p_cap: p.cap, p_brand: p.brand }));
+    const addItem = c => {
+      const [, key, , ar] = brandOf(c.category + ' ' + c.title), face = faceOf(c.title, c.face);
+      const sug = Math.ceil(egp(c.usd) * 1.08 / 5) * 5;
+      form('ضيف: ' + c.title, { name_ar: ar ? ar + ' ' + face : c.title, name_en: c.title, price: sug, title: c.title, face: c.face, brand: key, category: c.category, usd: c.usd },
+        x => rpc('adm_shop_item_save', { p_id: null, p_product: c.id, p_name_ar: x.name_ar, p_name_en: x.name_en || null, p_price: x.price, p_active: false, p_cap: null, p_brand: key || null }));
+    };
+
+    // the catalogue
+    const cc = el('div', 'card');
+    const top = el('div', 'inline'); top.style.marginBottom = '10px';
+    const q = el('input', 'in'); q.placeholder = 'دوّر: steam, psn, roblox…'; q.value = f.q; q.style.maxWidth = '260px'; q.setAttribute('aria-label', 'دوّر في الكتالوج');
+    q.onkeydown = e => { if (e.key === 'Enter') go('supplier', { q: q.value, cat: null }); };
+    const sel = el('select', 'in'); sel.style.maxWidth = '260px'; sel.setAttribute('aria-label', 'النوع');
+    sel.append(new Option('كل الأنواع', ''));
+    for (const k of cat.categories) sel.append(new Option(k.title + ' (' + k.in_stock + '/' + k.n + ')', k.id, false, String(f.cat) === String(k.id)));
+    sel.onchange = () => go('supplier', { q: '', cat: sel.value ? Number(sel.value) : null });
+    top.append(q, sel);
+    const rateW = el('div', 'inline'); rateW.style.alignItems = 'center'; rateW.append(el('span', 'd', 'سعر الدولار:'));
+    const ri = el('input', 'in ltr'); ri.value = rate; ri.style.maxWidth = '90px'; ri.inputMode = 'decimal'; ri.setAttribute('aria-label', 'سعر الدولار بالجنيه');
+    rateW.append(ri, btn('line sm', 'احفظ', b => busy(b, async () => { let r; try { r = await rpc('adm_usd_rate_set', { p_rate: Number(ri.value) }); } catch (e) { return toast('ما اتحفظش'); } toast(r.ok ? 'اتحفظ' : r.msg); if (r.ok) go('supplier', f); })));
+    top.append(rateW);
+    cc.append(el('h2', null, 'كتالوج المورّد'), top);
+    const st = el('div', 'd'); st.style.marginBottom = '6px';
+    st.textContent = (cat.synced_at ? 'آخر تحديث ' + when(cat.synced_at) : 'لسه ما اتحدّثش') + ' · بيتحدّث لوحده كل 5 دقايق' + (cat.syncing ? ' · بيتحدّث دلوقتي…' : '');
+    cc.append(st);
+    if (!f.q && !f.cat) cc.append(el('div', 'empty', 'اختار نوع أو دوّر عشان تشوف المنتجات (' + cat.categories.length + ' نوع).'));
+    else if (!cat.products.length) cc.append(el('div', 'empty', 'مفيش منتجات بالشكل ده.'));
+    for (const c of (f.q || f.cat) ? cat.products : []) {
+      const r = el('div', 'cat-row'), l = el('div');
+      l.append(el('div', null, c.title));
+      const d = el('div', 'd num'); d.textContent = c.category + ' · تكلفة ' + c.usd + '$ ≈ ' + money(egp(c.usd)) + ' · ' + (c.stock === 0 ? 'خلصان' : c.stock < 0 ? 'متاح' : 'متاح ' + c.stock);
+      l.append(d); r.append(l);
+      r.append(c.item ? el('span', 'pill done', 'متضاف') : c.stock === 0 ? el('span', 'pill idle', 'خلصان') : btn('line sm', 'ضيف', () => addItem(c)));
+      cc.append(r);
+    }
+    box.append(cc);
   };
 
   // The picture on an order row: the TikTok coin, the iTunes card, or the game's own icon for a Supercell order.
