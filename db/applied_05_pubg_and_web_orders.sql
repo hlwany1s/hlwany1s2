@@ -198,3 +198,6 @@ revoke execute on function public.pubg_touch() from public, anon, authenticated;
 --     adm_orders(..., p_source), adm_web_stats, adm_pubg_do, adm_pubg_proof, adm_pubg_items, adm_pubg_item_set.
 --   web_orders_need_a_signed_in_account: tiktok_web_order, itunes_web_order, itunes_web_cart_order and sc_start
 --     return {ok:false, error:'need_account'} when auth.uid() is null.
+--   store_media_bucket_and_pubg_images_prices: public bucket "store-media" (product pictures only, webp/png/jpeg ≤200 KB),
+--     pubg_items.img (picture name under store-media/pubg/), 325 UC → 300 EGP, Elite Pass Plus hidden, pubg_catalog returns img.
+--     Pictures copied once from the official Midasbuy store pages; the one-off upload function (media-put) is retired (410).
