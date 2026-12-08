@@ -34,25 +34,39 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const myUA = navigator.userAgent;  // informational only — the worker now uses one fixed device
   const ask = async () => {
     try {
-      const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
-        method: 'POST',
-        headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_code: code, p_ua: myUA }),
-        signal: AbortSignal.timeout(8000),
-      });
-      return await r.json();
-    } catch { return null; }   // a timeout / offline blip → the loop retries, it never freezes
+      const ctl = new AbortController();                 // old Safari (iOS<16) has no AbortSignal.timeout
+      const tm = setTimeout(function () { ctl.abort(); }, 8000);
+      try {
+        const r = await fetch('https://yigedrshfiftehckksil.supabase.co/rest/v1/rpc/tiktok_quick_go', {
+          method: 'POST',
+          headers: { apikey: 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: code, p_ua: myUA }),
+          signal: ctl.signal,
+        });
+        return await r.json();
+      } finally { clearTimeout(tm); }
+    } catch (e) { return null; }   // a timeout / offline blip → the loop retries, it never freezes
   };
   const OK = /^https:\/\/(app-va\.tiktokv\.com\/redirect\?|www\.tiktok\.com\/t\/|v[mt]\.tiktok\.com\/)/;
   let shown = false;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  // On Android, force the TikTok APP to open (bypasses browsers that won't hand off the universal link).
+  const appHref = (url) => {
+    if (isAndroid && /^https:\/\/app-va\.tiktokv\.com\/redirect/.test(url)) {
+      return 'intent://' + url.replace(/^https:\/\//, '')
+        + '#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    }
+    return url;
+  };
   const button = (url) => {
     if (!shown) {
       shown = true;
       // NO automatic redirect: a phone opens the TikTok APP only when the customer taps the link himself
       box.innerHTML = '<h1>دوس على الزرار وأكّد في تيك توك</h1><a id="go" class="big">افتح تيك توك</a>'
-        + '<p>بعد ما تأكّد، ارجع للصفحة اللي كنت فاتحها.</p>';
+        + '<p>بعد ما تدوس، تطبيق تيك توك هيفتح على شاشة الدخول — أكّد وارجع للصفحة.</p>'
+        + '<p style="font-size:13px;color:#6f938b">التطبيق مافتحش؟ افتح تطبيق تيك توك بنفسك وصوّر كود الـ QR اللي في صفحة الطلب.</p>';
     }
-    document.getElementById('go').href = url;
+    document.getElementById('go').href = appHref(url);
   };
   try {
     const t0 = Date.now();
