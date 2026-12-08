@@ -208,3 +208,6 @@ revoke execute on function public.pubg_touch() from public, anon, authenticated;
 --     → G2Bulk POST /v1/games/pubgm/order (X-Idempotency-Key = sup_idem). pubg_claim / pubg_sup_update (sent, done, failed + wallet
 --     refund + Telegram, hold = back to paid and retried every 5 min, max 6 tries). Key in edge secret G2BULK_API_KEY (set by owner).
 --   pubg_fulfil_minute_tick: cron "pubg-fulfil-tick" every minute polls /v1/games/order/status until COMPLETED / FAILED.
+--   pubg_wallet_transfer_auto_match: pubg_vf_claims (+ guard), the TikTok / Supercell / top-up guards and matchers skip PUBG-used
+--     messages, pubg_vf_match() runs inside vf_timeout (every 15 s): exact sender (phone, or InstaPay username) and full amount →
+--     paid → supplier. Same sender waiting elsewhere, or less money than the price → left for a person, with a note.
