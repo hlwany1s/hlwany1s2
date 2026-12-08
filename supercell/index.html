@@ -329,7 +329,12 @@ async function rpc(fn, args) {
     method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {})
   });
   if (!r.ok) throw new Error('net');
-  return r.json();
+  const j = await r.json();
+  if (j && j.error === 'need_account') {
+    try { localStorage.setItem('7l_next', JSON.stringify({ p: '/supercell/', at: Date.now() })); } catch (x) {}
+    location.href = '/account/?need=1';
+  }
+  return j;
 }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const n = (x) => Number(x).toLocaleString('en-US'); // English digits everywhere (prices, counts)
@@ -510,6 +515,11 @@ function vEmail() {
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
     if (!okMail()) return;
+    // buying needs an account: sign in first, then come straight back here
+    if (!(window.acct && acct.has())) {
+      try { localStorage.setItem('7l_next', JSON.stringify({ p: '/supercell/', at: Date.now() })); } catch (x) {}
+      location.href = '/account/?need=1'; return;
+    }
     const em = document.getElementById('email').value.trim();
     await act('go', async () => {
       const r = await rpc('sc_start', { p_email: em });

@@ -263,7 +263,8 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const ICON = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
 
   /* ---------- vocabulary ---------- */
-  const SVC = { tiktok: ['تيك', 'تيك توك'], itunes: ['كارت', 'ايتونز'], supercell: ['SC', 'سوبر سيل'] };
+  const SVC = { tiktok: ['تيك', 'تيك توك'], itunes: ['كارت', 'ايتونز'], supercell: ['SC', 'سوبر سيل'], pubg: ['PG', 'ببجي'] };
+  const PG_IMG = 'https://cdn.g2bulk.com/images/pubgm.png';
   const STATUS = {
     pending_payment: ['مستني الدفع', 'idle'], submitted: ['قيد التنفيذ', 'wait'], review: ['تحت المراجعة', 'info'], paid: ['مدفوع · في الطابور', 'wait'],
     recharging: ['بيتشحن', 'wait'], needs_review: ['محتاج مراجعة', 'info'], done: ['تم', 'done'], delivered: ['تم التسليم', 'done'],
@@ -272,7 +273,8 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const pill = s => { const [t, c] = STATUS[s] || [s || '—', 'idle']; return el('span', 'pill ' + c, t); };
   const EVENT = { signup: 'فتح الحساب', phone_linked: 'ربط رقم', ticket_opened: 'فتح تذكرة', topup_requested: 'طلب شحن محفظة', wallet_topup: 'محفظته اتشحنت', wallet_adjust: 'رصيده اتعدّل', wallet_paid: 'دفع من المحفظة', promo_used: 'فعّل كود هدية', promo_try: 'جرّب كود هدية', referral_try: 'جرّب كود دعوة', referral_set: 'جه بدعوة', wallet_refund: 'فلوسه رجعت للمحفظة', phone_unlinked: 'لغى ربط الرقم', profile_saved: 'عدّل بياناته', login_phone: 'دخل برقمه',
     telegram_connected: 'ربط تليجرام', codes_viewed: 'فتح أكواد طلبه', email_changed: 'الإيميل اتغيّر', locked: 'اتقفل', unlocked: 'اتفتح', username_set: 'الإدارة غيّرت اسم المستخدم', username_removed: 'الإدارة سحبت اسم المستخدم' };
-  const ACTION = { tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
+  const ACTION = { pubg_paid: 'أكّد دفع طلب ببجي', pubg_done: 'علّم طلب ببجي اتشحن', pubg_unpaid: 'علّم طلب ببجي التحويل موصلش', pubg_reject: 'رفض طلب ببجي',
+    pubg_fail: 'علّم طلب ببجي فشل', pubg_reopen: 'رجّع طلب ببجي قيد التنفيذ', pubg_price: 'غيّر سعر باقة ببجي', tiktok_retry: 'أعاد محاولة طلب تيك توك', tiktok_done: 'علّم طلب تيك توك اتشحن', tiktok_close: 'قفل طلب تيك توك', tiktok_vf_paid: 'أكّد دفع طلب تيك توك',
     shop_item_save: 'حفظ منتج مورّد', shop_item_image: 'غيّر صورة منتج مورّد', shop_item_remove: 'شال منتج مورّد', usd_rate_set: 'غيّر سعر الدولار', promo_new: 'عمل كود هدية', promo_on: 'شغّل كود هدية', promo_off: 'وقّف كود هدية', cashback_set: 'غيّر نسبة الكاش باك', wallet_refund: 'رجّع فلوس طلب للمحفظة', wallet_adjust: 'عدّل رصيد محفظة', topup_credit: 'ضاف شحن محفظة بإيده', wallet_on: 'فتح المحفظة للعملاء', wallet_off: 'قفل المحفظة على العملاء', ticket_reply: 'رد على تذكرة', ticket_close: 'قفل تذكرة', sc_done: 'علّم طلب سوبر سيل تم', sc_failed: 'علّم طلب سوبر سيل فشل', sc_paid: 'أكّد دفع طلب سوبر سيل', price_tiktok: 'غيّر سعر باقة تيك توك', price_itunes: 'غيّر سعر كارت ايتونز', line_receive: 'غيّر رقم الاستقبال', line_save: 'عدّل إعدادات خط', itunes_status: 'غيّر حالة طلب ايتونز', itunes_deliver: 'سلّم أكواد ايتونز على الموقع', itunes_codes_viewed: 'فتح أكواد طلب ايتونز', customer_lock: 'قفل حساب', customer_unlock: 'فتح حساب', customer_username: 'غيّر اسم مستخدم', team_set: 'عدّل الفريق' };
 
   /* ---------- sections ---------- */
@@ -280,6 +282,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const SECTIONS = [
     ['home', 'الرئيسية', ICON('<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')],
     ['orders', 'الطلبات', ICON('<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>')],
+    ['web', 'طلبات الموقع', ICON('<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.300 2.400 3.500 5.200 3.500 8.500s-1.200 6.100-3.500 8.500c-2.300-2.400-3.500-5.200-3.500-8.500s1.200-6.100 3.500-8.500z"/>')],
     ['live', 'شغّال دلوقتي', ICON('<circle cx="12" cy="12" r="3"/><path d="M5.500 5.500a9 9 0 0 0 0 13M18.500 5.500a9 9 0 0 1 0 13M8.300 8.300a5 5 0 0 0 0 7.400M15.700 8.300a5 5 0 0 1 0 7.400"/>')],
     ['customers', 'العملاء', ICON('<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.600a3.500 3.500 0 0 1 0 6.800M18 14.300c2 .7 3.500 2.600 3.500 5.700"/>')],
     ['tickets', 'التذاكر', ICON('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/>')],
@@ -288,6 +291,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     ['activity', 'نشاط الموقع', ICON('<path d="M3 12h4l2.500-7 4 14 2.500-7H21"/>')],
     ['lines', 'الخطوط والتحويلات', ICON('<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18h2"/>')],
     ['calc', 'الحاسبة والأسعار', ICON('<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>')],
+    ['pubg', 'ببجي والأسعار', ICON('<path d="M6.500 8h11a4 4 0 0 1 3.900 4.900l-.9 3.900a2.300 2.300 0 0 1-4 1L15 16H9l-1.500 1.800a2.300 2.300 0 0 1-4-1l-.9-3.900A4 4 0 0 1 6.500 8z"/><path d="M8 11v3M6.500 12.500h3M15.500 12h.01M17.500 13.500h.01"/>')],
     ['-', 'تيك توك'],
     ['/panel', 'لوحة الشحن واللينكات', ICON('<path d="M12 5v14M5 12h14"/>')],
     ['/wallets', 'المحافظ والتحويلات', ICON('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h15V6"/>')],
@@ -367,20 +371,35 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 
   /* ---------- orders ---------- */
   VIEWS.orders = (v, arg) => {
-    const f = Object.assign({ service: 'all', state: 'open', q: '' }, arg || {});
-    head(v, 'الطلبات', 'تيك توك وايتونز وسوبر سيل في مكان واحد.');
+    const f = Object.assign({ service: 'all', state: 'open', q: '', source: 'all' }, arg || {});
+    const web = f.source === 'web';
+    if (web) head(v, 'طلبات الموقع', 'الطلبات اللي العملاء عملوها بنفسهم من الموقع بس، من غير طلبات التليجرام واللينكات اليدوية.', btn('line sm', 'تحديث', () => go('web', f)));
+    else head(v, 'الطلبات', 'تيك توك وايتونز وسوبر سيل وببجي في مكان واحد.');
+    if (web) {
+      const sb = el('div'); v.append(sb); loading(sb);
+      rpc('adm_web_stats').then(d => {
+        sb.textContent = '';
+        const stat = (k, val, sub, warn) => { const n = el('div', 'stat' + (warn && val > 0 ? ' warn' : '')); n.append(el('div', 'k', k), el('div', 'v num', String(val)), el('div', 's', sub)); return n; };
+        const g = el('div', 'grid'), by = d.by || {};
+        g.append(stat('كل طلبات الموقع', d.total, 'تيك توك ' + (by.tiktok || 0) + ' · ايتونز ' + (by.itunes || 0) + ' · سوبر سيل ' + (by.supercell || 0) + ' · ببجي ' + (by.pubg || 0)),
+          stat('النهارده', d.today, money(d.today_egp) + ' اتنفذ'), stat('محتاج متابعة', d.open, 'مدفوع أو مستني مراجعة', true),
+          stat('تم', d.done, money(d.egp) + ' إجمالي'));
+        const tg = el('p', 'd'); tg.style.margin = '8px 2px 14px'; tg.textContent = 'للمقارنة: طلبات التليجرام واللينكات اليدوية لتيك توك ' + d.tg_total + ' طلب، ومش محسوبة هنا.';
+        sb.append(g, tg);
+      }).catch(() => failed(sb, () => go('web', f)));
+    }
     const bar = el('div', 'bar'), list = el('div', 'list');
     const chipSet = (opts, key) => { const c = el('div', 'chips'); for (const [val, label] of opts) { const b = el('button', null, label); b.type = 'button';
       b.setAttribute('aria-pressed', String(f[key] === val)); b.onclick = () => { f[key] = val; for (const x of c.children) x.setAttribute('aria-pressed', String(x === b)); load(); }; c.append(b); } return c; };
     const q = el('input', 'in search ltr'); q.type = 'search'; q.inputMode = 'numeric'; q.placeholder = 'رقم الطلب أو الموبايل'; q.value = f.q; q.setAttribute('aria-label', 'بحث في الطلبات');
     let qt = 0; q.oninput = () => { q.value = digits(q.value); clearTimeout(qt); qt = setTimeout(() => { f.q = q.value; load(); }, 350); };
-    bar.append(chipSet([['all', 'كل الخدمات'], ['tiktok', 'تيك توك'], ['itunes', 'ايتونز'], ['supercell', 'سوبر سيل']], 'service'),
+    bar.append(chipSet([['all', 'كل الخدمات'], ['tiktok', 'تيك توك'], ['itunes', 'ايتونز'], ['supercell', 'سوبر سيل'], ['pubg', 'ببجي']], 'service'),
       chipSet([['open', 'محتاج متابعة'], ['done', 'تم'], ['bad', 'مرفوض وفشل'], ['all', 'الكل']], 'state'), q);
     v.append(bar, list);
     let seq = 0;
     const load = async () => {
       const mine = ++seq; loading(list);
-      let rows; try { rows = await rpc('adm_orders', { p_service: f.service, p_state: f.state, p_q: f.q || null }); } catch (e) { if (mine === seq) failed(list, load); return; }
+      let rows; try { rows = await rpc('adm_orders', { p_service: f.service, p_state: f.state, p_q: f.q || null, p_source: f.source }); } catch (e) { if (mine === seq) failed(list, load); return; }
       if (mine !== seq) return;
       list.textContent = '';
       if (!rows.length) { list.append(el('div', 'empty', f.q ? 'مفيش طلب بالرقم ده.' : 'مفيش طلبات هنا دلوقتي.')); return; }
@@ -389,6 +408,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     };
     load();
   };
+  VIEWS.web = (v, arg) => VIEWS.orders(v, Object.assign({ state: 'all' }, arg || {}, { source: 'web' }));
   // WhatsApp message to the customer with the order's codes, ready to send.
   const waCodes = (o, codes) => {
     const a = el('a', 'btn line sm', 'ابعتها على واتساب كمان'); a.target = '_blank'; a.rel = 'noopener';
@@ -412,6 +432,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       item('إيميل الطلب', o.contact_email, true);
       if (o.service === 'tiktok') { item('حساب تيك توك', o.extra, true); item('ملاحظة النظام', o.note); }
       if (o.service === 'supercell') { item('إيميل سوبر سيل', o.extra, true); item('ملاحظة النظام', o.note); }
+      if (o.service === 'pubg') { item('ID اللاعب', o.extra, true); item('آخر تعديل بواسطة', o.note); }
       if (o.service === 'itunes') item('آخر تعديل بواسطة', o.note);
       more.append(kv);
       const acts = el('div', 'acts');
@@ -464,11 +485,65 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
         if (owner && ['pending_payment', 'needs_review'].includes(o.status)) sure('line', 'أكّد الدفع يدوي', sc('paid'));
         if (!['done', 'failed'].includes(o.status)) sure('bad', 'علّمه فشل', sc('failed'));
       }
+      if (o.service === 'pubg') {
+        const pg = a => () => rpc('adm_pubg_do', { p_order: o.id, p_action: a });
+        const cp = btn('line sm', 'انسخ الـ ID', async b => { try { await navigator.clipboard.writeText(o.extra); b.textContent = 'اتنسخ'; } catch (e) { toast('انسخه بإيدك: ' + o.extra); } });
+        acts.prepend(cp);
+        if (o.status !== 'pending_payment' && o.vf_to !== 'محفظة الموقع') acts.append(btn('line sm', 'صورة التحويل', b => busy(b, async () => {
+          let r; try { r = await rpc('adm_pubg_proof', { p_order: o.id }); } catch (e) { toast('معرفناش نجيب الصورة.'); return; }
+          if (!r.ok) { toast('مفيش صورة تحويل على الطلب ده.'); return; }
+          const im = el('img'); im.alt = 'صورة التحويل'; im.src = r.image; im.style.cssText = 'display:block;max-width:100%;max-height:420px;border-radius:12px;margin:12px 0';
+          more.insertBefore(im, acts); b.remove();
+        })));
+        if (owner && ['pending_payment', 'submitted', 'unpaid'].includes(o.status)) sure('main', 'التحويل وصل — أكّد الدفع', pg('paid'));
+        if (['submitted', 'paid', 'recharging', 'failed'].includes(o.status)) sure('line', 'علّمه اتشحن', pg('done'));
+        if (o.status === 'submitted') sure('bad', 'التحويل موصلش', pg('unpaid'));
+        if (['paid', 'recharging'].includes(o.status)) sure('bad', 'علّمه فشل', pg('fail'));
+        if (['pending_payment', 'submitted', 'paid', 'unpaid'].includes(o.status)) sure('bad', 'ارفض الطلب', pg('reject'));
+        if (['failed', 'unpaid', 'rejected'].includes(o.status)) sure('line', 'رجّعه قيد التنفيذ', pg('reopen'));
+      }
       more.append(acts);
-      if (o.service !== 'itunes' && !owner) more.append(el('p', 'd', 'تأكيد الدفع اليدوي للمالك بس، لأنه بيبدأ شحن حقيقي.'));
+      if (o.service === 'pubg' && !owner) more.append(el('p', 'd', 'تأكيد الدفع للمالك بس، لأنه هيبدأ شحن حقيقي من المورد.'));
+      else if (o.service !== 'itunes' && !owner) more.append(el('p', 'd', 'تأكيد الدفع اليدوي للمالك بس، لأنه بيبدأ شحن حقيقي.'));
       row.append(more);
     };
     return row;
+  };
+
+  /* ---------- PUBG packages and prices ---------- */
+  const PG_GRP = { uc: 'الشدات', wow: 'WOW كوينز', prime: 'برايم', pass: 'رويال باس', pack: 'العروض والباكات' };
+  VIEWS.pubg = async v => {
+    const owner = me.role === 'owner';
+    head(v, 'ببجي والأسعار', owner ? 'الباقات اللي ظاهرة في المتجر. التكلفة من المورد محسوبة بسعر الدولار اللي في الإعدادات.' : 'الباقات اللي ظاهرة في المتجر. تعديل الأسعار للمالك بس.',
+      btn('line sm', 'طلبات ببجي', () => go('web', { service: 'pubg' })));
+    const box = el('div'); v.append(box); loading(box);
+    let d; try { d = await rpc('adm_pubg_items'); } catch (e) { return failed(box, () => go('pubg')); }
+    box.textContent = '';
+    box.append(el('p', 'd', 'سعر الدولار: ' + d.rate + ' ج · الربح = سعرنا − (تكلفة المورد بالدولار × سعر الدولار).'));
+    let last = '';
+    for (const it of d.items) {
+      if (it.grp !== last) { last = it.grp; const s = el('div', 'sec'); s.append(el('h2', null, PG_GRP[it.grp] || it.grp)); box.append(s); }
+      const row = el('div', 'row'), top = el('div'); top.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap';
+      const mid = el('div'); mid.style.cssText = 'flex:1;min-width:160px';
+      const profit = Math.round((it.price - it.cost_egp) * 100) / 100;
+      const sub = el('div', 'd'); sub.append(document.createTextNode('المورد: ' + it.sup + ' · تكلفة ')); sub.append(el('span', 'num', it.cost_usd + '$ ≈ ' + money(it.cost_egp)));
+      sub.append(document.createTextNode(' · ربح ')); sub.append(el('span', 'num', money(profit)));
+      mid.append(el('div', 't', it.name), sub);
+      top.append(svcIcon('pubg'), mid);
+      if (owner) {
+        const pr = el('input', 'in ltr num'); pr.type = 'text'; pr.inputMode = 'decimal'; pr.value = it.price; pr.style.width = '110px'; pr.setAttribute('aria-label', 'سعر ' + it.name);
+        const on = el('label', 'd'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = it.active; on.append(cb, document.createTextNode(' ظاهر'));
+        on.style.cssText = 'display:flex;align-items:center;gap:6px';
+        top.append(pr, on, btn('main sm', 'احفظ', b => busy(b, async () => {
+          const price = Number(String(pr.value).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[^0-9.]/g, '')) || 0;
+          let r; try { r = await rpc('adm_pubg_item_set', { p_id: it.id, p_price: price, p_active: cb.checked }); } catch (e) { toast('معرفناش نحفظ. جرّب تاني.'); return; }
+          toast(r.msg); if (r.ok) go('pubg');
+        })));
+      } else {
+        top.append(el('div', 't num', money(it.price)), pill(it.active ? 'done' : 'cancelled'));
+      }
+      row.append(top); box.append(row);
+    }
   };
 
   /* ---------- customers ---------- */
@@ -887,7 +962,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   };
   function svcIcon(service, id, text) {
     const d = el('div', 'svc ' + service);
-    if (service === 'tiktok' || service === 'itunes') { const i = new Image(); i.alt = ''; i.src = service === 'tiktok' ? 'coin.svg' : 'card.webp'; d.append(i); }
+    if (service === 'tiktok' || service === 'itunes' || service === 'pubg') { const i = new Image(); i.alt = ''; i.src = service === 'tiktok' ? 'coin.svg' : service === 'pubg' ? PG_IMG : 'card.webp'; d.append(i); }
     else { d.textContent = text || 'SC'; if (id) { d.dataset.sc = id; d.dataset.id = id; clearTimeout(gamesT); gamesT = setTimeout(fillGames, 60); } }
     return d;
   }
