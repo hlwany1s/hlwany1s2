@@ -199,18 +199,21 @@ button{font-family:inherit}
 .portal.pg .pv{background:radial-gradient(100% 90% at 50% 0%,rgba(242,169,0,.4),transparent 60%),linear-gradient(160deg,#2b2412,#0c1418)}
 .portal .pgimg{width:50%;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 14px 30px rgba(0,0,0,.55);transition:transform .5s var(--ease)}
 .portal.pg:hover .pgimg{transform:rotate(-5deg) scale(1.06)}
-.pgid{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border-radius:22px;border:1px solid rgba(242,193,78,.45);background:linear-gradient(135deg,rgba(242,169,0,.14),rgba(9,24,40,.9))}
-.pgid img{width:58px;height:58px;border-radius:16px;object-fit:cover}
-.pgid b{display:block;font-weight:700;font-size:16px}
-.pgid small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
-.pgid input{grid-column:1/-1;width:100%;font-family:inherit;font-weight:700;font-size:22px;letter-spacing:1px;direction:ltr;text-align:center;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(6,18,14,.85);color:var(--white);outline:none}
-.pgid input:focus{border-color:#F2C14E;box-shadow:0 0 0 4px rgba(242,193,78,.16)}
-.pgid .err{grid-column:1/-1;color:#ff8a8a;font-size:13px;min-height:0}
+.pgid{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:16px;border:1px solid rgba(242,193,78,.4);background:rgba(242,169,0,.07)}
+.pgid label{font-weight:700;font-size:14.5px;white-space:nowrap}
+.pgid input{flex:1;min-width:150px;max-width:260px;font-family:inherit;font-weight:700;font-size:16px;letter-spacing:.5px;direction:ltr;text-align:left;padding:8px 12px;border-radius:11px;border:1.5px solid var(--line2);background:rgba(6,18,14,.85);color:var(--white);outline:none}
+.pgid input:focus{border-color:#F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.16)}
+.pgid small{color:var(--muted);font-size:12.5px}
+.pgid .err{flex-basis:100%;color:#ff8a8a;font-size:13px}
+.pgid .err:empty{display:none}
 .pgtabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .pgtabs button{font-family:inherit;font-weight:600;font-size:14px;padding:9px 15px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(11,29,23,.9);color:var(--mint);transition:border-color .2s,background .2s}
 .pgtabs button[aria-pressed=true]{background:#F2C14E;border-color:#F2C14E;color:#1a1405}
 .tkt .face.pg{background:radial-gradient(120% 120% at 100% 0%,rgba(242,169,0,.42),transparent 60%),#14110a;color:#fff;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
 .tkt .face.pg img{width:30%;max-width:58px;aspect-ratio:1;border-radius:18%;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.tkt .face.pg img.pile{width:38%;max-width:84px;border-radius:0;box-shadow:none;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.tkt .face.pg.cover{padding:0;background:#14110a}
+.tkt .face.pg.cover img{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;object-fit:cover}
 .tkt .face.pg .val{background:none;padding:0;box-shadow:none;color:#fff;font-size:clamp(20px,2.6vw,28px)}
 .tkt .face.pg small{display:block;font-size:10.5px;letter-spacing:1.5px;color:#F2C14E;font-weight:600;margin-top:2px;direction:ltr;text-align:left}
 .ck .item img.pgi{border-radius:12px;object-fit:cover}
@@ -1345,6 +1348,8 @@ function payStep(item, ord, st, o){
 
 // ---- ببجي موبايل: الشحن بالـ ID، والأسعار من السيرفر ----
 const PG_IMG = 'https://cdn.g2bulk.com/images/pubgm.png';
+const PG_MEDIA = 'https://yigedrshfiftehckksil.supabase.co/storage/v1/object/public/store-media/pubg/';
+const pgPic = it => it.img ? PG_MEDIA + encodeURIComponent(it.img) + '.webp' : PG_IMG;
 const PG_GROUPS = [['uc','الشدات','UC'],['wow','WOW كوينز','WOW COINS'],['prime','برايم','PRIME'],['pass','رويال باس','ELITE PASS'],['pack','العروض والباكات','PACK']];
 let PUBG = null, pgGrp = 'uc';
 const escH = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1352,10 +1357,12 @@ const pgSaved = () => { try { return localStorage.getItem('7l_pubg_id') || ''; }
 const pgKeep = v => { try { localStorage.setItem('7l_pubg_id', v); } catch(e){} };
 function pubgCard(it){
   const g = PG_GROUPS.find(x => x[0] === it.grp) || ['', '', ''];
-  const face = it.qty ? `<div><div class="val num">${fmt(it.qty)}</div><small>${g[2]}</small></div>` : `<div><div class="val" style="font-size:17px;direction:ltr">${g[2]}</div></div>`;
+  const pile = it.img && (it.grp === 'uc' || it.grp === 'wow');
+  const face = it.img && !pile ? `<div class="face pg cover"><img src="${pgPic(it)}" alt="" loading="lazy" decoding="async"></div>`
+    : `<div class="face pg"><img${pile ? ' class="pile"' : ''} src="${pgPic(it)}" alt="" loading="lazy" decoding="async">${it.qty ? `<div><div class="val num">${fmt(it.qty)}</div><small>${g[2]}</small></div>` : `<div><div class="val" style="font-size:17px;direction:ltr">${g[2]}</div></div>`}</div>`;
   return `
   <article class="tkt">
-    <div class="face pg"><img src="${PG_IMG}" alt="" loading="lazy" decoding="async">${face}</div>
+    ${face}
     <div class="cut"></div>
     <div class="body">
       <div class="live"><i></i>متوفر</div>
@@ -1376,9 +1383,9 @@ async function renderPubg(){
   const groups = PG_GROUPS.filter(x => PUBG.some(i => i.grp === x[0]));
   if (!groups.some(x => x[0] === pgGrp) && groups.length) pgGrp = groups[0][0];
   g.innerHTML = `
-    <div class="pgid"><img src="${PG_IMG}" alt="" decoding="async">
-      <div><b>ID اللاعب</b><small>من اللعبة: اضغط على صورتك فوق، والـ ID هو الرقم اللي تحت اسمك.</small></div>
-      <input id="pgId" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 5123456789" aria-label="ID اللاعب في ببجي" value="${escH(pgSaved())}">
+    <div class="pgid"><label for="pgId">ID اللاعب</label>
+      <input id="pgId" type="text" inputmode="numeric" autocomplete="off" placeholder="5123456789" value="${escH(pgSaved())}">
+      <small>تلاقيه تحت اسمك في اللعبة</small>
       <div class="err" id="pgErr"></div>
     </div>
     <div class="pgtabs" role="group" aria-label="نوع الشحن">${groups.map(x => `<button type="button" data-grp="${x[0]}" aria-pressed="${x[0] === pgGrp}">${x[1]}</button>`).join('')}</div>
@@ -1400,7 +1407,7 @@ function pubgPick(id){
 }
 function buyPubg(it, pid){
   track(`/checkout/pubg/${it.id}`); px('InitiateCheckout',{value:+it.price,content_category:'pubg'});
-  const item = `<div class="item"><img class="pgi" src="${PG_IMG}" alt=""><div><b>ببجي — ${escH(it.name)}</b><span>${fmt(it.price)} ج.م</span></div></div>`;
+  const item = `<div class="item"><img class="pgi" src="${pgPic(it)}" alt="" style="object-fit:contain"><div><b>ببجي — ${escH(it.name)}</b><span>${fmt(it.price)} ج.م</span></div></div>`;
   openCk(`${head('تأكيد الطلب')}${item}
     <label class="agree"><input type="checkbox" id="ckAgree"> الـ ID ده بتاعي ومتأكد منه: <b class="num" style="direction:ltr">${pid}</b><br>الشحن بينزل على الـ ID ده ومينفعش يترجع.</label>
     <label for="ckPhone">رقم واتساب للتواصل</label>
