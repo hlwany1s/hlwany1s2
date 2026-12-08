@@ -69,7 +69,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     return url;
   };
   // in-app browsers (WhatsApp / Facebook / Instagram / webview) can't hand off to the TikTok app → tell them to use the phone browser, or the QR.
-  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|WhatsApp|Snapchat|Messenger|; wv\)|GSA\//i.test(navigator.userAgent);
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|TikTok|BytedanceWebview|musical_ly|trill|LinkedInApp|Line\/|Twitter|WhatsApp|Snapchat|Messenger|; wv\)|GSA\//i.test(navigator.userAgent);
   let qrFor = '';
   const drawQr = (url) => {                               // the same login link as a QR → scanned from INSIDE TikTok it works on every phone
     if (qrFor === url || typeof qrcode !== 'function') return;
@@ -95,7 +95,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       // NO automatic redirect: a phone opens the TikTok APP only when the customer taps the link himself
       box.innerHTML = '<h1>دوس على الزرار وأكّد في تيك توك</h1><a id="go" class="big">افتح تيك توك</a>'
         + '<p>بعد ما تدوس، تطبيق تيك توك هيفتح على شاشة الدخول. أكّد وارجع للصفحة.</p>'
-        + (inApp ? '<div class="warn">انت فاتح الصفحة من متصفح جوّه تطبيق تاني. لو الزرار مافتحش تيك توك، <b>افتح الصفحة من متصفح التليفون نفسه</b> (Safari أو Chrome)، أو استخدم كود الـ QR تحت.</div>' : '')
+        + (inApp ? '<div class="warn">انت فاتح الصفحة من متصفح جوّه تطبيق تاني (زي واتساب). لو الزرار مافتحش تيك توك: دوس على <b>زرار القايمة (⋯ أو ⋮)</b> فوق واختار <b>«فتح في Safari / المتصفح»</b> — أو الأسهل، استخدم كود الـ QR تحت على طول.</div>' : '')
         + '<div class="alt"><h2>التطبيق مافتحش؟ ادخل بكود الـ QR</h2>'
         + '<img id="qr" alt="كود QR لتسجيل الدخول"><button id="save" type="button">احفظ صورة الكود</button>'
         + '<ol>'
