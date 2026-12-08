@@ -1156,7 +1156,7 @@ function route(){
   if (key === 'itunes' || key === 'countries'){ howFor('itunes'); px('ViewContent',{content_category:'itunes'}); return show('countries'); }
   if (key === 'pubg'){
     howFor('tiktok'); px('ViewContent',{content_category:'pubg'});
-    renderPubg();
+    setTimeout(renderPubg, 0);   // the PUBG code is further down this script; on a first load straight to #pubg it isn't defined yet
     return show('pubg');
   }
   if (key === 'tiktok'){
