@@ -1326,7 +1326,9 @@ function payStep(item, ord, st, o){
     $('pNum').textContent = m === 'instapay' ? st.instapay : st.vf_to;
     $('pFromLbl').textContent = m === 'instapay' ? 'يوزر إنستاباي بتاعك' : 'الرقم اللي حوّلت منه';
     $('pFrom').placeholder = m === 'instapay' ? 'name@instapay' : '01xxxxxxxxx';
-    $('pFrom').type = m === 'instapay' ? 'text' : 'tel'; $('pFrom').value = '';
+    // InstaPay is a username (letters, dots, @), so the phone keypad must give way to the full keyboard
+    $('pFrom').type = m === 'instapay' ? 'text' : 'tel'; $('pFrom').inputMode = m === 'instapay' ? 'text' : 'numeric'; $('pFrom').value = '';
+    $('pFrom').setAttribute('autocapitalize', 'off'); $('pFrom').setAttribute('autocorrect', 'off'); $('pFrom').spellcheck = false;
   };
   ckBox.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
   $('pCopy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('pNum').textContent); $('pCopy').textContent = 'اتنسخ ✓'; });
