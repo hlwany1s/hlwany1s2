@@ -211,3 +211,5 @@ revoke execute on function public.pubg_touch() from public, anon, authenticated;
 --   pubg_wallet_transfer_auto_match: pubg_vf_claims (+ guard), the TikTok / Supercell / top-up guards and matchers skip PUBG-used
 --     messages, pubg_vf_match() runs inside vf_timeout (every 15 s): exact sender (phone, or InstaPay username) and full amount →
 --     paid → supplier. Same sender waiting elsewhere, or less money than the price → left for a person, with a note.
+--   web_order_numbers_step_7_then_8: website order numbers (itunes_web_orders, sc_orders, pubg_orders) = base + 7n + floor(n/2)
+--     via web_next_no(tbl) and web_no_base (base = the number each table was at). TikTok numbering unchanged.
