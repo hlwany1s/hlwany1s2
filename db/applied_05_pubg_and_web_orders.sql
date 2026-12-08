@@ -201,3 +201,6 @@ revoke execute on function public.pubg_touch() from public, anon, authenticated;
 --   store_media_bucket_and_pubg_images_prices: public bucket "store-media" (product pictures only, webp/png/jpeg ≤200 KB),
 --     pubg_items.img (picture name under store-media/pubg/), 325 UC → 300 EGP, Elite Pass Plus hidden, pubg_catalog returns img.
 --     Pictures copied once from the official Midasbuy store pages; the one-off upload function (media-put) is retired (410).
+--   pubg_player_names / pubg_player_names_in_orders: pubg_players cache (player_id → valid, in-game name), pubg_orders.player_name
+--     stamped on insert, IDs known not to exist are refused, name shown in status / account detail / admin list.
+--   Edge function pubg-player: GET ?id= → G2Bulk /v1/games/checkPlayerId (public, no key), cached a day.
