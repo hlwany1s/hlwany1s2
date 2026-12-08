@@ -196,6 +196,27 @@ button{font-family:inherit}
 .tkt .face.coins img{width:34%;max-width:62px;aspect-ratio:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));transition:transform .6s var(--ease)}
 .tkt:hover .face.coins img{transform:rotateY(360deg) scale(1.08)}
 .tkt .face.coins .val{background:none;padding:0;box-shadow:none;color:#fff;font-size:clamp(24px,3vw,32px)}
+.portal.pg .pv{background:radial-gradient(100% 90% at 50% 0%,rgba(242,169,0,.4),transparent 60%),linear-gradient(160deg,#2b2412,#0c1418)}
+.portal .pgimg{width:50%;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 14px 30px rgba(0,0,0,.55);transition:transform .5s var(--ease)}
+.portal.pg:hover .pgimg{transform:rotate(-5deg) scale(1.06)}
+.pgid{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border-radius:22px;border:1px solid rgba(242,193,78,.45);background:linear-gradient(135deg,rgba(242,169,0,.14),rgba(9,24,40,.9))}
+.pgid img{width:58px;height:58px;border-radius:16px;object-fit:cover}
+.pgid b{display:block;font-weight:700;font-size:16px}
+.pgid small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+.pgid input{grid-column:1/-1;width:100%;font-family:inherit;font-weight:700;font-size:22px;letter-spacing:1px;direction:ltr;text-align:center;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(6,18,14,.85);color:var(--white);outline:none}
+.pgid input:focus{border-color:#F2C14E;box-shadow:0 0 0 4px rgba(242,193,78,.16)}
+.pgid .err{grid-column:1/-1;color:#ff8a8a;font-size:13px;min-height:0}
+.pgtabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.pgtabs button{font-family:inherit;font-weight:600;font-size:14px;padding:9px 15px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(11,29,23,.9);color:var(--mint);transition:border-color .2s,background .2s}
+.pgtabs button[aria-pressed=true]{background:#F2C14E;border-color:#F2C14E;color:#1a1405}
+.tkt .face.pg{background:radial-gradient(120% 120% at 100% 0%,rgba(242,169,0,.42),transparent 60%),#14110a;color:#fff;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.tkt .face.pg img{width:30%;max-width:58px;aspect-ratio:1;border-radius:18%;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.tkt .face.pg .val{background:none;padding:0;box-shadow:none;color:#fff;font-size:clamp(20px,2.6vw,28px)}
+.tkt .face.pg small{display:block;font-size:10.5px;letter-spacing:1.5px;color:#F2C14E;font-weight:600;margin-top:2px;direction:ltr;text-align:left}
+.ck .item img.pgi{border-radius:12px;object-fit:cover}
+.ck .need{text-align:center;padding:6px 4px 2px}
+.ck .need p{color:var(--muted);font-size:14.5px;line-height:1.8;margin:4px 0 16px}
+.ck .need a.buy{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;text-decoration:none}
 .tkt .face.coins small{display:block;font-size:10.5px;letter-spacing:2px;color:#FFE58A;font-weight:600;margin-top:2px}
 /* the cut between the face and the price, like the order ticket */
 .tkt .cut{position:relative;height:0;margin:14px 0 0;border-top:1.5px dashed var(--line2)}
@@ -514,6 +535,11 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
         <span class="pm"><span><b>عملات تيك توك</b><span class="cnt" id="tiktokCnt"></span></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span></span>
         <span class="shine"></span>
       </button>
+      <button class="portal pg" type="button" data-go="pubg" aria-label="شدات ببجي موبايل">
+        <span class="pv"><img class="pgimg" src="https://cdn.g2bulk.com/images/pubgm.png" alt="" decoding="async"><span class="tt-word">PUBG Mobile</span></span>
+        <span class="pm"><span><b>شدات ببجي موبايل</b><span class="cnt" id="pubgCnt">شحن بالـ ID</span></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span></span>
+        <span class="shine"></span>
+      </button>
       <a class="portal sc" href="/supercell/" data-go="supercell" aria-label="شحن ألعاب سوبر سيل">
         <span class="pv"><span class="apps"><img src="https://store.supercell.com/public/app-icon-hayday-2025-5RELZU5E.png" alt="" decoding="async"><img src="https://store.supercell.com/public/app-icon-brawlstars-5OF324CR.png" alt="" decoding="async"><img src="https://store.supercell.com/public/app-icon-clashofclans-LR5OPSRT.png" alt="" decoding="async"><img src="https://store.supercell.com/public/app-icon-clashroyale-U4XMIX5F.png" alt="" decoding="async"><img src="https://store.supercell.com/public/app-icon-boombeach-CXNRY5EX.png" alt="" decoding="async"></span>
           <span class="tt-word">Supercell</span></span>
@@ -578,6 +604,15 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
       <small>شحن عملات TikTok لحسابك</small>
     </div>
     <div class="grid" id="tiktokGrid"></div>
+  </section>
+
+  <section class="sec" id="pubg" hidden>
+    <button class="back" data-back="products" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>كل المنتجات</button>
+    <div class="sec-head">
+      <h2>ببجي موبايل</h2>
+      <small>شدات وبرايم ورويال باس، بتتشحن على حسابك بالـ ID</small>
+    </div>
+    <div class="grid" id="pubgGrid"></div>
   </section>
 
   <section id="how" class="sec">
@@ -1021,7 +1056,7 @@ function coinRequestCard(){
 }
 
 // ---- routing: #products / #itunes / #eg ... / #tiktok ----
-const SECS = ['products','countries','prices','tiktok'].map(id => $g(id));
+const SECS = ['products','countries','prices','tiktok','pubg'].map(id => $g(id));
 let firstShow = true; var curSec = '';
 function show(id){
   const gi = $g('info'), gt = $g('infoTt');
@@ -1119,6 +1154,11 @@ function route(){
     return show('prices');
   }
   if (key === 'itunes' || key === 'countries'){ howFor('itunes'); px('ViewContent',{content_category:'itunes'}); return show('countries'); }
+  if (key === 'pubg'){
+    howFor('tiktok'); px('ViewContent',{content_category:'pubg'});
+    renderPubg();
+    return show('pubg');
+  }
   if (key === 'tiktok'){
     $g('tiktokGrid').innerHTML = customCard() + (TIKTOK.length ? TIKTOK.map(([n,p]) => coinCard(n,p)).join('') : coinRequestCard());
     bindCustom();
@@ -1150,13 +1190,16 @@ async function rpc(fn, args){
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST',
     headers:{ apikey:SB_KEY, Authorization:`Bearer ${tok}`, 'Content-Type':'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('net');
-  return r.json();
+  const j = await r.json();
+  if (j && j.error === 'need_account') { showNeedAccount(); throw new Error('need_account'); }
+  return j;
 }
 const ERR = {
   bad_phone:'اكتب رقم واتساب مصري صحيح (11 رقم يبدأ بـ 01)', bad_mail:'اكتب إيميل صحيح، زي name@example.com', bad_coins:'العدد لازم يكون من 70 لحد 250,000',
   too_many:'طلبات كتير في وقت قصير، جرّب بعد شوية', closed:'الطلبات متوقفة دلوقتي، جرّب بعد شوية',
   bad_item:'الفئة دي مش متاحة دلوقتي', bad_ipa:'اكتب يوزر إنستاباي صحيح', bad_proof:'ارفع صورة التحويل',
-  not_waiting:'الطلب ده اتبعت قبل كده', net:'حصلت مشكلة في الاتصال، جرّب تاني'
+  not_waiting:'الطلب ده اتبعت قبل كده', net:'حصلت مشكلة في الاتصال، جرّب تاني',
+  bad_player:'اكتب ID اللاعب صح (أرقام بس)', locked:'حسابك موقوف، كلم الدعم'
 };
 const toEnD = v => String(v||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 function openCk(html){ ckBox.innerHTML = html; const was = ck.hidden; ck.hidden = false; document.body.style.overflow = 'hidden'; if (was && window.sheetIn) sheetIn(ckBox, ck); }
@@ -1169,6 +1212,15 @@ const savedPhone = () => { try { return localStorage.getItem('7l_phone') || ''; 
 const keepPhone = v => { try { localStorage.setItem('7l_phone', v); } catch(e){} };
 const savedMail = () => { try { return localStorage.getItem('7l_mail') || ''; } catch(e){ return ''; } };
 const keepMail = v => { try { localStorage.setItem('7l_mail', v); } catch(e){} };
+
+// ---- لازم حساب عشان تشتري: التصفح مفتوح، وزرار الشراء بيطلب الدخول ----
+function showNeedAccount(){
+  try { localStorage.setItem('7l_next', JSON.stringify({ p: location.pathname + location.hash, at: Date.now() })); } catch(e){}
+  openCk(`${head('اعمل حساب الأول')}<div class="need">
+    <p>عشان تكمل الشراء لازم يكون عندك حساب في 7lwany Store. بياخد أقل من دقيقة، ومنه تتابع طلباتك وتشحن محفظتك.<br>بعد ما تدخل هترجع لنفس المكان تكمّل طلبك.</p>
+    <a class="buy go" href="/account/?need=1">اعمل حساب أو سجّل دخول</a></div>`);
+}
+function needAccount(go){ if (window.acct && acct.has()) return go(); showNeedAccount(); }
 
 function contactStep(itemHtml, btnText, onGo, confirmTxt){
   openCk(`${head('تأكيد الطلب')}${itemHtml}
@@ -1224,7 +1276,16 @@ function buyItunes(key, value, price){
     payStep(item, r, st);
   }, `متأكد إن حساب Apple ID بتاعي على متجر <b>${c.name}</b> — الكارت بيشتغل على نفس دولة الحساب بس`);
 }
-function payStep(item, ord, st){
+const PAY_ITUNES = { svc: 'itunes', fn: 'itunes_web_pay',
+  hint: st => `الكود بيتبعتلك على واتساب ${st.contact} بعد ما التحويل يتأكد.`,
+  wallet: st => `اتدفع من محفظتك. الكود هيظهر في <a href="/account/" style="text-decoration:underline">حسابك</a> أول ما يتسلّم، وهنبعته كمان على واتساب <b>${st.contact}</b>.`,
+  done: st => `أول ما التحويل يتأكد هنبعتلك كود الايتونز على واتساب <b>${st.contact}</b>.<br>عادةً في دقايق.` };
+const PAY_PUBG = { svc: 'pubg', fn: 'pubg_web_pay',
+  hint: st => `الشحن بينزل على ID <b class="num">${st.player}</b> بعد ما التحويل يتأكد، وتتابعه من حسابك.`,
+  wallet: st => `اتدفع من محفظتك. الشحن هينزل على ID <b class="num">${st.player}</b>، وتتابع الطلب من <a href="/account/" style="text-decoration:underline">حسابك</a>.`,
+  done: st => `أول ما التحويل يتأكد الشحن هينزل على ID <b class="num">${st.player}</b>.<br>تتابع الطلب من <a href="/account/" style="text-decoration:underline">حسابك</a>.` };
+function payStep(item, ord, st, o){
+  o = o || PAY_ITUNES;
   const prov = { vodafone:'فودافون كاش', orange:'أورنج كاش', etisalat:'اتصالات كاش', we:'وي باي' }[st.vf_provider] || 'محفظة';
   const hasIp = !!st.instapay;
   let mode = 'wallet', proof = null;
@@ -1240,12 +1301,12 @@ function payStep(item, ord, st){
     <label class="file" id="pFile"><input type="file" accept="image/*" hidden id="pImg"><span>📷 اختار صورة التحويل</span></label>
     <div class="err" id="pErr"></div>
     <button class="buy go" id="pGo" type="button">حوّلت — أكّد الطلب</button>
-    <div class="hint">الكود بيتبعتلك على واتساب ${st.contact} بعد ما التحويل يتأكد.</div>`);
+    <div class="hint">${o.hint(st)}</div>`);
   const $ = id => document.getElementById(id);
-  if (window.acct) acct.offerWallet(ckBox.querySelector('.pay'), { service: 'itunes', id: ord.id, token: ord.token, price: st.price, onPaid: () => {
-    track('/checkout/itunes/paid'); px('Purchase',{value:+st.price,content_category:'itunes'}); if (ord.cart) clearCart();
+  if (window.acct) acct.offerWallet(ckBox.querySelector('.pay'), { service: o.svc, id: ord.id, token: ord.token, price: st.price, onPaid: () => {
+    track(`/checkout/${o.svc}/paid`); px('Purchase',{value:+st.price,content_category:o.svc}); if (ord.cart) clearCart();
     ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
-      <p>اتدفع من محفظتك. الكود هيظهر في <a href="/account/" style="text-decoration:underline">حسابك</a> أول ما يتسلّم، وهنبعته كمان على واتساب <b>${st.contact}</b>.</p></div>`;
+      <p>${o.wallet(st)}</p></div>`;
     if (window.burst) burst();
   } });
   const setMode = m => {
@@ -1270,16 +1331,101 @@ function payStep(item, ord, st){
     if (!proof) return $('pErr').textContent = ERR.bad_proof;
     $('pErr').textContent = ''; $('pGo').setAttribute('aria-disabled','true'); $('pGo').textContent = 'بنبعت…';
     try {
-      const r = await rpc('itunes_web_pay', { p_id: ord.id, p_token: ord.token,
+      const r = await rpc(o.fn, { p_id: ord.id, p_token: ord.token,
         p_phone: mode === 'wallet' ? v.replace(/\D/g,'') : null, p_proof: proof, p_ipa: mode === 'instapay' ? v : null });
       if (!r.ok){ $('pErr').textContent = ERR[r.error] || ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; return; }
-      track('/checkout/itunes/paid'); px('Purchase',{value:+st.price,content_category:'itunes'}); if (ord.cart) clearCart();
+      track(`/checkout/${o.svc}/paid`); px('Purchase',{value:+st.price,content_category:o.svc}); if (ord.cart) clearCart();
       ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
-        <p>أول ما التحويل يتأكد هنبعتلك كود الايتونز على واتساب <b>${st.contact}</b>.<br>عادةً في دقايق.</p></div>`;
+        <p>${o.done(st)}</p></div>`;
       if (window.burst) burst();
       if (window.gsap) gsap.from('#doneBig', { scale:0, rotation:-90, duration:.7, ease:'back.out(2)' });
     } catch(_){ $('pErr').textContent = ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; }
   });
+}
+
+// ---- ببجي موبايل: الشحن بالـ ID، والأسعار من السيرفر ----
+const PG_IMG = 'https://cdn.g2bulk.com/images/pubgm.png';
+const PG_GROUPS = [['uc','الشدات','UC'],['wow','WOW كوينز','WOW COINS'],['prime','برايم','PRIME'],['pass','رويال باس','ELITE PASS'],['pack','العروض والباكات','PACK']];
+let PUBG = null, pgGrp = 'uc';
+const escH = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pgSaved = () => { try { return localStorage.getItem('7l_pubg_id') || ''; } catch(e){ return ''; } };
+const pgKeep = v => { try { localStorage.setItem('7l_pubg_id', v); } catch(e){} };
+function pubgCard(it){
+  const g = PG_GROUPS.find(x => x[0] === it.grp) || ['', '', ''];
+  const face = it.qty ? `<div><div class="val num">${fmt(it.qty)}</div><small>${g[2]}</small></div>` : `<div><div class="val" style="font-size:17px;direction:ltr">${g[2]}</div></div>`;
+  return `
+  <article class="tkt">
+    <div class="face pg"><img src="${PG_IMG}" alt="" loading="lazy" decoding="async">${face}</div>
+    <div class="cut"></div>
+    <div class="body">
+      <div class="live"><i></i>متوفر</div>
+      <div class="name">${escH(it.name)}</div>
+      <div class="sub">بيتشحن على حسابك بالـ ID</div>
+      <div class="row"><div class="price num">${fmt(it.price)}<small>ج.م</small></div>
+        <button class="buy" type="button" data-pg="${+it.id}">شراء</button>
+      </div>
+    </div>
+  </article>`;
+}
+async function renderPubg(){
+  const g = $g('pubgGrid');
+  if (!PUBG){
+    g.innerHTML = '<div class="pgid"><small>بنحمّل الباقات…</small></div>';
+    try { PUBG = await rpc('pubg_catalog', {}); } catch(e){ PUBG = null; g.innerHTML = '<div class="pgid"><small>معرفناش نحمّل الباقات.</small><button class="buy" type="button" id="pgRetry">جرّب تاني</button></div>'; $g('pgRetry').onclick = renderPubg; return; }
+  }
+  const groups = PG_GROUPS.filter(x => PUBG.some(i => i.grp === x[0]));
+  if (!groups.some(x => x[0] === pgGrp) && groups.length) pgGrp = groups[0][0];
+  g.innerHTML = `
+    <div class="pgid"><img src="${PG_IMG}" alt="" decoding="async">
+      <div><b>ID اللاعب</b><small>من اللعبة: اضغط على صورتك فوق، والـ ID هو الرقم اللي تحت اسمك.</small></div>
+      <input id="pgId" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 5123456789" aria-label="ID اللاعب في ببجي" value="${escH(pgSaved())}">
+      <div class="err" id="pgErr"></div>
+    </div>
+    <div class="pgtabs" role="group" aria-label="نوع الشحن">${groups.map(x => `<button type="button" data-grp="${x[0]}" aria-pressed="${x[0] === pgGrp}">${x[1]}</button>`).join('')}</div>
+    ${PUBG.filter(i => i.grp === pgGrp).map(pubgCard).join('')}`;
+  const inp = $g('pgId');
+  inp.addEventListener('input', () => { inp.value = toEnD(inp.value).replace(/\D/g, '').slice(0, 15); $g('pgErr').textContent = ''; pgKeep(inp.value); });
+  g.querySelectorAll('.pgtabs button').forEach(b => b.addEventListener('click', () => { pgGrp = b.dataset.grp; renderPubg(); }));
+  if (window.enter) enter([...g.querySelectorAll('.tkt')]);
+}
+function pubgPick(id){
+  const it = PUBG && PUBG.find(x => x.id === +id); if (!it) return;
+  const inp = $g('pgId'), pid = toEnD(inp ? inp.value : pgSaved()).replace(/\D/g, '');
+  if (!/^\d{5,15}$/.test(pid)){
+    if (inp){ $g('pgErr').textContent = 'اكتب ID اللاعب الأول'; inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => inp.focus({ preventScroll: true }), 350); }
+    return;
+  }
+  pgKeep(pid);
+  needAccount(() => buyPubg(it, pid));
+}
+function buyPubg(it, pid){
+  track(`/checkout/pubg/${it.id}`); px('InitiateCheckout',{value:+it.price,content_category:'pubg'});
+  const item = `<div class="item"><img class="pgi" src="${PG_IMG}" alt=""><div><b>ببجي — ${escH(it.name)}</b><span>${fmt(it.price)} ج.م</span></div></div>`;
+  openCk(`${head('تأكيد الطلب')}${item}
+    <label class="agree"><input type="checkbox" id="ckAgree"> الـ ID ده بتاعي ومتأكد منه: <b class="num" style="direction:ltr">${pid}</b><br>الشحن بينزل على الـ ID ده ومينفعش يترجع.</label>
+    <label for="ckPhone">رقم واتساب للتواصل</label>
+    <input id="ckPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="${escH(savedPhone())}">
+    <div class="hint">بنستخدمه بس لو احتجنا نتواصل معاك بخصوص الطلب.</div>
+    <div class="err" id="ckErr"></div>
+    <button class="buy go" id="ckGo" type="button">كمّل للدفع</button>`);
+  const inp = $g('ckPhone'), err = $g('ckErr'), go = $g('ckGo');
+  const run = async () => {
+    if (!$g('ckAgree').checked){ err.textContent = 'أكّد الـ ID الأول'; return; }
+    const ph = toEnD(inp.value).replace(/\D/g, '');
+    if (!/^01[0125]\d{8}$/.test(ph)){ err.textContent = ERR.bad_phone; inp.focus(); return; }
+    err.textContent = ''; go.setAttribute('aria-disabled', 'true'); go.textContent = 'لحظة…';
+    const fail = m => { err.textContent = m; go.removeAttribute('aria-disabled'); go.textContent = 'كمّل للدفع'; };
+    try {
+      keepPhone(ph);
+      const r = await rpc('pubg_web_order', { p_item: it.id, p_player: pid, p_contact: ph });
+      if (!r || !r.ok) return fail(ERR[r && r.error] || ERR.net);
+      px('AddPaymentInfo',{value:+it.price,content_category:'pubg'});
+      const st = await rpc('pubg_web_status', { p_id: r.id, p_token: r.token });
+      payStep(item, r, st, PAY_PUBG);
+    } catch(e){ if (e.message !== 'need_account') fail(ERR.net); }
+  };
+  go.addEventListener('click', run);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
 }
 
 // ---- سلة الايتونز: السعر النهائي بيتحسب في السيرفر، الأرقام هنا للعرض بس ----
@@ -1329,7 +1475,7 @@ function cartSheet(){
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="أقل">−</button><b class="num">${cart[k]}</b><button type="button" data-q="${k}" data-d="1" aria-label="أكتر">+</button></div></div>`; }).join('');
   openCk(`${head('السلة')}${rows}<div class="ctot"><span>الإجمالي (${cartCount()} كارت)</span><span class="num">${fmt(cartTotal())} ج.م</span></div>
     <button class="buy go" id="cartGo" type="button">كمّل للدفع</button>`);
-  $g('cartGo').addEventListener('click', cartCheckout);
+  $g('cartGo').addEventListener('click', () => needAccount(cartCheckout));
 }
 function cartCheckout(){
   const keys = Object.keys(cart); if (!keys.length) return;
@@ -1375,9 +1521,10 @@ function shrink(file){
   });
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('button.buy[data-tt], button.buy[data-it]');
+  const b = e.target.closest('button.buy[data-tt], button.buy[data-it], button.buy[data-pg]');
   if (!b || b.getAttribute('aria-disabled') === 'true') return;
-  if (b.dataset.tt) buyTikTok(b.dataset.tt, b.dataset.p); else buyItunes(b.dataset.it, b.dataset.v, b.dataset.p);
+  if (b.dataset.pg) return pubgPick(b.dataset.pg);
+  if (b.dataset.tt) needAccount(() => buyTikTok(b.dataset.tt, b.dataset.p)); else needAccount(() => buyItunes(b.dataset.it, b.dataset.v, b.dataset.p));
 });
 
 

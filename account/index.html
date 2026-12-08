@@ -189,6 +189,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       <div id="stepEmail">
         <h1>ادخل أو اعمل حساب جديد</h1>
         <p class="sub">اكتب إيميلك أو رقمك وهنبعتلك كود. لو أول مرة، الحساب بيتعمل لوحده.</p>
+        <p class="sub" id="needNote" hidden style="color:var(--mint)">ادخل الأول عشان تكمّل طلبك، وبعدها هترجع لنفس المكان على طول.</p>
         <form id="fLogin" novalidate>
           <div class="seg" role="tablist" aria-label="طريقة الدخول">
             <button type="button" role="tab" id="tabEmail" aria-selected="false">بالإيميل</button>
@@ -524,7 +525,8 @@ a.o:hover,button.o:hover{background:var(--navy3)}
   const SERVICE = {
     tiktok: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M9.5 9.8c0-1.2 1.1-1.9 2.5-1.9s2.5.7 2.5 1.9c0 2.6-5 1.6-5 4.3 0 1.300 1.100 2 2.500 2s2.500-.7 2.500-2"/></svg>', 'عملات تيك توك'],
     supercell: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 8 12l4-6 4 6 4-3.500-1.500 9.500h-13z"/></svg>', 'سوبر سيل'],
-    itunes: ['<img src="/card.webp" alt="" width="44" height="28" loading="lazy">', 'كارت ايتونز']
+    itunes: ['<img src="/card.webp" alt="" width="44" height="28" loading="lazy">', 'كارت ايتونز'],
+    pubg: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 4.9l-.9 3.900a2.300 2.300 0 0 1-4 1L15 16H9l-1.500 1.800a2.300 2.300 0 0 1-4-1l-.9-3.900A4 4 0 0 1 6.500 8z"/><path d="M8 11v3M6.500 12.500h3M15.500 12h.01M17.500 13.500h.01"/></svg>', 'ببجي موبايل']
   };
   const statusOf = s => {
     s = (s || '').toLowerCase();
@@ -542,6 +544,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
 
   const titleOf = o => {
     if (o.service === 'tiktok' && o.coins) return Number(o.coins).toLocaleString('en-US') + ' عملة تيك توك';
+    if (o.service === 'pubg' && o.item) return 'ببجي — ' + o.item;
     if (o.service === 'itunes' && o.value) return 'كارت ايتونز ' + (o.country === 'us' ? Number(o.value) + '$ أمريكي' : Number(o.value) + ' مصري');
     return (SERVICE[o.service] || ['', 'طلب'])[1];
   };
@@ -578,7 +581,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
     for (const o of list) {
       // TikTok opens its own order page; iTunes and Supercell open their details right here.
       const href = o.service === 'tiktok' && o.code ? '/t/' + encodeURIComponent(o.code) : null;
-      const inPlace = o.service === 'itunes' || o.service === 'supercell';
+      const inPlace = o.service === 'itunes' || o.service === 'supercell' || o.service === 'pubg';
       const row = el(href ? 'a' : inPlace ? 'button' : 'div', 'o'); if (href) row.href = href;
       if (inPlace) { row.type = 'button'; row.setAttribute('aria-expanded', 'false'); }
       const ic = el('div', 'ic ' + (SERVICE[o.service] ? o.service : '')); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = (SERVICE[o.service] || [''])[0]; row.append(ic);
@@ -764,7 +767,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (l.egp != null) line.append(el('b', 'num', fmtMoney(l.egp))); det.append(line);
     }
     const item = (k, v, ltr) => { if (!v) return; const line = el('div', 'ln'); line.append(el('span', 'k', k), el('span', ltr ? 'num' : null, v)); det.append(line); };
-    item('اللعبة', d.game); item('حساب سوبر سيل', d.account, true); item('واتساب التسليم', d.whatsapp, true);
+    item('اللعبة', d.game); item('ID اللاعب', d.player, true); item('حساب سوبر سيل', d.account, true); item('واتساب التسليم', d.whatsapp, true);
     item('حوّلت من', d.paid_from, true); item('حوّلت على', d.paid_to, true);
     item('وقت الطلب', fmtWhen(d.created_at)); if (d.done_at) item(d.service === 'itunes' ? 'وقت التسليم' : 'وقت التنفيذ', fmtWhen(d.done_at));
     item('رقم عملية الشراء', d.purchase_id, true);
@@ -1048,6 +1051,11 @@ a.o:hover,button.o:hover{background:var(--navy3)}
   const route = session => {
     show($('boot'), false);
     if (session) {
+      // Sent here from a buy button: back to the same product once signed in (within 30 minutes).
+      try {
+        const nx = JSON.parse(localStorage.getItem('7l_next') || 'null'); localStorage.removeItem('7l_next');
+        if (nx && typeof nx.p === 'string' && /^\/(?!\/)/.test(nx.p) && !/^\/account/.test(nx.p) && Date.now() - nx.at < 1800000) { location.replace(nx.p); return; }
+      } catch (e) {}
       show($('gate'), false); show($('app'), true);
       if (shownFor !== session.user.id) { shownFor = session.user.id; loadAccount(session); }
     } else {
@@ -1061,6 +1069,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
 
   // A failed Google return lands here with an error in the URL.
   const q = new URLSearchParams(location.search);
+  if (q.get('need') === '1') show($('needNote'), true);
   if (q.get('error')) { history.replaceState(null, '', HERE); setTimeout(() => say($('mEmail'), 'الدخول بجوجل مكملش. جرّب تاني.'), 50); }
 })();
 </script>
