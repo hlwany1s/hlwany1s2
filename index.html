@@ -1388,7 +1388,7 @@ function pgShowName(){
   const c = pgCheck, cur = toEnD(($g('pgId') || {}).value || '').replace(/\D/g, '');
   n.className = 'pgname'; n.textContent = '';
   if (!c.id || c.id !== cur) return;
-  if (c.state === 'wait'){ n.classList.add('wait'); n.textContent = 'بنتأكد من الحساب…'; }
+  if (c.state === 'wait'){ n.classList.add('wait'); n.textContent = 'بنجيب اسم الحساب من ببجي… ثواني'; }
   else if (c.state === 'ok'){ n.classList.add('ok'); n.textContent = '✓ اسم الحساب: ' + c.name; }
   else if (c.state === 'bad'){ n.classList.add('bad'); n.textContent = 'الـ ID ده مش لاقيين له حساب، راجعه تاني'; }
 }
@@ -1422,7 +1422,7 @@ async function renderPubg(){
   inp.addEventListener('input', () => {
     inp.value = toEnD(inp.value).replace(/\D/g, '').slice(0, 15); $g('pgErr').textContent = ''; pgKeep(inp.value);
     clearTimeout(pgT); pgShowName();
-    if (/^\d{5,15}$/.test(inp.value)) pgT = setTimeout(() => pgLookup(inp.value), 600);
+    if (/^\d{5,15}$/.test(inp.value)) pgT = setTimeout(() => pgLookup(inp.value), 300);
   });
   if (/^\d{5,15}$/.test(inp.value)) pgLookup(inp.value); else pgShowName();
   g.querySelectorAll('.pgtabs button').forEach(b => b.addEventListener('click', () => { pgGrp = b.dataset.grp; renderPubg(); }));
