@@ -204,3 +204,7 @@ revoke execute on function public.pubg_touch() from public, anon, authenticated;
 --   pubg_player_names / pubg_player_names_in_orders: pubg_players cache (player_id → valid, in-game name), pubg_orders.player_name
 --     stamped on insert, IDs known not to exist are refused, name shown in status / account detail / admin list.
 --   Edge function pubg-player: GET ?id= → G2Bulk /v1/games/checkPlayerId (public, no key), cached a day.
+--   pubg_supplier_fulfilment: paid order → pubg_on_paid trigger → edge function pubg-fulfil (vault secret pubg_fulfil_secret)
+--     → G2Bulk POST /v1/games/pubgm/order (X-Idempotency-Key = sup_idem). pubg_claim / pubg_sup_update (sent, done, failed + wallet
+--     refund + Telegram, hold = back to paid and retried every 5 min, max 6 tries). Key in edge secret G2BULK_API_KEY (set by owner).
+--   pubg_fulfil_minute_tick: cron "pubg-fulfil-tick" every minute polls /v1/games/order/status until COMPLETED / FAILED.
