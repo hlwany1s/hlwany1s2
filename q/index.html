@@ -23,6 +23,7 @@
   .alt button{font:inherit;font-weight:600;color:#3FE0C5;background:none;border:1px solid #3FE0C5;border-radius:12px;padding:11px 18px;cursor:pointer}
   .alt ol{margin:0;padding-inline-start:20px;text-align:start;color:#CFE6E0;font-size:14.5px;line-height:1.95}
   .alt .s{color:#8BAEA6;font-size:13px}
+  .tog{font:inherit;color:#8BAEA6;background:none;border:none;text-decoration:underline;cursor:pointer;font-size:14px;margin-top:2px;padding:6px}
   [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:-.01em}
@@ -70,6 +71,11 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   };
   // in-app browsers (WhatsApp / Facebook / Instagram / webview) can't hand off to the TikTok app → tell them to use the phone browser, or the QR.
   const inApp = /FBAN|FBAV|FB_IAB|Instagram|TikTok|BytedanceWebview|musical_ly|trill|LinkedInApp|Line\/|Twitter|WhatsApp|Snapchat|Messenger|; wv\)|GSA\//i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const rid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+  // iOS in-app browsers can't hand off to the app. Best effort: bounce to Safari (via a non-existent Shortcut) —
+  // our same page re-opens there, and the normal button then opens TikTok.
+  const escapeToSafari = () => { location.href = 'shortcuts://x-callback-url/run-shortcut?name=' + rid() + '&x-error=' + encodeURIComponent(location.href.split(/[?#]/)[0]); };
   let qrFor = '';
   const drawQr = (url) => {                               // the same login link as a QR → scanned from INSIDE TikTok it works on every phone
     if (qrFor === url || typeof qrcode !== 'function') return;
@@ -92,11 +98,13 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const button = (url) => {
     if (!shown) {
       shown = true;
+      const iosInApp = isIOS && inApp;
       // NO automatic redirect: a phone opens the TikTok APP only when the customer taps the link himself
       box.innerHTML = '<h1>دوس على الزرار وأكّد في تيك توك</h1><a id="go" class="big">افتح تيك توك</a>'
         + '<p>بعد ما تدوس، تطبيق تيك توك هيفتح على شاشة الدخول. أكّد وارجع للصفحة.</p>'
-        + (inApp ? '<div class="warn">انت فاتح الصفحة من متصفح جوّه تطبيق تاني (زي واتساب). لو الزرار مافتحش تيك توك: دوس على <b>زرار القايمة (⋯ أو ⋮)</b> فوق واختار <b>«فتح في Safari / المتصفح»</b> — أو الأسهل، استخدم كود الـ QR تحت على طول.</div>' : '')
-        + '<div class="alt"><h2>التطبيق مافتحش؟ ادخل بكود الـ QR</h2>'
+        + (iosInApp ? '<div class="warn">لو مافتحش من أول دوسة، دوس تاني — أو دوس على <b>زرار المشاركة/القايمة</b> فوق واختار <b>«Open in Safari»</b>.</div>' : '')
+        + '<button id="tog" class="tog" type="button">التطبيق مش راضي يفتح؟ ادخل بالكود</button>'
+        + '<div class="alt" id="alt" hidden><h2>ادخل بكود الـ QR</h2>'
         + '<img id="qr" alt="كود QR لتسجيل الدخول"><button id="save" type="button">احفظ صورة الكود</button>'
         + '<ol>'
         + '<li>احفظ صورة الكود دي على موبايلك.</li>'
@@ -108,8 +116,13 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
         + '<li>تيك توك هيعمل تسجيل الدخول لوحده — ارجع للصفحة دي.</li>'
         + '</ol>'
         + '<p class="s">الكود بيتجدد كل شوية، فاحفظه واستخدمه على طول.</p></div>';
+      document.getElementById('tog').onclick = function () {
+        const a = document.getElementById('alt'); a.hidden = false; this.hidden = true; a.scrollIntoView({ behavior: 'smooth' });
+      };
     }
-    document.getElementById('go').href = appHref(url);
+    const go = document.getElementById('go');
+    if (isIOS && inApp) { go.removeAttribute('href'); go.onclick = function (e) { e.preventDefault(); escapeToSafari(); }; }
+    else { go.onclick = null; go.href = appHref(url); }
     drawQr(url);
   };
   try {
