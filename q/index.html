@@ -63,9 +63,21 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const isAndroid = /Android/i.test(navigator.userAgent);
   // On Android, force the TikTok APP to open (bypasses browsers that won't hand off the universal link).
   const appHref = (url) => {
-    if (isAndroid && /^https:\/\/app-va\.tiktokv\.com\/redirect/.test(url)) {
-      return 'intent://' + url.replace(/^https:\/\//, '')
-        + '#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    if (isAndroid) {
+      try {
+        const u = new URL(url);
+        // TikTok's OWN Android deep link is tiktok://webview?url=<inner> — it's kept inside the quick link's redirect_url.
+        // The custom scheme opens the app directly; app-va https is an iOS universal-link domain that Android doesn't App-Link.
+        const inner = u.hostname === 'app-va.tiktokv.com' ? u.searchParams.get('redirect_url') : null;
+        if (inner) {
+          return 'intent://webview?url=' + encodeURIComponent(inner)
+            + '#Intent;scheme=tiktok;package=com.zhiliaoapp.musically;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        }
+      } catch (e) {}
+      if (/^https:\/\/app-va\.tiktokv\.com\/redirect/.test(url)) {
+        return 'intent://' + url.replace(/^https:\/\//, '')
+          + '#Intent;scheme=https;package=com.zhiliaoapp.musically;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      }
     }
     return url;
   };
