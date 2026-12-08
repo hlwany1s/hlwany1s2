@@ -15,9 +15,19 @@
   p{margin:0;color:#8BAEA6;font-size:15px;line-height:1.7}
   a{color:#051613;background:#3FE0C5;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:14px}
   a.big{display:block;width:min(100%,360px);box-sizing:border-box;padding:16px 22px;font-size:18px}
+  .warn{width:min(100%,360px);box-sizing:border-box;background:#3a2e12;border:1px solid #C7922E;color:#F6D896;border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.8;text-align:start}
+  .warn b{color:#FFE7B0}
+  .alt{width:min(100%,360px);box-sizing:border-box;margin-top:6px;padding:18px;border:1px solid rgba(63,224,197,.25);border-radius:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .alt h2{margin:0;font-size:16px;font-weight:600}
+  .alt img{width:100%;max-width:300px;border-radius:10px;background:#fff}
+  .alt button{font:inherit;font-weight:600;color:#3FE0C5;background:none;border:1px solid #3FE0C5;border-radius:12px;padding:11px 18px;cursor:pointer}
+  .alt ol{margin:0;padding-inline-start:20px;text-align:start;color:#CFE6E0;font-size:14.5px;line-height:1.95}
+  .alt .s{color:#8BAEA6;font-size:13px}
+  [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;letter-spacing:-.01em}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
 <div class="box" id="box"><div class="spin" aria-hidden="true"></div><p>ثانية واحدة…</p></div>
@@ -58,15 +68,49 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     }
     return url;
   };
+  // in-app browsers (WhatsApp / Facebook / Instagram / webview) can't hand off to the TikTok app → tell them to use the phone browser, or the QR.
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|WhatsApp|Snapchat|Messenger|; wv\)|GSA\//i.test(navigator.userAgent);
+  let qrFor = '';
+  const drawQr = (url) => {                               // the same login link as a QR → scanned from INSIDE TikTok it works on every phone
+    if (qrFor === url || typeof qrcode !== 'function') return;
+    try {
+      const q = qrcode(0, 'L'); q.addData(url); q.make();
+      const n = q.getModuleCount(), cell = Math.max(3, Math.floor(960 / (n + 8))), pad = cell * 4, px = n * cell + pad * 2;
+      const cv = document.createElement('canvas'); cv.width = cv.height = px;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, px, px); g.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+      document.getElementById('qr').src = cv.toDataURL('image/png');
+      qrFor = url;
+      document.getElementById('save').onclick = () => cv.toBlob(async (b) => {
+        const f = new File([b], 'tiktok-qr.png', { type: 'image/png' });
+        try { if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f] }); }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tiktok-qr.png'; document.body.appendChild(a); a.click(); a.remove();
+      }, 'image/png');
+    } catch (e) {}
+  };
   const button = (url) => {
     if (!shown) {
       shown = true;
       // NO automatic redirect: a phone opens the TikTok APP only when the customer taps the link himself
       box.innerHTML = '<h1>دوس على الزرار وأكّد في تيك توك</h1><a id="go" class="big">افتح تيك توك</a>'
-        + '<p>بعد ما تدوس، تطبيق تيك توك هيفتح على شاشة الدخول — أكّد وارجع للصفحة.</p>'
-        + '<p style="font-size:13px;color:#6f938b">التطبيق مافتحش؟ افتح تطبيق تيك توك بنفسك وصوّر كود الـ QR اللي في صفحة الطلب.</p>';
+        + '<p>بعد ما تدوس، تطبيق تيك توك هيفتح على شاشة الدخول. أكّد وارجع للصفحة.</p>'
+        + (inApp ? '<div class="warn">انت فاتح الصفحة من متصفح جوّه تطبيق تاني. لو الزرار مافتحش تيك توك، <b>افتح الصفحة من متصفح التليفون نفسه</b> (Safari أو Chrome)، أو استخدم كود الـ QR تحت.</div>' : '')
+        + '<div class="alt"><h2>التطبيق مافتحش؟ ادخل بكود الـ QR</h2>'
+        + '<img id="qr" alt="كود QR لتسجيل الدخول"><button id="save" type="button">احفظ صورة الكود</button>'
+        + '<ol>'
+        + '<li>احفظ صورة الكود دي على موبايلك.</li>'
+        + '<li>افتح تطبيق <b>تيك توك</b> وادخل على <b>الملف الشخصي</b>.</li>'
+        + '<li>دوس على الـ<b>3 شُرَط</b> فوق على الشمال.</li>'
+        + '<li>اختار <b>«رمز QR»</b>.</li>'
+        + '<li>فوق في الزاوية دوس على علامة <b>المسح (Scan)</b>.</li>'
+        + '<li>دوس على <b>المعرض</b> تحت واختار صورة الكود اللي حفظتها.</li>'
+        + '<li>تيك توك هيعمل تسجيل الدخول لوحده — ارجع للصفحة دي.</li>'
+        + '</ol>'
+        + '<p class="s">الكود بيتجدد كل شوية، فاحفظه واستخدمه على طول.</p></div>';
     }
     document.getElementById('go').href = appHref(url);
+    drawQr(url);
   };
   try {
     const t0 = Date.now();
