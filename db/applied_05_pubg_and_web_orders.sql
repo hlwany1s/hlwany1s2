@@ -192,3 +192,9 @@ grant execute on function public.pubg_web_status(uuid, text) to anon, authentica
 grant execute on function public.pubg_web_pay(uuid, text, text, text, text) to anon, authenticated;
 revoke execute on function public.pubg_alert(uuid, text) from public, anon, authenticated;
 revoke execute on function public.pubg_touch() from public, anon, authenticated;
+
+-- Applied as separate migrations in the same change:
+--   pubg_wallet_account_pages_and_admin_web_orders: acct_pay_wallet / acct_my_orders / acct_order_detail with PUBG,
+--     adm_orders(..., p_source), adm_web_stats, adm_pubg_do, adm_pubg_proof, adm_pubg_items, adm_pubg_item_set.
+--   web_orders_need_a_signed_in_account: tiktok_web_order, itunes_web_order, itunes_web_cart_order and sc_start
+--     return {ok:false, error:'need_account'} when auth.uid() is null.
