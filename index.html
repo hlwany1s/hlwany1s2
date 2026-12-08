@@ -206,6 +206,11 @@ button{font-family:inherit}
 .pgid small{color:var(--muted);font-size:12.5px}
 .pgid .err{flex-basis:100%;color:#ff8a8a;font-size:13px}
 .pgid .err:empty{display:none}
+.pgid .pgname{flex-basis:100%;font-size:14px;font-weight:600;min-height:0}
+.pgid .pgname:empty{display:none}
+.pgid .pgname.ok{color:var(--mint)}.pgid .pgname.bad{color:#ff8a8a}.pgid .pgname.wait{color:var(--muted);font-weight:500}
+.ck .who{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin:-4px 0 12px;border-radius:12px;background:rgba(61,223,174,.08);border:1px solid rgba(61,223,174,.35);font-size:14px}
+.ck .who b{color:var(--mint)}
 .pgtabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .pgtabs button{font-family:inherit;font-weight:600;font-size:14px;padding:9px 15px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(11,29,23,.9);color:var(--mint);transition:border-color .2s,background .2s}
 .pgtabs button[aria-pressed=true]{background:#F2C14E;border-color:#F2C14E;color:#1a1405}
@@ -1376,6 +1381,26 @@ function pubgCard(it){
     </div>
   </article>`;
 }
+// اسم اللاعب من الـ ID: العميل يشوف الحساب اللي هيتشحن قبل ما يدفع
+let pgCheck = { id: '', state: '', name: '', p: null }, pgT = 0;
+function pgShowName(){
+  const n = $g('pgName'); if (!n) return;
+  const c = pgCheck, cur = toEnD(($g('pgId') || {}).value || '').replace(/\D/g, '');
+  n.className = 'pgname'; n.textContent = '';
+  if (!c.id || c.id !== cur) return;
+  if (c.state === 'wait'){ n.classList.add('wait'); n.textContent = 'بنتأكد من الحساب…'; }
+  else if (c.state === 'ok'){ n.classList.add('ok'); n.textContent = '✓ اسم الحساب: ' + c.name; }
+  else if (c.state === 'bad'){ n.classList.add('bad'); n.textContent = 'الـ ID ده مش لاقيين له حساب، راجعه تاني'; }
+}
+function pgLookup(id){
+  if (pgCheck.id === id && pgCheck.state !== 'err') return pgCheck.p;
+  const c = pgCheck = { id, state: 'wait', name: '', p: null };
+  pgShowName();
+  c.p = fetch(`${SB_URL}/functions/v1/pubg-player?id=${id}`).then(r => r.json()).then(j => {
+    if (j && j.ok){ c.state = j.valid ? 'ok' : 'bad'; c.name = j.name || ''; } else c.state = 'err';
+  }).catch(() => { c.state = 'err'; }).then(() => { if (pgCheck === c) pgShowName(); return c; });
+  return c.p;
+}
 async function renderPubg(){
   const g = $g('pubgGrid');
   if (!PUBG){
@@ -1388,12 +1413,18 @@ async function renderPubg(){
     <div class="pgid"><label for="pgId">ID اللاعب</label>
       <input id="pgId" type="text" inputmode="numeric" autocomplete="off" placeholder="5123456789" value="${escH(pgSaved())}">
       <small>تلاقيه تحت اسمك في اللعبة</small>
+      <div class="pgname" id="pgName" aria-live="polite"></div>
       <div class="err" id="pgErr"></div>
     </div>
     <div class="pgtabs" role="group" aria-label="نوع الشحن">${groups.map(x => `<button type="button" data-grp="${x[0]}" aria-pressed="${x[0] === pgGrp}">${x[1]}</button>`).join('')}</div>
     ${PUBG.filter(i => i.grp === pgGrp).map(pubgCard).join('')}`;
   const inp = $g('pgId');
-  inp.addEventListener('input', () => { inp.value = toEnD(inp.value).replace(/\D/g, '').slice(0, 15); $g('pgErr').textContent = ''; pgKeep(inp.value); });
+  inp.addEventListener('input', () => {
+    inp.value = toEnD(inp.value).replace(/\D/g, '').slice(0, 15); $g('pgErr').textContent = ''; pgKeep(inp.value);
+    clearTimeout(pgT); pgShowName();
+    if (/^\d{5,15}$/.test(inp.value)) pgT = setTimeout(() => pgLookup(inp.value), 600);
+  });
+  if (/^\d{5,15}$/.test(inp.value)) pgLookup(inp.value); else pgShowName();
   g.querySelectorAll('.pgtabs button').forEach(b => b.addEventListener('click', () => { pgGrp = b.dataset.grp; renderPubg(); }));
   if (window.enter) enter([...g.querySelectorAll('.tkt')]);
 }
@@ -1405,12 +1436,17 @@ function pubgPick(id){
     return;
   }
   pgKeep(pid);
-  needAccount(() => buyPubg(it, pid));
+  needAccount(async () => {
+    const c = await pgLookup(pid);
+    if (c && c.state === 'bad'){ $g('pgErr').textContent = 'الـ ID ده مش لاقيين له حساب في ببجي، راجعه تاني'; return; }
+    buyPubg(it, pid, c && c.state === 'ok' ? c.name : '');
+  });
 }
-function buyPubg(it, pid){
+function buyPubg(it, pid, pname){
   track(`/checkout/pubg/${it.id}`); px('InitiateCheckout',{value:+it.price,content_category:'pubg'});
   const item = `<div class="item"><img class="pgi" src="${pgPic(it)}" alt="" style="object-fit:contain"><div><b>ببجي — ${escH(it.name)}</b><span>${fmt(it.price)} ج.م</span></div></div>`;
   openCk(`${head('تأكيد الطلب')}${item}
+    ${pname ? `<div class="who"><span>الحساب اللي هيتشحن</span><b>${escH(pname)}</b></div>` : ''}
     <label class="agree"><input type="checkbox" id="ckAgree"> الـ ID ده بتاعي ومتأكد منه: <b class="num" style="direction:ltr">${pid}</b><br>الشحن بينزل على الـ ID ده ومينفعش يترجع.</label>
     <label for="ckPhone">رقم واتساب للتواصل</label>
     <input id="ckPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" value="${escH(savedPhone())}">
