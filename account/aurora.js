@@ -65,7 +65,7 @@
       const x = r.k * W + Math.sin(t * 0.0004 + r.k * 9) * W * 0.03 + bend * pull + sh;
       const h = (base - top) * (0.35 + 0.65 * n1) * (0.85 + 0.3 * glow);
       const y0 = base - h - n2 * H * 0.05, y1 = base + n2 * H * 0.04;
-      const a = (0.05 + 0.12 * n2) * glow * (1 - 0.5 * storm);
+      const a = (0.07 + 0.16 * n2) * glow * (1 - 0.5 * storm);
       const c = storm > 0.2 ? mix(r.c, [255, 90, 120], storm * 0.6) : r.c;
       const g = ctx.createLinearGradient(0, y0, 0, y1);
       g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.55, rgba(c, a * 0.55)); g.addColorStop(0.92, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
@@ -200,8 +200,11 @@
     on = true; document.body.classList.add('aurora-on'); build();
     t0 = performance.now(); last = 0; glow = 0.4; glowTo = 1;
     if (reduce) { on = true; drawSky(0); drawAurora(0); drawRidges(); drawWater(0); on = false; card && card.classList.add('formed'); return; }
+    // first frame right away, and never leave the card hidden if frames are held back (background tab, slow device)
+    drawSky(0); drawAurora(0); drawRidges(); drawWater(0);
     raf = requestAnimationFrame(frame);
     formCard();
+    setTimeout(() => { if (card && !card.classList.contains('formed')) { parts = []; card.classList.add('formed'); } }, 2200);
   }
   function stop() {
     on = false; cancelAnimationFrame(raf); raf = 0;
