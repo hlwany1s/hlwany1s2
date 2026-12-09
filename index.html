@@ -419,6 +419,28 @@ footer .links a:hover{color:var(--neon)}
 .ck .file{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;border:1.5px dashed var(--line2);cursor:pointer;color:var(--muted);font-weight:500}
 .ck .file img{max-height:120px;border-radius:8px}
 .ck .done{text-align:center;padding:10px 0}
+.rcpt{text-align:center;padding:4px 0 2px}
+.rc-ok{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#5BF0C2,var(--emerald));box-shadow:0 0 0 8px rgba(61,223,174,.1),0 0 40px rgba(61,223,174,.45);animation:rcPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.rc-ok svg{width:30px;height:30px;fill:none;stroke:var(--navy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:rcTick .45s .35s ease-out forwards}
+.rcpt h3{font-size:21px;font-weight:800}
+.rc-sub{color:var(--muted);font-size:13.5px;margin-top:4px;min-height:1.2em}
+.rc-rows{margin:16px 0 10px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);text-align:start}
+.rc-rows div,.rc-no{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}
+.rc-rows div+div{border-top:1px solid var(--line)}
+.rc-rows span,.rc-no span{color:var(--muted);font-size:14px}
+.rc-rows b{font-size:14.5px;font-weight:600;text-align:end}
+.rc-rows div,.rc-no,.rc-done,.rc-note{animation:rcUp .45s cubic-bezier(.2,.8,.2,1) both}
+.rc-rows div:nth-child(1){animation-delay:.25s}.rc-rows div:nth-child(2){animation-delay:.32s}.rc-rows div:nth-child(3){animation-delay:.39s}.rc-rows div:nth-child(4){animation-delay:.46s}
+.rc-no{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);animation-delay:.53s}
+.rc-no b{margin-inline-end:auto;font-size:16px;font-weight:800;letter-spacing:.04em}
+.rc-no button{border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--white);border-radius:10px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rc-done{display:block;width:100%;margin-top:12px;min-height:50px;border:0;border-radius:99px;background:#F4F7F5;color:var(--navy);font:inherit;font-size:16px;font-weight:700;cursor:pointer;animation-delay:.6s}
+.rc-note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:12px;animation-delay:.68s}
+.rc-note b{color:var(--mint)}
+@keyframes rcPop{from{transform:scale(0) rotate(-60deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes rcTick{to{stroke-dashoffset:0}}
+@keyframes rcUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rc-ok,.rc-rows div,.rc-no,.rc-done,.rc-note{animation:none}.rc-ok svg{animation:none;stroke-dashoffset:0}}
 .ck .done .big{width:76px;height:76px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:var(--navy);font-size:38px;box-shadow:0 0 40px rgba(61,223,174,.5)}
 .ck .done h3{font-weight:700;font-size:21px;margin:10px 0 6px}
 .ck .done p{color:var(--muted);line-height:1.85}
@@ -1316,6 +1338,30 @@ const PAY_PUBG = { svc: 'pubg', fn: 'pubg_web_pay',
   hint: st => `الشحن بينزل على ID <b class="num">${st.player}</b> بعد ما التحويل يتأكد، وتتابعه من حسابك.`,
   wallet: st => `اتدفع من محفظتك. الشحن هينزل على ID <b class="num">${st.player}</b>، وتتابع الطلب من <a href="/account/" style="text-decoration:underline">حسابك</a>.`,
   done: st => `أول ما التحويل يتأكد الشحن هينزل على ID <b class="num">${st.player}</b>.<br>تتابع الطلب من <a href="/account/" style="text-decoration:underline">حسابك</a>.` };
+// ---- الإيصال بعد ما الطلب يتبعت (نفس الشكل لكل الخدمات) ----
+function receipt(item, st, method, note, paid){
+  const name = ((item.match(/<b>([\s\S]*?)<\/b>/) || [])[1] || '').replace(/<[^>]+>/g, '');
+  const when = new Date().toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' });
+  ckBox.innerHTML = `${head('')}<div class="rcpt">
+    <div class="rc-ok" id="doneBig"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h3>${paid ? 'اتدفع وطلبك اتأكد' : 'طلبك وصل'}</h3>
+    <p class="rc-sub" id="rcSub">${paid ? 'الطلب دخل التنفيذ' : 'بنراجع التحويل دلوقتي'}</p>
+    <div class="rc-rows">
+      ${name ? `<div><span>الطلب</span><b>${name}</b></div>` : ''}
+      <div><span>المبلغ</span><b>${fmt(st.price)} ج.م</b></div>
+      <div><span>الدفع</span><b>${method}</b></div>
+      <div><span>الوقت</span><b>${when}</b></div>
+    </div>
+    <div class="rc-no"><span>رقم الطلب</span><b class="num">${st.no}</b><button type="button" id="rcCopy">نسخ</button></div>
+    <button class="rc-done" type="button" id="rcDone">تمام</button>
+    <p class="rc-note">${note}</p>
+  </div>`;
+  const $ = id => document.getElementById(id);
+  $('rcCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(String(st.no)); $('rcCopy').textContent = 'اتنسخ ✓'; };
+  $('rcDone').onclick = closeCk;
+  if (window.acct && acct.email) acct.email().then(m => { if (m && $('rcSub')) $('rcSub').textContent = 'هيوصلك إيميل بالتفاصيل على ' + m; }).catch(() => {});
+  if (window.burst) burst();
+}
 function payStep(item, ord, st, o){
   o = o || PAY_ITUNES;
   const prov = { vodafone:'فودافون كاش', orange:'أورنج كاش', etisalat:'اتصالات كاش', we:'وي باي' }[st.vf_provider] || 'محفظة';
@@ -1337,9 +1383,7 @@ function payStep(item, ord, st, o){
   const $ = id => document.getElementById(id);
   if (window.acct) acct.offerWallet(ckBox.querySelector('.pay'), { service: o.svc, id: ord.id, token: ord.token, price: st.price, onPaid: () => {
     track(`/checkout/${o.svc}/paid`); px('Purchase',{value:+st.price,content_category:o.svc}); if (ord.cart) clearCart();
-    ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
-      <p>${o.wallet(st)}</p></div>`;
-    if (window.burst) burst();
+    receipt(item, st, 'محفظة الموقع', o.wallet(st), true);
   } });
   const setMode = m => {
     mode = m;
@@ -1369,10 +1413,7 @@ function payStep(item, ord, st, o){
         p_phone: mode === 'wallet' ? v.replace(/\D/g,'') : null, p_proof: proof, p_ipa: mode === 'instapay' ? v : null });
       if (!r.ok){ $('pErr').textContent = ERR[r.error] || ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; return; }
       track(`/checkout/${o.svc}/paid`); px('Purchase',{value:+st.price,content_category:o.svc}); if (ord.cart) clearCart();
-      ckBox.innerHTML = `${head('')}<div class="done"><div class="big" id="doneBig">✓</div><h3>طلبك وصل — رقم ${st.no}</h3>
-        <p>${o.done(st)}</p></div>`;
-      if (window.burst) burst();
-      if (window.gsap) gsap.from('#doneBig', { scale:0, rotation:-90, duration:.7, ease:'back.out(2)' });
+      receipt(item, st, mode === 'instapay' ? 'إنستاباي' : prov, o.done(st), false);
     } catch(_){ $('pErr').textContent = ERR.net; $('pGo').removeAttribute('aria-disabled'); $('pGo').textContent = 'حوّلت — أكّد الطلب'; }
   });
 }
