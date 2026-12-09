@@ -113,12 +113,12 @@ vec2 q=vec2(fb(p+t+m),fb(p+vec2(5.2,1.3)-t));
 vec2 r=vec2(fb(p+3.*q+vec2(1.7,9.2)+t*1.3),fb(p+3.*q+vec2(8.3,2.8)-t));
 float f=fb(p+2.6*r);
 vec3 base=vec3(.024,.07,.055);
-vec3 c=mix(base,vec3(.06,.62,.45),smoothstep(.38,.9,f));
-c=mix(c,vec3(.24,.87,.68),smoothstep(.55,1.05,length(q))*.65);
+vec3 c=mix(base,vec3(.07,.72,.52),smoothstep(.3,.85,f));
+c=mix(c,vec3(.32,.95,.76),smoothstep(.5,1.,length(q))*.75);
 c=mix(c,vec3(.91,.72,.29),smoothstep(.72,1.,r.x)*.38);
 c=mix(c,vec3(.47,.43,1.),smoothstep(.72,1.,r.y)*.2);
 float v=smoothstep(1.15,.15,length((uv-vec2(.5,.55))*vec2(1.,1.3)));
-c=mix(base,c,.25+.6*v);c=mix(base,c,smoothstep(.0,.38,uv.y));
+c=mix(base,c,.45+.55*v);c=mix(base,c,smoothstep(.0,.38,uv.y));
 gl_FragColor=vec4(c,1.);}`;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
@@ -140,7 +140,7 @@ gl_FragColor=vec4(c,1.);}`;
 
   /* --- C: a planet of dots rising behind the title, orders flying out of Egypt --- */
   function Globe() {
-    const ctx = cv.getContext('2d'); let W, H, D, R, cx, cy, pts = [], arcs = [], nextArc = 0, rot = -0.55, rots = rot;
+    const ctx = cv.getContext('2d'); let W, H, D, R, cx, cy, pts = [], arcs = [], nextArc = 0, rot = -0.54, rots = rot, tt = 0;
     const EG = [26.8, 30.8];
     const CITIES = [[24.7, 46.7], [25.2, 55.3], [41.0, 29.0], [51.5, -0.1], [40.7, -74.0], [29.4, 48.0], [33.9, 35.5], [48.9, 2.35], [25.3, 51.5], [21.5, 39.2]];
     const toV = (lat, lon) => { const a = lat * Math.PI / 180, b = lon * Math.PI / 180; return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)]; };
@@ -153,7 +153,7 @@ gl_FragColor=vec4(c,1.);}`;
           const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
           const v = [Math.cos(th) * r, y, Math.sin(th) * r];
           const lat = Math.asin(v[1]) * 180 / Math.PI, lon = Math.atan2(v[0], v[2]) * 180 / Math.PI;
-          if (noise2(lon / 38 + 10, lat / 30 + 4) > 0.5 || (Math.abs(lat - EG[0]) < 9 && Math.abs(lon - EG[1]) < 9)) pts.push(v);
+          if (noise2(lon / 38 + 10, lat / 30 + 4) > 0.46 || (Math.abs(lat - EG[0]) < 9 && Math.abs(lon - EG[1]) < 9)) pts.push(v);
         }
       }
     }
@@ -164,7 +164,7 @@ gl_FragColor=vec4(c,1.);}`;
     const slerp = (a, b, t) => { const d = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) || 1e-6, s = Math.sin(d);
       const k1 = Math.sin((1 - t) * d) / s, k2 = Math.sin(t * d) / s; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; };
     function frame(now, dt) {
-      rot += dt * 0.00006; rots += ((rot + (mx - 0.5) * 0.8) - rots) * 0.05;
+      tt += dt; rot = -0.54 + Math.sin(tt * 0.00011) * 0.55; rots += ((rot + (mx - 0.5) * 0.6) - rots) * 0.05;
       const rx = 0.42 + (my - 0.5) * 0.1;
       ctx.clearRect(0, 0, W, H);
       const atm = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22);
@@ -176,7 +176,7 @@ gl_FragColor=vec4(c,1.);}`;
       for (const v of pts) {
         const [x, y, z] = rotP(v, rots, rx); if (z < -0.05) continue;
         const sx = cx + x * R, sy = cy - y * R; if (sy > H + 4 || sy < -4) continue;
-        ctx.fillStyle = `rgba(167,243,208,${0.12 + 0.55 * z})`; const s = 0.8 + 1.2 * z; ctx.fillRect(sx, sy, s, s);
+        ctx.fillStyle = `rgba(167,243,208,${0.2 + 0.75 * z})`; const s = 1 + 1.5 * z; ctx.fillRect(sx, sy, s, s);
       }
       const eg = rotP(toV(...EG), rots, rx);
       if (eg[2] > 0) {
