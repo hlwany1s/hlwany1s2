@@ -50,6 +50,21 @@ h2{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.01
 /* ---- sign in ---- */
 .gate{max-width:440px;margin:24px auto 0}
 .gate .card{padding:28px 24px;border:1px solid var(--line2);border-radius:18px;background:var(--navy2)}
+/* aurora sign-in: the sky is a canvas behind the page; the card forms out of its light */
+.aurora-sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+body.aurora-on{background:#020807}
+body.aurora-on .top,body.aurora-on main{position:relative;z-index:1}
+body.aurora-on .top{background:transparent;border-color:transparent}
+body.aurora-on .gate{margin-top:8vh}
+body.aurora-on .gate .card{background:rgba(6,22,18,.52);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  border-color:rgba(61,223,174,.38);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 18px 60px rgba(0,0,0,.45),0 0 48px rgba(61,223,174,.14);
+  opacity:0;transform:translateY(10px) scale(.96);filter:blur(10px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease),box-shadow .6s,border-color .4s}
+body.aurora-on .gate .card.formed{opacity:1;transform:none;filter:none}
+body.aurora-on .gate .card.storm{animation:auroraStorm .55s;border-color:rgba(255,138,138,.7)}
+body.aurora-on .gate .card.flood{box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 0 120px rgba(61,223,174,.55);border-color:var(--neon)}
+body.aurora-on .gate>.hint{color:rgba(214,236,224,.65)}
+@keyframes auroraStorm{0%,100%{translate:0}15%{translate:-10px}30%{translate:9px}45%{translate:-7px}60%{translate:5px}75%{translate:-3px}}
+@media (prefers-reduced-motion:reduce){body.aurora-on .gate .card{transition:none;filter:none}body.aurora-on .gate .card.storm{animation:none}}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border-radius:12px;border:1px solid transparent;
   font-size:16px;font-weight:600;cursor:pointer;transition:transform .15s var(--ease),background .2s,opacity .2s,border-color .2s}
 .btn:active{transform:scale(.98)}
@@ -368,6 +383,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
 <script src="/vendor/gsap.min.js"></script>
 <script src="/vendor/ScrollTrigger.min.js"></script>
 <script src="/motion.js"></script>
+<script src="/account/aurora.js"></script>
 <script>
 (() => {
   'use strict';
@@ -383,7 +399,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
   // Arabic and Persian digits count as digits: the customer types in any keyboard, we store Latin.
   const digits = v => String(v).replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, c => c.charCodeAt(0) - 0x6F0).replace(/\D/g, '');
   const show = (el, on) => { el.hidden = !on; };
-  const say = (el, text, ok) => { el.textContent = text || ''; el.classList.toggle('ok', !!ok); };
+  const say = (el, text, ok) => { el.textContent = text || ''; el.classList.toggle('ok', !!ok); if (text && !ok && window.aurora) aurora.storm(); };
   const busy = (btn, on, label) => {
     if (on) { btn.dataset.l = btn.textContent; btn.textContent = label; btn.disabled = true; }
     else { if (btn.dataset.l) btn.textContent = btn.dataset.l; btn.disabled = false; }
@@ -1052,16 +1068,22 @@ a.o:hover,button.o:hover{background:var(--navy3)}
     show($('boot'), false);
     if (session) {
       // Sent here from a buy button: back to the same product once signed in (within 30 minutes).
-      try {
-        const nx = JSON.parse(localStorage.getItem('7l_next') || 'null'); localStorage.removeItem('7l_next');
-        if (nx && typeof nx.p === 'string' && /^\/(?!\/)/.test(nx.p) && !/^\/account/.test(nx.p) && Date.now() - nx.at < 1800000) { location.replace(nx.p); return; }
-      } catch (e) {}
-      show($('gate'), false); show($('app'), true);
-      if (shownFor !== session.user.id) { shownFor = session.user.id; loadAccount(session); }
+      const go = () => {
+        try {
+          const nx = JSON.parse(localStorage.getItem('7l_next') || 'null'); localStorage.removeItem('7l_next');
+          if (nx && typeof nx.p === 'string' && /^\/(?!\/)/.test(nx.p) && !/^\/account/.test(nx.p) && Date.now() - nx.at < 1800000) { location.replace(nx.p); return; }
+        } catch (e) {}
+        if (window.aurora) aurora.stop();
+        show($('gate'), false); show($('app'), true);
+        if (shownFor !== session.user.id) { shownFor = session.user.id; loadAccount(session); }
+      };
+      // signed in from the sign-in card: the sky floods with light first
+      if (window.aurora && !$('gate').hidden) aurora.flood(go); else go();
     } else {
       shownFor = null;
       show($('app'), false); show($('gate'), true);
       show($('stepCode'), false); show($('stepEmail'), true);
+      if (window.aurora) aurora.start($('gate').querySelector('.card'));
     }
   };
   sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => route(session), 0); });
