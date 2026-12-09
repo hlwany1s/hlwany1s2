@@ -998,6 +998,13 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 
   VIEWS.live = v => {
     head(v, 'شغّال دلوقتي', 'الطلبات اللي بتتنفذ في اللحظة دي. الصفحة بتتحدّث لوحدها.');
+    const scr = el('button', 'btn line', '🖥️ شاشة السيرفر'); scr.type = 'button'; scr.style.marginBottom = '12px';
+    scr.onclick = async () => {
+      const w = window.open('', '_blank');               // opened inside the tap, so phones don't block it
+      try { const u = await rpc('adm_screen_url'); if (w) w.location = u; else location.href = u; }
+      catch (e) { if (w) w.close(); alert('مش قادر أفتح شاشة السيرفر'); }
+    };
+    v.append(scr);
     const box = el('div'); v.append(box); loading(box);
     const service = (title, d, labels, svc) => {
       const sec = el('div', 'sec'); sec.append(el('h2', null, title));
