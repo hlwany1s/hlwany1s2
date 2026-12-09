@@ -60,6 +60,27 @@ button{font-family:inherit}
 .hero .sky,.hero .aur{position:absolute;top:-64px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none}
 .hero .sky{z-index:-1;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .hero .aur{z-index:-2;overflow:hidden}
+/* premium layer (fx.js): a backdrop painted behind the hero; the page itself does not change */
+.hero .fxsky{position:absolute;top:-64px;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.hero.fx-on .sky,.hero.fx-on .aur{display:none}
+.fx-spot{position:fixed;left:0;top:0;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(closest-side,rgba(61,223,174,.085),transparent);mix-blend-mode:screen;will-change:transform}
+html:not(.fx) .fx-spot{display:none}
+html.fx .tkt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .25s,box-shadow .3s,transform .25s cubic-bezier(.2,.7,.2,1)}
+html.fx .tkt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.15),transparent 46%)}
+html.fx .tkt.fx-hot::before{opacity:1}
+html.fx .tkt.fx-hot{box-shadow:0 26px 60px rgba(18,184,134,.22)}
+html.fx .tkt.fx-in .face::after{animation:fxSweep 1.2s .15s cubic-bezier(.3,.6,.2,1)}
+@keyframes fxSweep{from{transform:translateX(130%)}to{transform:translateX(-130%)}}
+.fx-burst{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+.fx-pick{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;
+  background:rgba(6,18,14,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(61,223,174,.45);box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;white-space:nowrap}
+.fx-pick span{color:var(--muted);padding:0 8px}
+.fx-pick button{font:inherit;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mint);cursor:pointer}
+.fx-pick button[aria-pressed=true]{background:#E9B949;border-color:#E9B949;color:#1a1405}
+@media(max-width:640px){.fx-pick{bottom:auto;top:74px;font-size:12px}.fx-pick span{display:none}.fx-pick button{padding:6px 10px}}
 .hero .aur i{position:absolute;border-radius:50%;opacity:.55;will-change:transform}
 .hero .aur i:nth-child(1){width:60vmax;height:60vmax;left:-14vmax;top:-26vmax;background:radial-gradient(closest-side,rgba(18,184,134,.42),transparent);animation:au1 18s ease-in-out infinite alternate}
 .hero .aur i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(61,223,174,.28),transparent);animation:au2 22s ease-in-out infinite alternate}
@@ -667,6 +688,7 @@ function px(ev,data){ try { window.fbq && fbq('track', ev, Object.assign({curren
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="motion.js"></script>
 <script src="vendor/confetti.browser.js"></script>
+<script src="fx.js" defer></script>
 <script>
 // ================= الموشن (GSAP) =================
 (function(){
