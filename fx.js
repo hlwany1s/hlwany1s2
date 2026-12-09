@@ -10,7 +10,7 @@
   const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const SMALL = matchMedia('(max-width: 640px)').matches;
   const MODES = ['off', 'aurora', 'liquid', 'globe'];
-  const DEFAULT = 'off';           // what visitors get until the owner picks one
+  const DEFAULT = 'aurora';        // the owner's pick (9 Dec 2026)
   const hero = document.getElementById('hero');
   if (!hero) return;
 
