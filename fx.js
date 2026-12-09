@@ -148,12 +148,12 @@ gl_FragColor=vec4(c,1.);}`;
       ({ w: W, h: H, d: D } = size2d(cv)); ctx.setTransform(D, 0, 0, D, 0, 0);
       R = Math.max(W * (SMALL ? 0.62 : 0.4), H * 0.62); cx = W / 2; cy = H + R * 0.15;
       if (!pts.length) {
-        const N = SMALL ? 1500 : 2600, ga = Math.PI * (3 - Math.sqrt(5));
+        const N = SMALL ? 2200 : 3800, ga = Math.PI * (3 - Math.sqrt(5));
         for (let i = 0; i < N; i++) {
           const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
           const v = [Math.cos(th) * r, y, Math.sin(th) * r];
           const lat = Math.asin(v[1]) * 180 / Math.PI, lon = Math.atan2(v[0], v[2]) * 180 / Math.PI;
-          if (noise2(lon / 38 + 10, lat / 30 + 4) > 0.46 || (Math.abs(lat - EG[0]) < 9 && Math.abs(lon - EG[1]) < 9)) pts.push(v);
+          v.land = noise2(lon / 38 + 10, lat / 30 + 4) > 0.46 || (Math.abs(lat - EG[0]) < 9 && Math.abs(lon - EG[1]) < 9); pts.push(v);
         }
       }
     }
@@ -176,7 +176,8 @@ gl_FragColor=vec4(c,1.);}`;
       for (const v of pts) {
         const [x, y, z] = rotP(v, rots, rx); if (z < -0.05) continue;
         const sx = cx + x * R, sy = cy - y * R; if (sy > H + 4 || sy < -4) continue;
-        ctx.fillStyle = `rgba(167,243,208,${0.2 + 0.75 * z})`; const s = 1 + 1.5 * z; ctx.fillRect(sx, sy, s, s);
+        if (v.land) { ctx.fillStyle = `rgba(167,243,208,${0.3 + 0.7 * z})`; const s = 1.2 + 1.6 * z; ctx.fillRect(sx, sy, s, s); }
+        else { ctx.fillStyle = `rgba(120,200,175,${0.05 + 0.12 * z})`; ctx.fillRect(sx, sy, 1, 1); }
       }
       const eg = rotP(toV(...EG), rots, rx);
       if (eg[2] > 0) {
