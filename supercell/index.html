@@ -296,6 +296,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 </div>
 
 <script src="/acct.js"></script>
+<script src="/otp.js"></script>
 <script>
 const SB_URL = 'https://yigedrshfiftehckksil.supabase.co';
 const SB_KEY = 'sb_publishable_YzP8m5aSIhN-_ple0F06ag_UQjOFYq0';
@@ -570,7 +571,7 @@ function vCode() {
     '<div class="px mt20">' + prog(2) + '<h1 class="d">اكتب الكود</h1><p class="sub mt8">بعتنالك كود من Supercell على:</p>' +
     '<p class="mt8" dir="ltr" style="text-align:right"><b style="background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 12px;display:inline-block">' + esc(st.email) + '</b></p></div>' +
     '<form id="f" class="px mt20" novalidate><label class="l" for="code">كود التحقق</label>' +
-    '<input class="in code" id="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="••••••">' +
+    '<input class="in code" id="code" data-otp="auto" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="••••••">' +
     '<div class="err' + (errMsg ? ' on' : '') + '" id="err">' + esc(errMsg) + '</div>' +
     '<button class="btn mt16" id="go">تأكيد</button></form>' +
     '<div class="px mt12" style="display:flex;justify-content:space-between;align-items:center">' +
@@ -578,13 +579,13 @@ function vCode() {
     '<button class="link" id="restart">إيميل تاني</button></div>' +
     '<section class="box"><span class="d" style="font-size:18px">الكود مش واصل؟</span>' +
     '<p class="sub mt8">دوّر في الـ Spam أو Promotions، واتأكد إن الإيميل هو المربوط باللعبة.</p></section>';
-  const c = document.getElementById('code'); c.focus();
+  const c = document.getElementById('code'); otpFx.attach(c); if (errMsg) otpFx.fail(c); c.focus();
   c.oninput = () => { if (c.value.replace(/\D/g, '').length === 6) document.getElementById('go').click(); };
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
     await act('go', async () => {
       const r = await rpc('sc_submit_code', { p_id: order.id, p_token: order.token, p_code: c.value });
-      if (!r.ok) throw new Error(r.error || 'bad_code');
+      if (!r.ok) { otpFx.fail(c); throw new Error(r.error || 'bad_code'); }
       ui.lastKey = ''; tick();
     });
   };

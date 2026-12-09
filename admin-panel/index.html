@@ -196,7 +196,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       <button class="btn main wide" id="gSend" type="submit">ابعتلي كود الدخول</button>
     </form>
     <form id="fCode" novalidate hidden>
-      <input class="in code" id="gCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود الدخول">
+      <input class="in code" id="gCode" data-otp="auto" maxlength="6" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود الدخول">
       <div style="height:10px"></div>
       <button class="btn main wide" id="gGo" type="submit">دخول</button>
       <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="gBack" type="button">غيّر الإيميل</button></p>
@@ -228,6 +228,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="motion.js"></script>
+<script src="otp.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1255,7 +1256,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     say($('gMsg'), ''); $('gGo').disabled = true;
     const { error } = await sb.auth.verifyOtp({ email: pendingMail, token, type: 'email' });
     $('gGo').disabled = false;
-    if (error) { say($('gMsg'), explain(error)); $('gCode').select(); }
+    if (error) { otpFx.fail('gCode'); say($('gMsg'), explain(error)); $('gCode').select(); } else otpFx.ok('gCode');
   };
   $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
   $('gCode').addEventListener('input', () => { const v = digits($('gCode').value).slice(0, 6); $('gCode').value = v; if (v.length === 6) verify(); });

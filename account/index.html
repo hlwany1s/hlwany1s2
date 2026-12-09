@@ -231,7 +231,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
         <div class="gap"></div>
         <form id="fCode" novalidate>
           <label for="code">كود الدخول</label>
-          <input class="in code" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" required>
+          <input class="in code" id="code" data-otp="auto" maxlength="6" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" required>
           <div class="gap"></div>
           <button class="btn main" id="btnVerify" type="submit">دخول</button>
           <div class="msg" id="mCode" role="alert"></div>
@@ -360,7 +360,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       <div class="rows" id="idents"></div>
       <form id="mailBox" hidden novalidate style="margin-top:12px">
         <input class="in" id="mAddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com" aria-label="الإيميل">
-        <input class="in code" id="mCodeIn" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود التأكيد" hidden style="margin-top:10px">
+        <input class="in code" id="mCodeIn" maxlength="6" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" aria-label="كود التأكيد" hidden style="margin-top:10px">
         <div class="gap"></div>
         <button class="btn main" id="btnMail" type="submit">ابعتلي كود التأكيد</button>
         <div class="msg" id="mMail" role="alert"></div>
@@ -384,6 +384,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
 <script src="/vendor/ScrollTrigger.min.js"></script>
 <script src="/motion.js"></script>
 <script src="/account/aurora.js"></script>
+<script src="/otp.js"></script>
 <script>
 (() => {
   'use strict';
@@ -514,7 +515,7 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (error) bad = explain(error);
     }
     busy($('btnVerify'), false);
-    if (bad) { say($('mCode'), bad); $('code').select(); }
+    if (bad) { otpFx.fail('code'); say($('mCode'), bad); $('code').select(); } else otpFx.ok('code');
   };
   $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
   $('code').addEventListener('input', () => {
@@ -907,9 +908,10 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       }
       const code = digits($('mCodeIn').value);
       if (code.length !== CODE_LEN) { say($('mMail'), 'الكود ' + CODE_LEN + ' أرقام.'); return; }
-      busy($('btnMail'), true, 'بنتأكد');
+      busy($('btnMail'), true, 'بنتأكد'); otpFx.busy('mCodeIn');
       const d = await mailCall({ action: 'email_verify', email: sentTo, code });
       busy($('btnMail'), false); $('btnMail').textContent = 'أكّد الإيميل';
+      if (d && d.ok) otpFx.ok('mCodeIn'); else otpFx.fail('mCodeIn');
       if (!d || !d.ok) { say($('mMail'), (d && MAIL_ERR[d.error]) || 'معرفناش نضيف الإيميل دلوقتي. جرّب بعد شوية.'); if (d && /expired|too_many_tries/.test(d.error)) step(''); return; }
       const fresh = await sb.auth.refreshSession();
       const u = (fresh.data && fresh.data.user) || Object.assign({}, user, { email: d.email });
