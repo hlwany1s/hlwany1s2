@@ -138,6 +138,7 @@ button.stat:hover{border-color:var(--line2)}
 .wx .chat .who b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx .chat .who span{font-size:12.5px;color:var(--wmu);direction:ltr;display:inline-block}
 .wx .back{display:none}
+.wx .only-phone{display:none}
 .wx .feed{flex:1;overflow:auto;padding:14px 5% 10px;display:flex;flex-direction:column;gap:2px;
   background-color:var(--wbg);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.025) 1px,transparent 1.4px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
 .wx .day{align-self:center;margin:10px 0 6px;padding:5px 12px;border-radius:8px;background:#182229;color:var(--wmu);font-size:12.5px}
@@ -188,9 +189,25 @@ button.stat:hover{border-color:var(--line2)}
 .wxm input,.wxm textarea{width:100%;border:1px solid #2a3942;border-radius:8px;background:#202c33;color:#e9edef;padding:10px 12px;font:inherit;outline:none;margin-top:8px}
 .wxm textarea{min-height:90px;resize:vertical}
 @media (max-width:860px){
-  .wx{grid-template-columns:1fr;height:calc(100dvh - 60px);margin:-18px -16px 0;border-radius:0;border-inline:0}
+  /* phone: the inbox is the whole screen like the WhatsApp app — list under the app bar, an open chat covers everything */
+  .wx{position:fixed;inset:var(--tb,58px) 0 0 0;z-index:4;grid-template-columns:1fr;height:auto;min-height:0;margin:0;border:0;border-radius:0}
+  .wx.open{inset:0;z-index:30}
   .wx.open .side{display:none}.wx:not(.open) .chat{display:none}.wx .back{display:grid}
-  .wx .feed{padding:10px 3%}.wx .bb{max-width:85%}
+  .wx .side .bar{display:none}.wx .only-phone{display:grid}
+  .wx .chat .bar{height:auto;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));gap:8px}
+  .wx .chat .av{width:38px;height:38px;font-size:15px}
+  .wx .chat .who b{font-size:16px}.wx .chat .who span{font-size:12px}
+  .wx .feed{padding:8px 10px}
+  .wx .bb{max-width:82%;font-size:15px;padding:5px 8px 7px}
+  .wx .bb .mt{font-size:10.5px}
+  .wx .comp{padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:2px}
+  .wx .comp .ib{width:36px;height:36px;font-size:19px}
+  .wx .comp textarea,.wx .srch input{font-size:16px}
+  .wx .comp textarea{border-radius:21px;padding:9px 14px;min-height:42px}
+  .wx .rows{padding-bottom:env(safe-area-inset-bottom)}
+  .wx .wr{height:68px}.wx .av{width:46px;height:46px}
+  .wx .menu{top:auto;bottom:auto}
+  body.wx-on{overflow:hidden}
 }
 .thread{display:grid;gap:8px;margin:12px 0}
 .tm{max-width:88%;padding:9px 13px;border-radius:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.06);justify-self:start}
@@ -429,7 +446,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const go = (key, arg, fromHistory) => {
     if (!fromHistory) { const h = toHash(key, arg); if (location.hash !== h) history[location.hash ? 'pushState' : 'replaceState'](null, '', h); }
     menu(false);
-    clearInterval(waTimer); waTimer = 0; if (waChan) { try { sb.removeChannel(waChan); } catch (e) {} waChan = null; }
+    clearInterval(waTimer); waTimer = 0; document.body.classList.remove('wx-on'); if (waChan) { try { sb.removeChannel(waChan); } catch (e) {} waChan = null; }
     current = key; paintNav(waiting);
     const v = $('view'); v.textContent = '';
     (VIEWS[key] || (() => viewSoon(v, key)))(v, arg);
@@ -1282,15 +1299,20 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 
   VIEWS.wa = (v, arg) => {
     const wx = el('div', 'wx'), side = el('div', 'side'), chat = el('div', 'chat'); wx.append(side, chat); v.append(wx);
+    const tb = document.querySelector('.topbar'); const fit = () => { if (tb) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px'); };
+    fit(); addEventListener('resize', fit); document.body.classList.add('wx-on');
     let sel = arg && arg.open || null, lastSig = '', lastTop = '', seq = 0, qt = 0, cur = null;
     // ---- side: header + menu + search + rows
     const bar = el('div', 'bar'); bar.append(el('b', null, 'واتساب 931'));
     const menuB = el('button', 'ib', '⋮'); menuB.type = 'button'; menuB.setAttribute('aria-label', 'القائمة'); bar.append(menuB);
     const srch = el('div', 'srch'), q = el('input'); q.type = 'search'; q.placeholder = 'دوّر برقم أو اسم'; q.setAttribute('aria-label', 'بحث في المحادثات'); srch.append(q);
     const rows = el('div', 'rows'); side.append(bar, srch, rows); side.style.position = 'relative';
+    srch.style.cssText = 'display:flex;gap:6px;align-items:center';
+    const menuB2 = el('button', 'ib', '⋮'); menuB2.type = 'button'; menuB2.setAttribute('aria-label', 'القائمة'); menuB2.className = 'ib only-phone'; srch.append(menuB2);
     let menu = null;
     const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
-    menuB.onclick = e => { e.stopPropagation(); if (menu) return closeMenu(); menu = el('div', 'menu');
+    menuB2.onclick = e => menuB.onclick(e);
+    menuB.onclick = e => { e.stopPropagation(); if (menu) return closeMenu(); menu = el('div', 'menu'); menu.style.top = (e.currentTarget === menuB2 ? srch.offsetTop + srch.offsetHeight : 52) + 'px';
       const it = (t, fn) => { const b = el('button', null, t); b.type = 'button'; b.onclick = () => { closeMenu(); fn(); }; menu.append(b); };
       it('⚡ الردود السريعة', manageQuick);
       if (me.role === 'owner') it('🔐 رمز التحقق بخطوتين', pinDialog);
