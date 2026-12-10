@@ -14,7 +14,7 @@ const WA_TOKEN = Deno.env.get('WA_TOKEN') ?? '';
 const PHONE_ID = Deno.env.get('WA_PHONE_ID') ?? '';
 const APP_SECRET = Deno.env.get('WA_APP_SECRET') ?? '';
 const VERIFY = Deno.env.get('WA_VERIFY_TOKEN') ?? '';
-const G = 'https://graph.facebook.com/v23.0';
+const G = 'https://graph.facebook.com/v27.0';
 const ORIGINS = ['https://admin.7lwanystore.com'];
 
 const cors = (req: Request) => {
@@ -160,6 +160,30 @@ async function onStaff(req: Request, token: string) {
   return json(req, { ok: false }, 400);
 }
 
+
+// Internal maintenance (register the number, read its status). Only callable with the store's vault secret.
+async function onAdmin(req: Request, secret: string) {
+  if (!(await rpc('wa_admin_ok', { p_secret: secret }))) return new Response('no', { status: 403 });
+  let b: any; try { b = await req.json(); } catch { return new Response('bad', { status: 400 }); }
+  const H = { Authorization: `Bearer ${WA_TOKEN}`, 'Content-Type': 'application/json' };
+  let r: Response;
+  if (b?.action === 'register' && /^[0-9]{6}$/.test(String(b?.pin ?? '')))
+    r = await fetch(`${G}/${PHONE_ID}/register`, { method: 'POST', headers: H, body: JSON.stringify({ messaging_product: 'whatsapp', pin: String(b.pin) }) });
+  else if (b?.action === 'info')
+    r = await fetch(`${G}/${PHONE_ID}?fields=display_phone_number,verified_name,status,code_verification_status,quality_rating,name_status,platform_type,throughput,messaging_limit_tier`, { headers: H });
+  else if (b?.action === 'test' && /^[0-9]{6,20}$/.test(String(b?.to ?? '')))
+    r = await fetch(`${G}/${PHONE_ID}/messages`, { method: 'POST', headers: H, body: JSON.stringify({ messaging_product: 'whatsapp', to: String(b.to), type: 'text', text: { body: String(b?.text ?? 'test').slice(0, 500) } }) });
+  else if (b?.action === 'subs' && /^[0-9]{6,20}$/.test(String(b?.waba ?? '')))
+    r = await fetch(`${G}/${b.waba}/subscribed_apps`, { method: b?.set ? 'POST' : 'GET', headers: H });
+  else if (b?.action === 'scopes')
+    r = await fetch(`${G}/debug_token?input_token=${WA_TOKEN}`, { headers: { Authorization: `Bearer ${WA_TOKEN}` } }).then(async (x) => {
+      const j = await x.json().catch(() => ({}));   // only the granted scopes/targets go back, never the token itself
+      return new Response(JSON.stringify({ scopes: j?.data?.granular_scopes ?? null, app: j?.data?.app_id ?? null, valid: j?.data?.is_valid ?? null, err: j?.error?.message ?? null }), { status: x.status });
+    });
+  else return new Response('bad', { status: 400 });
+  return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json' } });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
   if (req.method === 'GET') {
@@ -169,6 +193,8 @@ Deno.serve(async (req) => {
     return new Response('forbidden', { status: 403 });
   }
   if (req.method !== 'POST') return new Response('no', { status: 405 });
+  const adm = req.headers.get('x-wa-admin');
+  if (adm) return onAdmin(req, adm);
   const sig = req.headers.get('x-hub-signature-256');
   if (sig) {
     const raw = await req.text();
