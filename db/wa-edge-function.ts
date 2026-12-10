@@ -6,7 +6,7 @@
 //  - POST with a staff session (Authorization: Bearer <user jwt>) : send a reply. Staff is checked by
 //    calling adm_me with the caller's own token; the Meta token never leaves this function.
 import { decode, Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
-import { Image as Img4 } from 'jsr:@matmen/imagescript@^4';
+import { Animation as Ani4, Image as Img4 } from 'jsr:@matmen/imagescript@^4';
 
 const SB = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -57,12 +57,23 @@ async function redraw(bytes: Uint8Array, max = 1400): Promise<string | null> {
 }
 
 
-// Stickers (WebP, sometimes animated): first frame only, redrawn from pixels into a fresh PNG (keeps transparency).
+// Stickers (WebP, often animated): every frame is redrawn from its pixels into a brand-new WebP,
+// so animated stickers keep moving while nothing hidden in the original file survives.
 async function redrawSticker(bytes: Uint8Array): Promise<string | null> {
   try {
-    const img: any = await (Img4 as any).decode(bytes, { maxPixels: 1024 * 1024 });
-    if (!img || img.width < 16 || img.height < 16 || img.width > 1024 || img.height > 1024) return null;
-    return 'data:image/png;base64,' + toB64(await img.encodePNG());
+    if (bytes.length > 1_000_000) return null;
+    const a: any = await (Ani4 as any).decode(bytes, { maxPixels: 512 * 512 * 150 });
+    if (!a || a.width < 16 || a.height < 16 || a.width > 1024 || a.height > 1024) return null;
+    let out: Uint8Array;
+    if (a.length > 1) {
+      out = await a.encodeWebP();
+      if (out.length > 500_000) out = await a.encodeWebP({ quality: 70 });
+    } else {
+      const im: any = await (Img4 as any).decode(bytes, { maxPixels: 1024 * 1024 });
+      out = await im.encodeWebP();
+      if (out.length > 100_000) out = await im.encodeWebP({ quality: 80 });
+    }
+    return 'data:image/webp;base64,' + toB64(out);
   } catch { return null; }
 }
 // Voice notes / audio: only real audio files pass (checked by their first bytes), nothing else is kept.
@@ -149,7 +160,7 @@ async function onEvent(body: any) {
       const ad = m?.referral?.source_id ? String(m.referral.source_id) : null;
       const id = await rpc('wa_in', { p_wa_id: from, p_name: names[from] ?? null, p_kind: kind, p_body: text, p_image: image, p_wamid: m?.id ?? null, p_ts: ts, p_ad: ad, p_audio: audio });
       if (id && voice) { const v = voice; const job = transcribe(v.bytes, v.t).then((tx) => tx ? rpc('wa_transcript', { p_id: id, p_text: tx }) : null);
-        try { (globalThis as any).EdgeRuntime?.waitUntil?.(job); } catch { await job; } }
+        const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(job); else await job; }
     }
     for (const s of v.statuses ?? []) {
       const err = s?.errors?.[0] ? `${s.errors[0].code ?? ''} ${s.errors[0].title ?? ''}`.trim() : null;
@@ -168,13 +179,13 @@ async function graphSend(payload: unknown) {
   return { id: j?.messages?.[0]?.id as string };
 }
 
-async function uploadJpeg(dataUrl: string) {
+async function uploadJpeg(dataUrl: string, mime = 'image/jpeg', name = 'image.jpg') {
   const b64 = dataUrl.split(',')[1];
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const fd = new FormData();
   fd.append('messaging_product', 'whatsapp');
-  fd.append('type', 'image/jpeg');
-  fd.append('file', new Blob([bytes], { type: 'image/jpeg' }), 'image.jpg');
+  fd.append('type', mime);
+  fd.append('file', new Blob([bytes], { type: mime }), name);
   const r = await fetch(`${G}/${PHONE_ID}/media`, { method: 'POST', headers: { Authorization: `Bearer ${WA_TOKEN}` }, body: fd });
   const j = await r.json().catch(() => ({}));
   return r.ok ? (j?.id as string) : null;
@@ -213,6 +224,16 @@ async function onStaff(req: Request, token: string) {
     const mid = await uploadJpeg(clean);
     const r = mid ? await graphSend({ to, type: 'image', image: { id: mid, caption } }) : { err: 'رفع الصورة فشل' } as any;
     await rpc('wa_out', { p_wa_id: to, p_kind: 'image', p_body: caption ?? null, p_image: clean, p_wamid: r.id ?? null, p_staff: me.name, p_err: r.err ?? null });
+    return json(req, r.err ? { ok: false, msg: r.err } : { ok: true });
+  }
+  if (b?.action === 'sticker') {   // only stickers from our saved tray (already redrawn on our side)
+    const id = Number(b?.sticker_id);
+    if (!Number.isInteger(id) || id <= 0) return json(req, { ok: false, msg: 'ملصق غلط' });
+    const w: string | null = await rpc('wa_sticker_get', { p_id: id });
+    if (!w || !/^data:image\/webp;base64,/.test(w)) return json(req, { ok: false, msg: 'الملصق مش موجود' });
+    const mid = await uploadJpeg(w, 'image/webp', 'sticker.webp');
+    const r = mid ? await graphSend({ to, type: 'sticker', sticker: { id: mid } }) : { err: 'رفع الملصق فشل' } as any;
+    await rpc('wa_out', { p_wa_id: to, p_kind: 'sticker', p_body: null, p_image: w, p_wamid: r.id ?? null, p_staff: me.name, p_err: r.err ?? null });
     return json(req, r.err ? { ok: false, msg: r.err } : { ok: true });
   }
   return json(req, { ok: false }, 400);

@@ -153,6 +153,11 @@ button.stat:hover{border-color:var(--line2)}
 .wx .bb .tk{margin-inline-start:3px}
 .wx .bb .tk.rd{color:#53bdeb}
 .wx .bb.stk{background:none!important;box-shadow:none;padding:0}
+.wx .bb.stk{position:relative}.wx .stsave{position:absolute;top:4px;inset-inline-end:4px;width:30px;height:30px;border-radius:50%;background:rgba(11,20,26,.7)!important;font-size:15px;opacity:.85}
+.wx .stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.wx .stk-grid .it{position:relative}.wx .stk-grid .it>button:first-child{width:100%;aspect-ratio:1;border-radius:8px;padding:4px}
+.wx .stk-grid .it>button:first-child:hover{background:rgba(255,255,255,.08)}.wx .stk-grid img{width:100%;height:100%;object-fit:contain}
+.wx .stk-grid .x{position:absolute;top:0;inset-inline-start:0;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6)!important;font-size:11px}
 .wx .bb.stk img{width:150px;height:150px;object-fit:contain;margin:0;cursor:default}
 .wx .bb.stk .mt{float:none;display:inline-block;margin:2px 0 0;padding:1px 6px;border-radius:8px;background:rgba(11,20,26,.6);top:0}
 .wx .vn{display:flex;align-items:center;gap:10px;min-width:min(260px,62vw);padding:4px 2px 2px}
@@ -1247,7 +1252,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     if (d.toDateString() === t.toDateString()) return 'النهارده'; if (d.toDateString() === y.toDateString()) return 'امبارح';
     try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: d.getFullYear() === t.getFullYear() ? undefined : 'numeric' }).format(d); } catch (e) { return ''; } };
   const listTime = iso => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? hm(iso) : (dayLabel(iso)); };
-  let waQuick = null;
+  let waQuick = null, waStk = null;
   const loadQuick = async force => { if (!waQuick || force) { try { waQuick = await rpc('adm_wa_quick'); } catch (e) { waQuick = waQuick || []; } } return waQuick; };
 
 
@@ -1349,7 +1354,9 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
         const stk = m.kind === 'sticker' && m.image;
         const b = el('div', 'bb ' + (out ? 'o' : 'i') + (first && !stk ? ' first' : '') + (stk ? ' stk' : ''));
         if (out && first && m.staff) b.append(el('span', 'by', m.staff));
-        if (stk && /^data:image\/png;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'ملصق'; b.append(im); }
+        if (stk && /^data:image\/(png|webp);base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'ملصق'; b.append(im);
+          if (/^data:image\/webp;/.test(m.image)) { const sv = el('button', 'stsave', '⭐'); sv.type = 'button'; sv.title = 'احفظ الملصق'; sv.setAttribute('aria-label', 'احفظ الملصق');
+            sv.onclick = async () => { let r; try { r = await rpc('adm_wa_sticker_save', { p_msg_id: m.id }); } catch (e) { return toast('متحفظش'); } waStk = null; toast(r.msg || (r.ok ? 'اتحفظ' : 'متحفظش')); }; b.append(sv); } }
         else if (m.image && /^data:image\/jpeg;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'صورة'; im.loading = 'lazy';
           im.onclick = () => { const w = window.open(); if (w) { w.document.title = 'صورة'; const i = w.document.createElement('img'); i.src = m.image; i.style.maxWidth = '100%'; w.document.body.style.cssText = 'margin:0;background:#000;display:grid;place-items:center;min-height:100vh'; w.document.body.append(i); } }; b.append(im); }
         if (m.has_audio) b.append(voiceNote(m, t));
@@ -1386,8 +1393,8 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       shut = el('div', 'shut', 'عدّى 24 ساعة من آخر رسالة من العميل — واتساب مش هيوصّل رسالة عادية لحد ما العميل يبعت تاني.'); shut.hidden = !!t.open;
       // composer
       const comp = el('div', 'comp'); ta = el('textarea'); ta.rows = 1; ta.maxLength = 4000; ta.placeholder = 'اكتب رسالة'; ta.setAttribute('aria-label', 'الرسالة');
-      const emoB = el('button', 'ib', '😊'), qrB = el('button', 'ib', '⚡'), picB = el('button', 'ib', '📎'), snd = el('button', 'snd', '➤');
-      for (const [b, l] of [[emoB, 'إيموجي'], [qrB, 'الردود السريعة'], [picB, 'ابعت صورة'], [snd, 'ابعت']]) { b.type = 'button'; b.setAttribute('aria-label', l); b.title = l; }
+      const emoB = el('button', 'ib', '😊'), stkB = el('button', 'ib', '🏷️'), qrB = el('button', 'ib', '⚡'), picB = el('button', 'ib', '📎'), snd = el('button', 'snd', '➤');
+      for (const [b, l] of [[emoB, 'إيموجي'], [stkB, 'الملصقات'], [qrB, 'الردود السريعة'], [picB, 'ابعت صورة'], [snd, 'ابعت']]) { b.type = 'button'; b.setAttribute('aria-label', l); b.title = l; }
       snd.style.transform = 'scaleX(-1)';
       const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
       let pop = null; const closePop = () => { if (pop) { pop.remove(); pop = null; } };
@@ -1402,6 +1409,19 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
           b.onclick = () => { ta.value = x.body; closePop(); ta.focus(); grow(); }; pop.append(b); }
         comp.append(pop); };
       qrB.onclick = () => { if (pop && pop.dataset.k === 'q') return closePop(); showQuick(''); };
+      stkB.onclick = async () => { if (pop && pop.dataset.k === 's') return closePop(); closePop(); pop = el('div', 'pop'); pop.dataset.k = 's'; comp.append(pop);
+        pop.append(el('div', 'empty2', 'بنحمّل…'));
+        if (!waStk) { try { waStk = await rpc('adm_wa_stickers'); } catch (e) { waStk = null; pop.textContent = ''; pop.append(el('div', 'empty2', 'الملصقات ماتحمّلتش')); return; } }
+        if (!pop || pop.dataset.k !== 's') return; pop.textContent = '';
+        if (!waStk.length) { pop.append(el('div', 'empty2', 'مفيش ملصقات محفوظة. لما عميل يبعت ملصق دوس ⭐ اللي عليه عشان تحفظه.')); return; }
+        const g = el('div', 'stk-grid');
+        for (const x of waStk) { const it = el('div', 'it'), b = el('button'), im = el('img'), del = el('button', 'x', '✕');
+          b.type = 'button'; del.type = 'button'; del.title = 'امسح من المحفوظات'; im.src = x.webp; im.alt = 'ملصق'; im.loading = 'lazy'; b.append(im);
+          b.onclick = async () => { closePop(); toast('بنبعت الملصق…'); const r = await waSend({ action: 'sticker', wa_id: t.wa_id, sticker_id: x.id });
+            if (!r.ok) return toast(r.msg || 'الملصق متبعتش'); lastTop = ''; await openChat(false); feed.scrollTop = feed.scrollHeight; };
+          del.onclick = async e => { e.stopPropagation(); try { await rpc('adm_wa_sticker_del', { p_id: x.id }); } catch (er) { return toast('متمسحش'); } waStk = waStk.filter(y => y.id !== x.id); it.remove(); };
+          it.append(b, del); g.append(it); }
+        pop.append(g); };
       picB.onclick = () => file.click();
       const send = async () => { const text = ta.value.trim(); if (!text) return; closePop();
         await busy(snd, async () => { const r = await waSend({ action: 'text', wa_id: t.wa_id, text }); if (!r.ok) return toast(r.msg || 'الرسالة متبعتتش');
@@ -1413,7 +1433,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
         let img; try { img = await toJpeg(f); } catch (e) { return toast('الصورة دي مش هتنفع'); }
         await busy(picB, async () => { toast('بنبعت الصورة…'); const r = await waSend({ action: 'image', wa_id: t.wa_id, image: img, caption: ta.value.trim() || null });
           if (!r.ok) return toast(r.msg || 'الصورة متبعتتش'); ta.value = ''; grow(); lastTop = ''; await openChat(false); feed.scrollTop = feed.scrollHeight; }); };
-      comp.append(emoB, qrB, picB, ta, snd, file);
+      comp.append(emoB, stkB, qrB, picB, ta, snd, file);
       chat.append(hd, feed, shut, comp);
       if (matchMedia('(pointer:fine)').matches) ta.focus();
     };
