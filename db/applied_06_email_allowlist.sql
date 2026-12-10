@@ -1,0 +1,4 @@
+-- Applied 2026-12-10: accounts only from real mail providers.
+-- Table public.acct_mail_domains (allowlist), function public.acct_email_allowed(text) (anon may call),
+-- trigger acct_email_guard BEFORE INSERT OR UPDATE OF email ON auth.users (Google sign-in exempt).
+-- Add a provider: insert into public.acct_mail_domains values ('example.com');

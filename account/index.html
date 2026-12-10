@@ -448,8 +448,11 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (!d || !d.ok || (d.step === 'telegram' && !/^https:\/\/t\.me\//.test(d.url || ''))) throw tgErr(d);
       return d;
     }
+    // accounts only from real mail providers (the database refuses the rest too)
+    const ok = await sb.rpc('acct_email_allowed', { p_email: p.to }).then(r => r.data, () => true);
+    if (ok === false) throw 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud، أو ادخل بجوجل أو برقم موبايلك.';
     const { error } = await sb.auth.signInWithOtp({ email: p.to, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
-    if (error) throw explain(error);
+    if (error) throw /database error saving new user/i.test(error.message || '') ? 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud.' : explain(error);
     return { step: 'email' };
   };
 

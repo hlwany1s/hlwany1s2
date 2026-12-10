@@ -1633,7 +1633,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     ev.preventDefault(); const email = $('gMail').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('gMsg'), 'اكتب إيميل صحيح.'); return; }
     say($('gMsg'), ''); $('gSend').disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     $('gSend').disabled = false;
     if (error) { say($('gMsg'), explain(error)); return; }
     pendingMail = email; show($('fMail'), false); show($('fCode'), true); $('gSub').textContent = 'بعتنا كود على ' + email; $('gCode').value = ''; $('gCode').focus();
