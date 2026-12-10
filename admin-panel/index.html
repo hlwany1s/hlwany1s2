@@ -408,7 +408,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       nav.append(b);
     }
   };
-  let waiting = 0, tkOpen = 0, waUnread = 0, waTimer = 0;
+  let waiting = 0, tkOpen = 0, waUnread = 0, waTimer = 0, waChan = null;
   const menu = on => { document.body.classList.toggle('menu', on); $('menuBtn').setAttribute('aria-expanded', String(on)); };
   $('menuBtn').onclick = () => menu(!document.body.classList.contains('menu'));
   $('shade').onclick = () => menu(false);
@@ -429,7 +429,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const go = (key, arg, fromHistory) => {
     if (!fromHistory) { const h = toHash(key, arg); if (location.hash !== h) history[location.hash ? 'pushState' : 'replaceState'](null, '', h); }
     menu(false);
-    clearInterval(waTimer); waTimer = 0;
+    clearInterval(waTimer); waTimer = 0; if (waChan) { try { sb.removeChannel(waChan); } catch (e) {} waChan = null; }
     current = key; paintNav(waiting);
     const v = $('view'); v.textContent = '';
     (VIEWS[key] || (() => viewSoon(v, key)))(v, arg);
@@ -1234,6 +1234,28 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   const loadQuick = async force => { if (!waQuick || force) { try { waQuick = await rpc('adm_wa_quick'); } catch (e) { waQuick = waQuick || []; } } return waQuick; };
 
 
+
+  // Phone notifications (same push system as the TikTok panel): "💬 Ahmed — واتساب 931" even when the app is closed.
+  const VAPID = 'BEZFNy3v1BLs18thAsnJXbCPKSF5MuEd9LdCsjkFa9wA-Q9538yvEyfqZaShkvnKYzib0ltVmOAg8Yl7x-bHhu4';
+  let pushOn = false;
+  const swReady = ('serviceWorker' in navigator) ? navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+  swReady.then(async reg => { try { const sub = reg && await reg.pushManager.getSubscription(); pushOn = !!sub && Notification.permission === 'granted';
+    if (pushOn) rpc('adm_tt_push_sub', { p_sub: sub.toJSON() }).catch(() => {}); } catch (e) {} });
+  const togglePush = async () => {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!('PushManager' in window) || !('Notification' in window)) return toast(ios && !standalone ? 'على الآيفون: ثبّت اللوحة الأول (مشاركة ← إضافة للشاشة الرئيسية) وافتحها من الأيقونة' : 'المتصفح ده مش بيدعم الإشعارات');
+    const reg = await swReady; if (!reg) return toast('الإشعارات مش متاحة هنا');
+    try {
+      if (pushOn) { await rpc('adm_tt_push_test'); return toast('بعتنا إشعار تجربة'); }
+      const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('الإشعارات مقفولة من إعدادات المتصفح');
+      const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+      let sub = await reg.pushManager.getSubscription(); if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) });
+      const r = await rpc('adm_tt_push_sub', { p_sub: sub.toJSON() }); if (!r || !r.ok) return toast('ماتفعّلتش — جرّب تاني');
+      pushOn = true; toast('🔔 الإشعارات اتفعّلت'); rpc('adm_tt_push_test').catch(() => {});
+    } catch (e) { toast('ماتفعّلتش — جرّب تاني'); }
+  };
+
   // Voice notes: the audio is fetched only when someone presses play, then kept in memory for this page.
   const waAudio = {}; let waPlaying = null;
   const fmtDur = x => !isFinite(x) ? '0:00' : Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
@@ -1272,6 +1294,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       const it = (t, fn) => { const b = el('button', null, t); b.type = 'button'; b.onclick = () => { closeMenu(); fn(); }; menu.append(b); };
       it('⚡ الردود السريعة', manageQuick);
       if (me.role === 'owner') it('🔐 رمز التحقق بخطوتين', pinDialog);
+      it(pushOn ? '🔔 الإشعارات شغالة (ابعت تجربة)' : '🔕 فعّل إشعارات الموبايل', togglePush);
       it('↻ تحديث', () => { lastSig = ''; loadList(); });
       side.append(menu); };
     wx.addEventListener('click', closeMenu);
@@ -1403,14 +1426,20 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { lastSig = ''; loadList(); }, 300); };
     loadList().then(() => { if (sel) openChat(true); });
     loadQuick();
-    // a tiny "anything new?" check every 1.5s; the list/chat reload only when something actually changed
-    let pulse = '', ticks = 0, pulsing = false;
+    // Live: the database pings this page the moment a message arrives, is sent, or its ticks change
+    // (only "something changed" goes over the socket; the content is always fetched through the staff-checked RPCs).
+    let busyR = false, again = false;
+    const refresh = async () => { if (busyR) { again = true; return; } busyR = true;
+      try { do { again = false; await loadList(); if (sel) await openChat(false); } while (again); } catch (e) {} finally { busyR = false; } };
+    (async () => { try { const { data } = await sb.auth.getSession(); if (data.session) sb.realtime.setAuth(data.session.access_token);
+      waChan = sb.channel('wa:inbox', { config: { private: true } }).on('broadcast', { event: 'change' }, () => refresh()).subscribe(); } catch (e) {} })();
+    // safety net if the live connection drops: a tiny "anything new?" check every 4s
+    let pulse = '', pulsing = false;
     waTimer = setInterval(async () => {
       if (document.hidden || pulsing) return; pulsing = true;
-      try { const p = await rpc('adm_wa_pulse'); ticks++;
-        if (p !== pulse || ticks % 20 === 0) { pulse = p; await loadList(); if (sel) await openChat(false); }
-      } catch (e) { /* offline for a moment: try again next tick */ } finally { pulsing = false; }
-    }, 1500);
+      try { const p = await rpc('adm_wa_pulse'); if (p !== pulse) { pulse = p; await refresh(); } } catch (e) {} finally { pulsing = false; }
+    }, 4000);
+    addEventListener('visibilitychange', () => { if (!document.hidden && current === 'wa') refresh(); });
   };
 
   /* ---------- calculator and prices ---------- */
