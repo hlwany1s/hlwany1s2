@@ -4,3 +4,10 @@
 -- Add a provider: insert into public.acct_mail_domains values ('example.com');
 -- Applied 2026-12-10 (later): passwords refused on auth.users (insert or change) except tg.7lwanystore.com;
 -- existing passwords on normal accounts cleared. Sign-in is email code / Google / Telegram only.
+-- Correction: the password rule was removed again (Supabase stores a random password hash on every new account,
+-- so it blocked sign-ups). Only the mail-provider rule stays.
+-- Applied 2026-12-11: email sign-in moved to our own edge function acct-login (_src/functions/acct-login):
+--   table public.acct_email_logins, functions acct_email_login_start / acct_email_login_check (service_role only).
+--   Each code: 6 digits, 5 minutes, 3 tries then it dies; 3 codes per email per 15 min, 10 per IP per hour.
+--   Phone codes (acct_login_check) also cut from 5 tries to 3.
+-- Applied 2026-12-11: legacy sc_admin_* functions revoked from anon/authenticated (were being brute-forced).

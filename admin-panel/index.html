@@ -1628,22 +1628,33 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
 
   /* ---------- sign in ---------- */
   let pendingMail = '';
+  // our own sign-in function: 3 tries per code, codes only for existing team accounts
+  const mailFn = body => fetch(SB_URL + '/functions/v1/acct-login', { method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  const mailErr = d => !d ? 'الدخول مش متاح دلوقتي. جرّب كمان شوية.'
+    : d.error === 'wrong' && d.left ? 'الكود غلط. فاضل ' + (d.left === 1 ? 'محاولة واحدة' : 'محاولتين') + '.'
+    : d.error === 'too_many_tries' ? 'جرّبت الكود 3 مرات غلط، فاتلغى. ارجع واطلب كود جديد.'
+    : d.error === 'too_many' ? 'طلبت الكود كتير. استنى ربع ساعة وجرّب تاني.'
+    : d.error === 'expired' ? 'الكود مدته خلصت. اطلب كود جديد.'
+    : d.error === 'email_bad' || d.error === 'email_domain' ? 'اكتب إيميلك المسجّل في الفريق.' : 'الكود غلط.';
   const explain = e => { const m = (e && e.message) || ''; return /rate|seconds|too many/i.test(m) ? 'طلبت الكود كتير. استنى دقيقة وجرّب تاني.' : /expired|invalid/i.test(m) ? 'الكود غلط أو مدته خلصت.' : 'حصلت مشكلة. جرّب تاني.'; };
   $('fMail').addEventListener('submit', async ev => {
     ev.preventDefault(); const email = $('gMail').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say($('gMsg'), 'اكتب إيميل صحيح.'); return; }
     say($('gMsg'), ''); $('gSend').disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    const d = await mailFn({ action: 'mail_start', email, staff: true });
     $('gSend').disabled = false;
-    if (error) { say($('gMsg'), explain(error)); return; }
+    if (!d || !d.ok) { say($('gMsg'), mailErr(d)); return; }
     pendingMail = email; show($('fMail'), false); show($('fCode'), true); $('gSub').textContent = 'بعتنا كود على ' + email; $('gCode').value = ''; $('gCode').focus();
   });
   const verify = async () => {
     const token = digits($('gCode').value); if (token.length !== 6) { say($('gMsg'), 'الكود 6 أرقام.'); return; }
     say($('gMsg'), ''); $('gGo').disabled = true;
-    const { error } = await sb.auth.verifyOtp({ email: pendingMail, token, type: 'email' });
+    const d = await mailFn({ action: 'mail_verify', email: pendingMail, code: token, staff: true });
+    let bad = !d || !d.ok ? mailErr(d) : '';
+    if (!bad) { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'magiclink' }); if (error) bad = explain(error); }
     $('gGo').disabled = false;
-    if (error) { otpFx.fail('gCode'); say($('gMsg'), explain(error)); $('gCode').select(); } else otpFx.ok('gCode');
+    if (bad) { otpFx.fail('gCode'); say($('gMsg'), bad); $('gCode').select(); } else otpFx.ok('gCode');
   };
   $('fCode').addEventListener('submit', ev => { ev.preventDefault(); verify(); });
   $('gCode').addEventListener('input', () => { const v = digits($('gCode').value).slice(0, 6); $('gCode').value = v; if (v.length === 6) verify(); });

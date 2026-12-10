@@ -426,6 +426,14 @@ a.o:hover,button.o:hover{background:var(--navy3)}
   const TG_ERR = { phone_bad: 'رقم الموبايل مش صح. اكتبه 11 رقم يبدأ بـ 01.', too_many: 'طلبت الكود كتير. استنى ربع ساعة وجرّب تاني.',
     wrong: 'الكود غلط. راجعه واكتبه تاني.', expired: 'الكود مدته خلصت. اطلب كود جديد.', too_many_tries: 'حاولت كتير. اطلب كود جديد.' };
   const tgErr = d => (d && TG_ERR[d.error]) || 'الدخول بالرقم مش متاح دلوقتي. ادخل بالإيميل.';
+  // email sign-in goes through our own function: each code allows 3 tries, then a new one is needed
+  const mailCall = body => fetch(SB_URL + '/functions/v1/acct-login', { method: 'POST',
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  const MAIL_ERR = { ...TG_ERR, email_bad: 'اكتب إيميل صحيح، زي name@example.com',
+    email_domain: 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud، أو ادخل بجوجل أو برقم موبايلك.',
+    locked: 'الحساب موقوف. كلّم الدعم.', too_many_tries: 'جرّبت الكود 3 مرات غلط، فاتلغى. اطلب كود جديد.' };
+  const mailErr = d => d && d.error === 'wrong' && d.left ? 'الكود غلط. فاضل ' + (d.left === 1 ? 'محاولة واحدة' : 'محاولتين') + '.'
+    : (d && MAIL_ERR[d.error]) || 'الدخول بالإيميل مش متاح دلوقتي. جرّب كمان شوية.';
 
   const startCooldown = () => {
     resendAt = Date.now() + 60000;
@@ -448,11 +456,8 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (!d || !d.ok || (d.step === 'telegram' && !/^https:\/\/t\.me\//.test(d.url || ''))) throw tgErr(d);
       return d;
     }
-    // accounts only from real mail providers (the database refuses the rest too)
-    const ok = await sb.rpc('acct_email_allowed', { p_email: p.to }).then(r => r.data, () => true);
-    if (ok === false) throw 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud، أو ادخل بجوجل أو برقم موبايلك.';
-    const { error } = await sb.auth.signInWithOtp({ email: p.to, options: { shouldCreateUser: true, emailRedirectTo: HERE } });
-    if (error) throw /database error saving new user/i.test(error.message || '') ? 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud.' : explain(error);
+    const d = await mailCall({ action: 'mail_start', email: p.to });
+    if (!d || !d.ok) throw mailErr(d);
     return { step: 'email' };
   };
 
@@ -514,8 +519,9 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (!d || !d.ok) bad = tgErr(d);
       else { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'email' }); if (error) bad = explain(error); }
     } else {
-      const { error } = await sb.auth.verifyOtp({ email: pending.to, token, type: 'email' });
-      if (error) bad = explain(error);
+      const d = await mailCall({ action: 'mail_verify', email: pending.to, code: token });
+      if (!d || !d.ok) bad = mailErr(d);
+      else { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'magiclink' }); if (error) bad = explain(error); }
     }
     busy($('btnVerify'), false);
     if (bad) { otpFx.fail('code'); say($('mCode'), bad); $('code').select(); } else otpFx.ok('code');
