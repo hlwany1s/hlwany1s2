@@ -1161,6 +1161,17 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     const wrap = el('div', 'wa'), list = el('div', 'list'), chat = el('div', 'chat'); wrap.append(list, chat); v.append(wrap);
     const q = el('input', 'in'); q.type = 'search'; q.placeholder = 'دوّر برقم أو اسم'; q.style.cssText = 'margin-bottom:10px'; q.setAttribute('aria-label', 'بحث في المحادثات');
     v.insertBefore(q, wrap);
+    if (me.role === 'owner') {   // owner only: set the number's two-step PIN; the code goes straight to Meta and is never kept
+      const d = el('details'); d.style.cssText = 'margin:0 0 10px';
+      d.append(el('summary', 'd', '🔐 رمز التحقق بخطوتين لرقم 931'));
+      const f = el('div', 'inline'); f.style.marginTop = '8px';
+      const pin = el('input', 'in ltr'); pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = '6 أرقام'; pin.setAttribute('aria-label', 'الرمز الجديد');
+      pin.oninput = () => { pin.value = digits(pin.value).slice(0, 6); };
+      f.append(pin, btn('main sm', 'غيّر الرمز', async b => { if (pin.value.length !== 6) return toast('الرمز لازم يكون 6 أرقام');
+        await busy(b, async () => { const r = await waSend({ action: 'pin', pin: pin.value }); pin.value = '';
+          toast(r.ok ? 'الرمز اتغيّر — احفظه في مكان آمن' : (r.msg || 'الرمز متغيّرش')); }); }));
+      d.append(f); v.insertBefore(d, q);
+    }
     let sel = arg && arg.open || null, lastSig = '', seq = 0, qt = 0;
     chat.append(el('div', 'empty', 'اختار محادثة من القائمة.'));
     const loadList = async () => {
