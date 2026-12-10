@@ -6,6 +6,7 @@
 //  - POST with a staff session (Authorization: Bearer <user jwt>) : send a reply. Staff is checked by
 //    calling adm_me with the caller's own token; the Meta token never leaves this function.
 import { decode, Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
+import { Image as Img4 } from 'jsr:@matmen/imagescript@^4';
 
 const SB = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -14,6 +15,7 @@ const WA_TOKEN = Deno.env.get('WA_TOKEN') ?? '';
 const PHONE_ID = Deno.env.get('WA_PHONE_ID') ?? '';
 const APP_SECRET = Deno.env.get('WA_APP_SECRET') ?? '';
 const VERIFY = Deno.env.get('WA_VERIFY_TOKEN') ?? '';
+const GROQ = Deno.env.get('GROQ_API_KEY') ?? '';
 const G = 'https://graph.facebook.com/v27.0';
 const ORIGINS = ['https://admin.7lwanystore.com'];
 
@@ -54,6 +56,40 @@ async function redraw(bytes: Uint8Array, max = 1400): Promise<string | null> {
   } catch { return null; }
 }
 
+
+// Stickers (WebP, sometimes animated): first frame only, redrawn from pixels into a fresh PNG (keeps transparency).
+async function redrawSticker(bytes: Uint8Array): Promise<string | null> {
+  try {
+    const img: any = await (Img4 as any).decode(bytes, { maxPixels: 1024 * 1024 });
+    if (!img || img.width < 16 || img.height < 16 || img.width > 1024 || img.height > 1024) return null;
+    return 'data:image/png;base64,' + toB64(await img.encodePNG());
+  } catch { return null; }
+}
+// Voice notes / audio: only real audio files pass (checked by their first bytes), nothing else is kept.
+function audioType(b: Uint8Array): string | null {
+  const s = (o: number, t: string) => [...t].every((c, i) => b[o + i] === c.charCodeAt(0));
+  if (b.length < 64 || b.length > 6_000_000) return null;
+  if (s(0, 'OggS')) return 'ogg';
+  if (s(0, 'ID3') || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'mpeg';
+  if (s(4, 'ftyp')) return 'mp4';
+  return null;
+}
+async function transcribe(bytes: Uint8Array, kind: string): Promise<string | null> {
+  if (!GROQ) return null;
+  try {
+    const fd = new FormData();
+    fd.append('file', new Blob([bytes], { type: 'audio/' + kind }), 'voice.' + (kind === 'mpeg' ? 'mp3' : kind === 'mp4' ? 'm4a' : 'ogg'));
+    fd.append('model', 'whisper-large-v3');
+    fd.append('language', 'ar');
+    fd.append('response_format', 'json');
+    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${GROQ}` }, body: fd });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    const t = String(j?.text ?? '').trim();
+    return t ? t.slice(0, 4000) : null;
+  } catch { return null; }
+}
+
 async function hmacOk(raw: string, sig: string | null) {
   if (!APP_SECRET || !sig || !sig.startsWith('sha256=')) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(APP_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -88,7 +124,8 @@ async function onEvent(body: any) {
     for (const c of v.contacts ?? []) if (c?.wa_id) names[c.wa_id] = c?.profile?.name ?? '';
     for (const m of v.messages ?? []) {
       const from = String(m?.from ?? '');
-      let kind = String(m?.type ?? 'text'), text: string | null = null, image: string | null = null;
+      let kind = String(m?.type ?? 'text'), text: string | null = null, image: string | null = null, audio: string | null = null;
+      let voice: { bytes: Uint8Array; t: string } | null = null;
       if (kind === 'text') text = m.text?.body ?? null;
       else if (kind === 'button') text = m.button?.text ?? null;
       else if (kind === 'interactive') text = m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title ?? '[رد]';
@@ -96,11 +133,23 @@ async function onEvent(body: any) {
         const bytes = m.image?.id ? await fetchMedia(m.image.id) : null;
         image = bytes ? await redraw(bytes) : null;
         text = m.image?.caption ?? (image ? null : '[صورة مااتفتحتش]');
+      } else if (kind === 'sticker') {
+        const bytes = m.sticker?.id ? await fetchMedia(m.sticker.id) : null;
+        image = bytes ? await redrawSticker(bytes) : null;
+        text = image ? null : '[ملصق]';
+      } else if (kind === 'audio') {
+        const bytes = m.audio?.id ? await fetchMedia(m.audio.id) : null;
+        const t = bytes ? audioType(bytes) : null;
+        audio = t && bytes ? `data:audio/${t};base64,` + toB64(bytes) : null;
+        text = audio ? null : '[رسالة صوتية مااتفتحتش]';
+        if (audio && bytes) voice = { bytes, t };
       } else if (kind === 'location') text = `[موقع] ${m.location?.latitude},${m.location?.longitude}`;
       else text = LABEL[kind] ?? `[${kind}]`;
       const ts = m?.timestamp ? new Date(Number(m.timestamp) * 1000).toISOString() : null;
       const ad = m?.referral?.source_id ? String(m.referral.source_id) : null;
-      await rpc('wa_in', { p_wa_id: from, p_name: names[from] ?? null, p_kind: kind, p_body: text, p_image: image, p_wamid: m?.id ?? null, p_ts: ts, p_ad: ad });
+      const id = await rpc('wa_in', { p_wa_id: from, p_name: names[from] ?? null, p_kind: kind, p_body: text, p_image: image, p_wamid: m?.id ?? null, p_ts: ts, p_ad: ad, p_audio: audio });
+      if (id && voice) { const v = voice; const job = transcribe(v.bytes, v.t).then((tx) => tx ? rpc('wa_transcript', { p_id: id, p_text: tx }) : null);
+        try { (globalThis as any).EdgeRuntime?.waitUntil?.(job); } catch { await job; } }
     }
     for (const s of v.statuses ?? []) {
       const err = s?.errors?.[0] ? `${s.errors[0].code ?? ''} ${s.errors[0].title ?? ''}`.trim() : null;

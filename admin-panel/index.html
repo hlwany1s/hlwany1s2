@@ -151,6 +151,17 @@ button.stat:hover{border-color:var(--line2)}
 .wx .bb .mt{float:inline-end;margin:6px 0 -4px 0;margin-inline-start:14px;font-size:11px;color:rgba(233,237,239,.6);direction:ltr;white-space:nowrap;position:relative;top:4px}
 .wx .bb .tk{margin-inline-start:3px}
 .wx .bb .tk.rd{color:#53bdeb}
+.wx .bb.stk{background:none!important;box-shadow:none;padding:0}
+.wx .bb.stk img{width:150px;height:150px;object-fit:contain;margin:0;cursor:default}
+.wx .bb.stk .mt{float:none;display:inline-block;margin:2px 0 0;padding:1px 6px;border-radius:8px;background:rgba(11,20,26,.6);top:0}
+.wx .vn{display:flex;align-items:center;gap:10px;min-width:min(260px,62vw);padding:4px 2px 2px}
+.wx .vn .pl{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#e9edef}
+.wx .vn .tr{flex:1;display:flex;flex-direction:column;gap:6px}
+.wx .vn input[type=range]{width:100%;accent-color:#53bdeb;height:4px;direction:ltr}
+.wx .vn .du{font-size:11px;color:rgba(233,237,239,.6);direction:ltr;text-align:start}
+.wx .vn .mic{flex:none;width:40px;height:40px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:18px}
+.wx .tx{display:block;margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.18);font-size:13.5px;color:#d1d7db}
+.wx .tx i{font-style:normal;color:#8696a0;font-size:12px;display:block;margin-bottom:2px}
 .wx .bb .er{display:block;color:#ff8a8a;font-size:12px;margin-top:4px}
 .wx .shut{flex:none;padding:8px 14px;background:#182229;color:#e9b949;font-size:13px;text-align:center}
 .wx .comp{flex:none;display:flex;align-items:flex-end;gap:6px;padding:8px 10px;background:var(--whd);position:relative}
@@ -1222,6 +1233,31 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   let waQuick = null;
   const loadQuick = async force => { if (!waQuick || force) { try { waQuick = await rpc('adm_wa_quick'); } catch (e) { waQuick = waQuick || []; } } return waQuick; };
 
+
+  // Voice notes: the audio is fetched only when someone presses play, then kept in memory for this page.
+  const waAudio = {}; let waPlaying = null;
+  const fmtDur = x => !isFinite(x) ? '0:00' : Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+  const voiceNote = (m, t) => {
+    const w = el('div', 'vn'), pl = el('button', 'pl', '▶'), tr = el('div', 'tr'), rg = el('input'), du = el('span', 'du', '0:00'), mic = el('div', 'mic', '🎤');
+    pl.type = 'button'; pl.setAttribute('aria-label', 'شغّل الرسالة الصوتية'); rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0; rg.setAttribute('aria-label', 'مكان التشغيل');
+    tr.append(rg, du); w.append(mic, tr, pl);
+    let au = waAudio[m.id] && waAudio[m.id].el;
+    const bind = a => { a.ontimeupdate = () => { if (a.duration) rg.value = Math.round(a.currentTime / a.duration * 1000); du.textContent = fmtDur(a.currentTime || a.duration); };
+      a.onloadedmetadata = () => { du.textContent = fmtDur(a.duration); }; a.onended = () => { pl.textContent = '▶'; rg.value = 0; };
+      a.onpause = () => { pl.textContent = '▶'; }; a.onplay = () => { pl.textContent = '⏸'; }; };
+    if (au) { bind(au); if (!au.paused) pl.textContent = '⏸'; }
+    rg.oninput = () => { if (au && au.duration) au.currentTime = rg.value / 1000 * au.duration; };
+    pl.onclick = async () => {
+      if (!au) { pl.textContent = '…'; let d; try { d = await rpc('adm_wa_audio', { p_id: m.id }); } catch (e) { pl.textContent = '▶'; return toast('الصوت مااتحمّلش'); }
+        if (!d || !/^data:audio\/(ogg|mpeg|mp4);base64,/.test(d)) { pl.textContent = '▶'; return toast('الصوت مش متاح'); }
+        const bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: d.slice(5, d.indexOf(';')) }));
+        au = new Audio(url); au.preload = 'auto'; waAudio[m.id] = { el: au }; bind(au); }
+      if (au.paused) { if (waPlaying && waPlaying !== au) waPlaying.pause(); waPlaying = au; au.play().catch(() => toast('المتصفح ده مش بيشغّل الصيغة دي')); } else au.pause();
+    };
+    return w;
+  };
+
   VIEWS.wa = (v, arg) => {
     const wx = el('div', 'wx'), side = el('div', 'side'), chat = el('div', 'chat'); wx.append(side, chat); v.append(wx);
     let sel = arg && arg.open || null, lastSig = '', lastTop = '', seq = 0, qt = 0, cur = null;
@@ -1265,11 +1301,15 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       for (const m of t.msgs) {
         const dk = dayKey(m.created_at); if (dk !== prevDay) { feed.append(el('div', 'day', dayLabel(m.created_at))); prevDay = dk; prevDir = ''; }
         const out = m.dir === 'out', first = m.dir !== prevDir; prevDir = m.dir;
-        const b = el('div', 'bb ' + (out ? 'o' : 'i') + (first ? ' first' : ''));
+        const stk = m.kind === 'sticker' && m.image;
+        const b = el('div', 'bb ' + (out ? 'o' : 'i') + (first && !stk ? ' first' : '') + (stk ? ' stk' : ''));
         if (out && first && m.staff) b.append(el('span', 'by', m.staff));
-        if (m.image && /^data:image\/jpeg;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'صورة'; im.loading = 'lazy';
+        if (stk && /^data:image\/png;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'ملصق'; b.append(im); }
+        else if (m.image && /^data:image\/jpeg;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'صورة'; im.loading = 'lazy';
           im.onclick = () => { const w = window.open(); if (w) { w.document.title = 'صورة'; const i = w.document.createElement('img'); i.src = m.image; i.style.maxWidth = '100%'; w.document.body.style.cssText = 'margin:0;background:#000;display:grid;place-items:center;min-height:100vh'; w.document.body.append(i); } }; b.append(im); }
+        if (m.has_audio) b.append(voiceNote(m, t));
         if (m.body) b.append(document.createTextNode(m.body));
+        if (m.has_audio) { const tx = el('span', 'tx'); tx.append(el('i', null, '📝 الكلام مكتوب')); tx.append(document.createTextNode(m.transcript || 'بيتكتب…')); if (!m.transcript) tx.style.opacity = '.6'; b.append(tx); }
         const mt = el('span', 'mt', hm(m.created_at));
         if (out) { const [tx, cl] = WST[m.status] || ['🕓', '']; mt.append(el('span', 'tk ' + cl, tx)); }
         b.append(mt);
