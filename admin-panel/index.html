@@ -349,7 +349,21 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
   $('menuBtn').onclick = () => menu(!document.body.classList.contains('menu'));
   $('shade').onclick = () => menu(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-  const go = (key, arg) => {
+  // The open section lives in the address (#orders, #wa?{"open":…}) so a refresh or the back button keeps you where you were.
+  const allowed = key => { const sec = SECTIONS.find(x => x[0] === key); return !!sec && key !== '-' && key[0] !== '/' && sec[3] !== 'soon' && !(sec[3] === 'owner' && me.role !== 'owner'); };
+  const fromHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('?');
+    const key = i < 0 ? h : h.slice(0, i);
+    let arg; if (i >= 0) { try { arg = JSON.parse(h.slice(i + 1)); } catch (e) { arg = undefined; } }
+    return allowed(key) ? [key, arg] : ['home'];
+  };
+  const toHash = (key, arg) => {
+    let a = ''; if (arg && typeof arg === 'object') { try { const j = JSON.stringify(arg); if (j !== '{}' && j.length < 400) a = '?' + j; } catch (e) {} }
+    return '#' + key + (a ? encodeURIComponent(a) : '');
+  };
+  addEventListener('popstate', () => { if (me) { const [k, a] = fromHash(); go(k, a, true); } });
+  const go = (key, arg, fromHistory) => {
+    if (!fromHistory) { const h = toHash(key, arg); if (location.hash !== h) history[location.hash ? 'pushState' : 'replaceState'](null, '', h); }
     menu(false);
     clearInterval(waTimer); waTimer = 0;
     current = key; paintNav(waiting);
@@ -1389,7 +1403,7 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       await sb.auth.signOut({ scope: 'local' }); resetGate('الإيميل ده مش من فريق الإدارة. كلّم المالك يضيفك.'); return;
     }
     me = r.data; $('meName').textContent = me.name; $('meRole').textContent = me.role === 'owner' ? 'مالك' : 'أدمن';
-    show($('gate'), false); show($('app'), true); go('home');
+    show($('gate'), false); show($('app'), true); { const [k, a] = fromHash(); go(k, a, true); history.replaceState(null, '', toHash(k, a)); }
   };
   sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => route(session), 0); });
   sb.auth.getSession().then(({ data }) => route(data.session));
