@@ -136,6 +136,15 @@ async function onStaff(req: Request, token: string) {
   if (!me?.ok) return json(req, { ok: false, msg: 'مش مسموح' }, 403);
   if (!WA_TOKEN || !PHONE_ID) return json(req, { ok: false, msg: 'الرقم لسه مش متوصل' });
   let b: any; try { b = await req.json(); } catch { return json(req, { ok: false }, 400); }
+  if (b?.action === 'pin') {   // owner only: change the number's two-step PIN (never stored anywhere)
+    if (me.role !== 'owner') return json(req, { ok: false, msg: 'للمالك بس' }, 403);
+    const pin = String(b?.pin ?? '');
+    if (!/^[0-9]{6}$/.test(pin)) return json(req, { ok: false, msg: 'الرمز لازم يكون 6 أرقام' });
+    const r = await fetch(`${G}/${PHONE_ID}`, { method: 'POST', headers: { Authorization: `Bearer ${WA_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+    const j = await r.json().catch(() => ({}));
+    await rpc('adm_note', { p_staff: me.email, p_action: 'wa_pin', p_target: '931', p_detail: null });
+    return json(req, r.ok && j?.success ? { ok: true } : { ok: false, msg: j?.error?.message ?? 'متغيّرش' });
+  }
   const to = String(b?.wa_id ?? '');
   if (!/^[0-9]{6,20}$/.test(to)) return json(req, { ok: false, msg: 'رقم غلط' });
   if (b?.action === 'text') {
