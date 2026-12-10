@@ -1403,7 +1403,14 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
     q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { lastSig = ''; loadList(); }, 300); };
     loadList().then(() => { if (sel) openChat(true); });
     loadQuick();
-    waTimer = setInterval(() => { if (document.hidden) return; loadList(); if (sel) openChat(false); }, 4000);
+    // a tiny "anything new?" check every 1.5s; the list/chat reload only when something actually changed
+    let pulse = '', ticks = 0, pulsing = false;
+    waTimer = setInterval(async () => {
+      if (document.hidden || pulsing) return; pulsing = true;
+      try { const p = await rpc('adm_wa_pulse'); ticks++;
+        if (p !== pulse || ticks % 20 === 0) { pulse = p; await loadList(); if (sel) await openChat(false); }
+      } catch (e) { /* offline for a moment: try again next tick */ } finally { pulsing = false; }
+    }, 1500);
   };
 
   /* ---------- calculator and prices ---------- */
