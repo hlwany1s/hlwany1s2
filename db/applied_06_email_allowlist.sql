@@ -2,3 +2,5 @@
 -- Table public.acct_mail_domains (allowlist), function public.acct_email_allowed(text) (anon may call),
 -- trigger acct_email_guard BEFORE INSERT OR UPDATE OF email ON auth.users (Google sign-in exempt).
 -- Add a provider: insert into public.acct_mail_domains values ('example.com');
+-- Applied 2026-12-10 (later): passwords refused on auth.users (insert or change) except tg.7lwanystore.com;
+-- existing passwords on normal accounts cleared. Sign-in is email code / Google / Telegram only.
