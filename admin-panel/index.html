@@ -109,25 +109,78 @@ button.stat:hover{border-color:var(--line2)}
 .pill.wait{color:var(--gold);border-color:rgba(233,185,73,.4)} .pill.done{color:var(--neon);border-color:rgba(61,223,174,.4)}
 .pill.bad{color:var(--bad);border-color:rgba(255,138,138,.4)} .pill.idle{color:var(--muted);border-color:var(--line2)} .pill.info{color:var(--info);border-color:rgba(138,184,255,.4)}
 .more{padding:0 14px 14px;border-top:1px dashed var(--line)}
-.wa{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;height:calc(100dvh - 170px);min-height:420px}
-.wa .list{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.wa .list button{display:block;width:100%;text-align:start;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none}
-.wa .list button[aria-current=true]{background:rgba(61,223,174,.1)}
-.wa .list .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}
-.wa .list .p{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wa .list .u{background:var(--emerald);color:#04130D;border-radius:99px;padding:0 7px;font-size:12px}
-.wa .chat{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-height:0}
-.wa .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.wa .msgs{flex:1;overflow:auto;padding:12px;display:grid;gap:6px;align-content:start}
-.wa .tm img{display:block;max-width:min(260px,100%);border-radius:10px;margin-bottom:4px;cursor:zoom-in}
-.wa .tm.staff .st{font-size:11px;color:var(--muted);margin-inline-start:6px}
-.wa .tm .fail{color:var(--bad);font-size:12px;display:block}
-.wa .send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
-.wa .send textarea{min-height:44px;max-height:140px;flex:1}
-.wa .closed{padding:8px 12px;font-size:13px;color:var(--gold);border-top:1px solid var(--line)}
-.wa .back{display:none}
-.wa .d{color:var(--muted);font-size:12.5px}
-@media (max-width:820px){.wa{grid-template-columns:1fr;height:calc(100dvh - 150px)}.wa.open .list{display:none}.wa:not(.open) .chat{display:none}.wa .back{display:inline-flex}}
+/* ---- WhatsApp 931 inbox (looks like WhatsApp dark) ---- */
+.wx{--wbg:#0b141a;--wpan:#111b21;--whd:#202c33;--win:#202c33;--wout:#005c4b;--wtx:#e9edef;--wmu:#8696a0;--wgr:#00a884;--wln:#222d34;
+  display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);height:calc(100dvh - 64px);min-height:460px;margin:-14px 0 0;border:1px solid var(--wln);border-radius:14px;overflow:hidden;background:var(--wpan);color:var(--wtx)}
+.wx button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wx .side{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--wln)}
+.wx .bar{display:flex;align-items:center;gap:10px;height:58px;padding:0 14px;background:var(--whd);flex:none}
+.wx .bar b{font-size:16px;flex:1}
+.wx .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--wmu);font-size:18px}
+.wx .ib:hover{background:rgba(255,255,255,.06)}
+.wx .srch{padding:7px 12px;background:var(--wpan);flex:none}
+.wx .srch input{width:100%;height:36px;border:0;border-radius:8px;background:var(--whd);color:var(--wtx);padding:0 14px;font:inherit;font-size:14px;outline:none}
+.wx .rows{flex:1;overflow:auto}
+.wx .wr{display:flex;align-items:center;gap:12px;width:100%;height:72px;padding:0 12px;text-align:start}
+.wx .wr:hover{background:#202c33}
+.wx .wr[aria-current=true]{background:#2a3942}
+.wx .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff}
+.wx .wr .mid{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2px;border-bottom:1px solid var(--wln)}
+.wx .wr .l1,.wx .wr .l2{display:flex;align-items:center;gap:8px}
+.wx .wr .nm{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx .wr .lt{font-size:12px;color:var(--wmu);direction:ltr}
+.wx .wr.un .lt{color:var(--wgr)}
+.wx .wr .pv{flex:1;min-width:0;font-size:14px;color:var(--wmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx .wr .bd{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--wgr);color:#111b21;font-size:12px;font-weight:700;display:grid;place-items:center}
+.wx .empty2{padding:40px 20px;text-align:center;color:var(--wmu)}
+.wx .chat{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--wbg)}
+.wx .chat .who{flex:1;min-width:0;line-height:1.3}
+.wx .chat .who b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx .chat .who span{font-size:12.5px;color:var(--wmu);direction:ltr;display:inline-block}
+.wx .back{display:none}
+.wx .feed{flex:1;overflow:auto;padding:14px 5% 10px;display:flex;flex-direction:column;gap:2px;
+  background-color:var(--wbg);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.025) 1px,transparent 1.4px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
+.wx .day{align-self:center;margin:10px 0 6px;padding:5px 12px;border-radius:8px;background:#182229;color:var(--wmu);font-size:12.5px}
+.wx .bb{position:relative;max-width:min(75%,560px);padding:6px 9px 8px;border-radius:8px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px .5px rgba(11,20,26,.13);align-self:flex-start;background:var(--win);margin-top:2px}
+.wx .bb.o{align-self:flex-end;background:var(--wout)}
+.wx .bb.first{margin-top:8px}
+.wx .bb.first.i{border-start-start-radius:0}
+.wx .bb.first.o{border-start-end-radius:0}
+.wx .bb .by{display:block;font-size:12.5px;font-weight:600;color:#53bdeb;margin-bottom:2px}
+.wx .bb img{display:block;max-width:min(300px,100%);border-radius:6px;margin:-2px -4px 4px;cursor:zoom-in}
+.wx .bb .mt{float:inline-end;margin:6px 0 -4px 0;margin-inline-start:14px;font-size:11px;color:rgba(233,237,239,.6);direction:ltr;white-space:nowrap;position:relative;top:4px}
+.wx .bb .tk{margin-inline-start:3px}
+.wx .bb .tk.rd{color:#53bdeb}
+.wx .bb .er{display:block;color:#ff8a8a;font-size:12px;margin-top:4px}
+.wx .shut{flex:none;padding:8px 14px;background:#182229;color:#e9b949;font-size:13px;text-align:center}
+.wx .comp{flex:none;display:flex;align-items:flex-end;gap:6px;padding:8px 10px;background:var(--whd);position:relative}
+.wx .comp textarea{flex:1;min-height:42px;max-height:140px;resize:none;border:0;border-radius:8px;background:#2a3942;color:var(--wtx);padding:10px 12px;font:inherit;font-size:15px;line-height:1.4;outline:none}
+.wx .snd{flex:none;width:42px;height:42px;border-radius:50%;background:var(--wgr)!important;color:#111b21!important;display:grid;place-items:center;font-size:18px}
+.wx .snd[disabled]{opacity:.5}
+.wx .pop{position:absolute;bottom:100%;inset-inline:8px;max-height:300px;overflow:auto;background:#233138;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:8px;z-index:5}
+.wx .emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px}
+.wx .emo button{height:38px;font-size:22px;border-radius:6px}
+.wx .emo button:hover,.wx .qr button:hover{background:rgba(255,255,255,.08)}
+.wx .qr button{display:block;width:100%;text-align:start;padding:8px 10px;border-radius:6px}
+.wx .qr b{display:block;font-size:14px;color:var(--wgr)}
+.wx .qr span{display:block;font-size:13px;color:var(--wmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx .menu{position:absolute;top:52px;inset-inline-end:10px;background:#233138;border-radius:8px;padding:6px 0;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:6}
+.wx .menu button{display:block;width:100%;text-align:start;padding:10px 18px;font-size:14.5px}
+.wx .menu button:hover{background:#182229}
+.wx .hello{flex:1;display:grid;place-items:center;text-align:center;color:var(--wmu);padding:30px;background:#222e35}
+.wx .hello b{display:block;font-size:24px;font-weight:300;color:var(--wtx);margin-bottom:8px}
+.wxm{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.wxm .box{width:min(520px,100%);max-height:86dvh;overflow:auto;background:#111b21;color:#e9edef;border-radius:14px;padding:18px}
+.wxm h3{margin:0 0 12px;font-size:18px}
+.wxm .it{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #222d34}
+.wxm .it div{flex:1;min-width:0}.wxm .it b{display:block;color:#00a884}.wxm .it p{margin:2px 0 0;font-size:13.5px;color:#aebac1;white-space:pre-wrap}
+.wxm input,.wxm textarea{width:100%;border:1px solid #2a3942;border-radius:8px;background:#202c33;color:#e9edef;padding:10px 12px;font:inherit;outline:none;margin-top:8px}
+.wxm textarea{min-height:90px;resize:vertical}
+@media (max-width:860px){
+  .wx{grid-template-columns:1fr;height:calc(100dvh - 60px);margin:-18px -16px 0;border-radius:0;border-inline:0}
+  .wx.open .side{display:none}.wx:not(.open) .chat{display:none}.wx .back{display:grid}
+  .wx .feed{padding:10px 3%}.wx .bb{max-width:85%}
+}
 .thread{display:grid;gap:8px;margin:12px 0}
 .tm{max-width:88%;padding:9px 13px;border-radius:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(255,255,255,.06);justify-self:start}
 .tm.staff{background:rgba(61,223,174,.1);border:1px solid rgba(61,223,174,.3);justify-self:end}
@@ -1155,85 +1208,162 @@ h1,h2,h3{font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;le
       URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .85)); };
     im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); }; im.src = url;
   });
-  const WST = { sent: '✓', delivered: '✓✓', read: '✓✓ اتقرت', failed: 'فشل' };
+  const WST = { sent: ['✓', ''], delivered: ['✓✓', ''], read: ['✓✓', 'rd'], failed: ['!', ''] };
+  const EMOJI = '😀😁😂🤣😊😍😘😎🤔😅😉🙂🙃😇🥰😢😭😡🙏👍👎👌👏🙌💪🤝✌️🤞👋❤️💚💙🔥✨🎉🎁💯✅❌⚠️⏳⌛💰💵💳📱🎮🎵🛒📦🚀⭐🌟💬📩📞🕐🤩😴🤗🙄😬😮😱🤑🥳😤🫡'.match(/\p{Extended_Pictographic}(️)?/gu);
+  const AVC = ['#6a7fdb', '#e26a6a', '#2ea98f', '#c27ae6', '#e3a33b', '#3b9ee3', '#d9628f', '#5fae5a'];
+  const avatar = (name, id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const a = el('div', 'av', (String(name || '').trim()[0] || '#').toUpperCase()); a.style.background = AVC[h % AVC.length]; return a; };
+  const hm = iso => { try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); } catch (e) { return ''; } };
+  const dayKey = iso => new Date(iso).toDateString();
+  const dayLabel = iso => { const d = new Date(iso), t = new Date(), y = new Date(Date.now() - 864e5);
+    if (d.toDateString() === t.toDateString()) return 'النهارده'; if (d.toDateString() === y.toDateString()) return 'امبارح';
+    try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: d.getFullYear() === t.getFullYear() ? undefined : 'numeric' }).format(d); } catch (e) { return ''; } };
+  const listTime = iso => { const d = new Date(iso); return d.toDateString() === new Date().toDateString() ? hm(iso) : (dayLabel(iso)); };
+  let waQuick = null;
+  const loadQuick = async force => { if (!waQuick || force) { try { waQuick = await rpc('adm_wa_quick'); } catch (e) { waQuick = waQuick || []; } } return waQuick; };
+
   VIEWS.wa = (v, arg) => {
-    head(v, 'واتساب 931', 'رسايل العملاء على الرقم الرسمي. أي حد من الفريق يقدر يرد من هنا.');
-    const wrap = el('div', 'wa'), list = el('div', 'list'), chat = el('div', 'chat'); wrap.append(list, chat); v.append(wrap);
-    const q = el('input', 'in'); q.type = 'search'; q.placeholder = 'دوّر برقم أو اسم'; q.style.cssText = 'margin-bottom:10px'; q.setAttribute('aria-label', 'بحث في المحادثات');
-    v.insertBefore(q, wrap);
-    if (me.role === 'owner') {   // owner only: set the number's two-step PIN; the code goes straight to Meta and is never kept
-      const d = el('details'); d.style.cssText = 'margin:0 0 10px';
-      d.append(el('summary', 'd', '🔐 رمز التحقق بخطوتين لرقم 931'));
-      const f = el('div', 'inline'); f.style.marginTop = '8px';
-      const pin = el('input', 'in ltr'); pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = '6 أرقام'; pin.setAttribute('aria-label', 'الرمز الجديد');
-      pin.oninput = () => { pin.value = digits(pin.value).slice(0, 6); };
-      f.append(pin, btn('main sm', 'غيّر الرمز', async b => { if (pin.value.length !== 6) return toast('الرمز لازم يكون 6 أرقام');
-        await busy(b, async () => { const r = await waSend({ action: 'pin', pin: pin.value }); pin.value = '';
-          toast(r.ok ? 'الرمز اتغيّر — احفظه في مكان آمن' : (r.msg || 'الرمز متغيّرش')); }); }));
-      d.append(f); v.insertBefore(d, q);
-    }
-    let sel = arg && arg.open || null, lastSig = '', seq = 0, qt = 0;
-    chat.append(el('div', 'empty', 'اختار محادثة من القائمة.'));
+    const wx = el('div', 'wx'), side = el('div', 'side'), chat = el('div', 'chat'); wx.append(side, chat); v.append(wx);
+    let sel = arg && arg.open || null, lastSig = '', lastTop = '', seq = 0, qt = 0, cur = null;
+    // ---- side: header + menu + search + rows
+    const bar = el('div', 'bar'); bar.append(el('b', null, 'واتساب 931'));
+    const menuB = el('button', 'ib', '⋮'); menuB.type = 'button'; menuB.setAttribute('aria-label', 'القائمة'); bar.append(menuB);
+    const srch = el('div', 'srch'), q = el('input'); q.type = 'search'; q.placeholder = 'دوّر برقم أو اسم'; q.setAttribute('aria-label', 'بحث في المحادثات'); srch.append(q);
+    const rows = el('div', 'rows'); side.append(bar, srch, rows); side.style.position = 'relative';
+    let menu = null;
+    const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
+    menuB.onclick = e => { e.stopPropagation(); if (menu) return closeMenu(); menu = el('div', 'menu');
+      const it = (t, fn) => { const b = el('button', null, t); b.type = 'button'; b.onclick = () => { closeMenu(); fn(); }; menu.append(b); };
+      it('⚡ الردود السريعة', manageQuick);
+      if (me.role === 'owner') it('🔐 رمز التحقق بخطوتين', pinDialog);
+      it('↻ تحديث', () => { lastSig = ''; loadList(); });
+      side.append(menu); };
+    wx.addEventListener('click', closeMenu);
+    const hello = () => { chat.textContent = ''; const h = el('div', 'hello'), t = el('div'); t.append(el('b', null, 'واتساب 931'), el('div', null, 'اختار محادثة عشان تقراها وترد عليها. الرسايل الجديدة بتظهر لوحدها.')); h.append(t); chat.append(h); };
+    hello();
     const loadList = async () => {
-      let rows; try { rows = await rpc('adm_wa_chats', { p_q: q.value.trim() || null }); } catch (e) { if (!list.childElementCount) failed(list, loadList); return; }
-      const sig = JSON.stringify(rows.map(r => [r.wa_id, r.last_at, r.unread]));
-      waUnread = rows.reduce((a, r) => a + (r.unread || 0), 0); paintNav(waiting);
-      if (sig === lastSig) return false; lastSig = sig; list.textContent = '';
-      if (!rows.length) { list.append(el('div', 'empty', q.value ? 'مفيش نتايج.' : 'لسه مفيش رسايل.')); return true; }
-      for (const c of rows) {
-        const b = el('button'); b.type = 'button'; if (c.wa_id === sel) b.setAttribute('aria-current', 'true');
-        const n = el('div', 'n'), nm = el('span', null, c.name || ('+' + c.wa_id)), end = el('span');
-        if (c.unread > 0 && c.wa_id !== sel) end.append(el('span', 'u num', String(c.unread))); else end.append(el('span', 'd num', when(c.last_at)));
-        n.append(nm, end); b.append(n, el('div', 'p', (c.ad ? '📣 ' : '') + (c.preview || '')));
-        b.onclick = () => { sel = c.wa_id; for (const x of list.children) x.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); openChat(true); };
-        list.append(b);
+      let list; try { list = await rpc('adm_wa_chats', { p_q: q.value.trim() || null }); } catch (e) { if (!rows.childElementCount) rows.append(el('div', 'empty2', 'معرفناش نحمّل المحادثات.')); return; }
+      waUnread = list.reduce((a, r) => a + (r.unread || 0), 0); paintNav(waiting);
+      const sig = JSON.stringify(list.map(r => [r.wa_id, r.last_at, r.unread, r.wa_id === sel]));
+      if (sig === lastSig) return; lastSig = sig; rows.textContent = '';
+      if (!list.length) { rows.append(el('div', 'empty2', q.value ? 'مفيش نتايج.' : 'لسه مفيش رسايل.')); return; }
+      for (const c of list) {
+        const un = c.unread > 0 && c.wa_id !== sel;
+        const b = el('button', 'wr' + (un ? ' un' : '')); b.type = 'button'; if (c.wa_id === sel) b.setAttribute('aria-current', 'true');
+        const mid = el('div', 'mid'), l1 = el('div', 'l1'), l2 = el('div', 'l2');
+        l1.append(el('span', 'nm', c.name || ('+' + c.wa_id)), el('span', 'lt', listTime(c.last_at)));
+        l2.append(el('span', 'pv', (c.ad ? '📣 ' : '') + (c.preview || ''))); if (un) l2.append(el('span', 'bd num', String(c.unread)));
+        mid.append(l1, l2); b.append(avatar(c.name || c.wa_id, c.wa_id), mid);
+        b.onclick = () => { sel = c.wa_id; lastSig = ''; openChat(true); loadList(); };
+        rows.append(b);
       }
-      return true;
     };
-    let lastMsg = 0;
-    const openChat = async fresh => {
-      if (!sel) return; const mine = ++seq; wrap.classList.add('open');
-      let t; try { t = await rpc('adm_wa_thread', { p_wa_id: sel }); } catch (e) { if (fresh) failed(chat, () => openChat(true)); return; }
-      if (mine !== seq || !t.ok) return;
-      const top = t.msgs.length ? t.msgs[t.msgs.length - 1].id + ':' + (t.msgs[t.msgs.length - 1].status || '') : '';
-      if (!fresh && top === lastMsg) return; lastMsg = top;
-      const keep = chat.querySelector('textarea'), draft = keep ? keep.value : '';
-      chat.textContent = '';
-      const ch = el('div', 'ch'), who = el('div'); who.append(el('b', null, t.name || 'عميل'), el('div', 'd num', '+' + t.wa_id));
-      const acts = el('div', 'acts'); acts.append(btn('line sm back', 'رجوع', () => { sel = null; wrap.classList.remove('open'); lastSig = ''; loadList(); }));
-      const copy = btn('line sm', 'انسخ الرقم', () => { navigator.clipboard && navigator.clipboard.writeText('+' + t.wa_id); toast('اتنسخ'); }); acts.append(copy);
-      ch.append(who, acts);
-      const box = el('div', 'msgs');
+    // ---- chat
+    let feed = null, ta = null;
+    const paintFeed = t => {
+      feed.textContent = ''; let prevDay = '', prevDir = '';
       for (const m of t.msgs) {
-        const b = el('div', 'tm' + (m.dir === 'out' ? ' staff' : ''));
-        b.append(el('span', 'by', (m.dir === 'out' ? (m.staff || 'الفريق') : 'العميل') + ' · ' + when(m.created_at)));
+        const dk = dayKey(m.created_at); if (dk !== prevDay) { feed.append(el('div', 'day', dayLabel(m.created_at))); prevDay = dk; prevDir = ''; }
+        const out = m.dir === 'out', first = m.dir !== prevDir; prevDir = m.dir;
+        const b = el('div', 'bb ' + (out ? 'o' : 'i') + (first ? ' first' : ''));
+        if (out && first && m.staff) b.append(el('span', 'by', m.staff));
         if (m.image && /^data:image\/jpeg;base64,/.test(m.image)) { const im = el('img'); im.src = m.image; im.alt = 'صورة'; im.loading = 'lazy';
-          im.onclick = () => { const w = window.open(); if (w) { w.document.title = 'صورة'; const i = w.document.createElement('img'); i.src = m.image; i.style.maxWidth = '100%'; w.document.body.append(i); } }; b.append(im); }
+          im.onclick = () => { const w = window.open(); if (w) { w.document.title = 'صورة'; const i = w.document.createElement('img'); i.src = m.image; i.style.maxWidth = '100%'; w.document.body.style.cssText = 'margin:0;background:#000;display:grid;place-items:center;min-height:100vh'; w.document.body.append(i); } }; b.append(im); }
         if (m.body) b.append(document.createTextNode(m.body));
-        if (m.dir === 'out' && m.status) b.append(el('span', 'st', WST[m.status] || m.status));
-        if (m.err) b.append(el('span', 'fail', m.err));
-        box.append(b);
+        const mt = el('span', 'mt', hm(m.created_at));
+        if (out) { const [tx, cl] = WST[m.status] || ['🕓', '']; mt.append(el('span', 'tk ' + cl, tx)); }
+        b.append(mt);
+        if (m.err) b.append(el('span', 'er', 'متبعتتش: ' + m.err));
+        feed.append(b);
       }
-      chat.append(ch, box);
-      if (!t.open) chat.append(el('div', 'closed', 'عدّى 24 ساعة من آخر رسالة من العميل — واتساب مش هيسمح برسالة عادية لحد ما العميل يبعت تاني.'));
-      const send = el('div', 'send'), ta = el('textarea', 'in'); ta.rows = 1; ta.maxLength = 4000; ta.placeholder = 'اكتب ردك'; ta.value = draft; ta.setAttribute('aria-label', 'الرد');
+    };
+    const openChat = async fresh => {
+      if (!sel) return; const mine = ++seq; wx.classList.add('open');
+      let t; try { t = await rpc('adm_wa_thread', { p_wa_id: sel }); } catch (e) { if (fresh) { chat.textContent = ''; chat.append(el('div', 'hello', 'معرفناش نحمّل المحادثة.')); } return; }
+      if (mine !== seq || !t.ok) return;
+      const last = t.msgs[t.msgs.length - 1], top = t.msgs.length + ':' + (last ? last.id + (last.status || '') : '');
+      if (!fresh && cur && cur.wa_id === t.wa_id && top === lastTop) return;
+      const stick = feed && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+      lastTop = top;
+      if (fresh || !cur || cur.wa_id !== t.wa_id) { cur = t; buildChat(t); } else { cur = t; paintFeed(t); shutNote(t); }
+      if (fresh || stick) feed.scrollTop = feed.scrollHeight;
+    };
+    let shut = null;
+    const shutNote = t => { if (shut) shut.hidden = !!t.open; };
+    const buildChat = t => {
+      chat.textContent = '';
+      const hd = el('div', 'bar'), back = el('button', 'ib back', '→'); back.type = 'button'; back.setAttribute('aria-label', 'رجوع');
+      back.onclick = () => { sel = null; cur = null; wx.classList.remove('open'); lastSig = ''; loadList(); hello(); };
+      const who = el('div', 'who'); who.append(el('b', null, t.name || ('+' + t.wa_id)), el('span', null, '+' + t.wa_id));
+      const cp = el('button', 'ib', '⧉'); cp.type = 'button'; cp.title = 'انسخ الرقم'; cp.onclick = () => { navigator.clipboard && navigator.clipboard.writeText('+' + t.wa_id); toast('الرقم اتنسخ'); };
+      hd.append(back, avatar(t.name || t.wa_id, t.wa_id), who, cp);
+      feed = el('div', 'feed'); paintFeed(t);
+      shut = el('div', 'shut', 'عدّى 24 ساعة من آخر رسالة من العميل — واتساب مش هيوصّل رسالة عادية لحد ما العميل يبعت تاني.'); shut.hidden = !!t.open;
+      // composer
+      const comp = el('div', 'comp'); ta = el('textarea'); ta.rows = 1; ta.maxLength = 4000; ta.placeholder = 'اكتب رسالة'; ta.setAttribute('aria-label', 'الرسالة');
+      const emoB = el('button', 'ib', '😊'), qrB = el('button', 'ib', '⚡'), picB = el('button', 'ib', '📎'), snd = el('button', 'snd', '➤');
+      for (const [b, l] of [[emoB, 'إيموجي'], [qrB, 'الردود السريعة'], [picB, 'ابعت صورة'], [snd, 'ابعت']]) { b.type = 'button'; b.setAttribute('aria-label', l); b.title = l; }
+      snd.style.transform = 'scaleX(-1)';
       const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
-      const pic = btn('line sm', '🖼️', () => file.click()); pic.setAttribute('aria-label', 'ابعت صورة');
-      const go_ = btn('main sm', 'ابعت', async b => { const text = ta.value.trim(); if (!text) return;
-        await busy(b, async () => { const r = await waSend({ action: 'text', wa_id: t.wa_id, text }); if (!r.ok) return toast(r.msg || 'الرسالة متبعتتش');
-          ta.value = ''; lastMsg = ''; await openChat(false); lastSig = ''; loadList(); }); });
-      ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); go_.click(); } };
+      let pop = null; const closePop = () => { if (pop) { pop.remove(); pop = null; } };
+      const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
+      const insert = s => { const a = ta.selectionStart ?? ta.value.length, z = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + s + ta.value.slice(z); ta.selectionStart = ta.selectionEnd = a + s.length; ta.focus(); grow(); };
+      emoB.onclick = () => { if (pop && pop.dataset.k === 'e') return closePop(); closePop(); pop = el('div', 'pop emo'); pop.dataset.k = 'e';
+        for (const e of EMOJI) { const b = el('button', null, e); b.type = 'button'; b.onclick = () => insert(e); pop.append(b); } comp.append(pop); };
+      const showQuick = async filter => { const list = await loadQuick(); closePop(); pop = el('div', 'pop qr'); pop.dataset.k = 'q';
+        const f = (filter || '').trim(); const items = list.filter(x => !f || x.title.includes(f) || x.body.includes(f));
+        if (!items.length) pop.append(el('div', 'empty2', list.length ? 'مفيش رد بالاسم ده.' : 'مفيش ردود سريعة لسه. ضيفها من القايمة ⋮'));
+        for (const x of items) { const b = el('button'); b.type = 'button'; b.append(el('b', null, x.title), el('span', null, x.body));
+          b.onclick = () => { ta.value = x.body; closePop(); ta.focus(); grow(); }; pop.append(b); }
+        comp.append(pop); };
+      qrB.onclick = () => { if (pop && pop.dataset.k === 'q') return closePop(); showQuick(''); };
+      picB.onclick = () => file.click();
+      const send = async () => { const text = ta.value.trim(); if (!text) return; closePop();
+        await busy(snd, async () => { const r = await waSend({ action: 'text', wa_id: t.wa_id, text }); if (!r.ok) return toast(r.msg || 'الرسالة متبعتتش');
+          ta.value = ''; grow(); lastTop = ''; await openChat(false); feed.scrollTop = feed.scrollHeight; lastSig = ''; loadList(); }); };
+      snd.onclick = send;
+      ta.oninput = () => { grow(); if (ta.value.startsWith('/')) showQuick(ta.value.slice(1)); else if (pop && pop.dataset.k === 'q') closePop(); };
+      ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } if (e.key === 'Escape') closePop(); };
       file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return;
         let img; try { img = await toJpeg(f); } catch (e) { return toast('الصورة دي مش هتنفع'); }
-        await busy(pic, async () => { const r = await waSend({ action: 'image', wa_id: t.wa_id, image: img, caption: ta.value.trim() || null });
-          if (!r.ok) return toast(r.msg || 'الصورة متبعتتش'); ta.value = ''; lastMsg = ''; await openChat(false); }); };
-      send.append(pic, ta, go_, file); chat.append(send);
-      box.scrollTop = box.scrollHeight;
-      if (fresh) ta.focus();
+        await busy(picB, async () => { toast('بنبعت الصورة…'); const r = await waSend({ action: 'image', wa_id: t.wa_id, image: img, caption: ta.value.trim() || null });
+          if (!r.ok) return toast(r.msg || 'الصورة متبعتتش'); ta.value = ''; grow(); lastTop = ''; await openChat(false); feed.scrollTop = feed.scrollHeight; }); };
+      comp.append(emoB, qrB, picB, ta, snd, file);
+      chat.append(hd, feed, shut, comp);
+      if (matchMedia('(pointer:fine)').matches) ta.focus();
     };
-    q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { lastSig = ''; loadList(); }, 350); };
+    // ---- quick replies manager
+    const modal = title => { const m = el('div', 'wxm'), box = el('div', 'box'); box.append(el('h3', null, title)); m.append(box);
+      m.onclick = e => { if (e.target === m) m.remove(); }; document.body.append(m); return box; };
+    async function manageQuick() {
+      const box = modal('⚡ الردود السريعة'); const list = el('div'); box.append(el('p', 'd', 'ردود جاهزة للفريق كله. في الشات دوس ⚡ أو اكتب / عشان تختار منها.'), list);
+      const paint = items => { list.textContent = ''; for (const x of items) { const it = el('div', 'it'), d = el('div'); d.append(el('b', null, x.title), el('p', null, x.body));
+          it.append(d, btn('line sm', 'تعديل', () => form(x)), btn('bad sm', 'مسح', async b => { await busy(b, async () => { let r; try { r = await rpc('adm_wa_quick_del', { p_id: x.id }); } catch (e) { return toast('متمسحش'); } waQuick = r.list; paint(r.list); }); }));
+          list.append(it); } };
+      const fbox = el('div'); box.append(fbox);
+      const form = x => { fbox.textContent = ''; const t = el('input'); t.maxLength = 40; t.placeholder = 'العنوان (مثلاً: ترحيب)'; t.value = x ? x.title : '';
+        const b = el('textarea'); b.maxLength = 2000; b.placeholder = 'نص الرد'; b.value = x ? x.body : '';
+        const acts = el('div', 'acts'); acts.style.marginTop = '10px';
+        acts.append(btn('main sm', x ? 'احفظ التعديل' : 'ضيف الرد', async bt => { await busy(bt, async () => { let r; try { r = await rpc('adm_wa_quick_save', { p_id: x ? x.id : null, p_title: t.value, p_body: b.value }); } catch (e) { return toast('متحفظش'); }
+          if (!r.ok) return toast(r.msg || 'متحفظش'); waQuick = r.list; paint(r.list); form(null); toast('اتحفظ'); }); }), btn('line sm', 'قفل', () => box.parentNode.remove()));
+        fbox.append(el('h3', null, x ? 'تعديل رد' : 'رد جديد'), t, b, acts); };
+      paint(await loadQuick(true)); form(null);
+    }
+    function pinDialog() {
+      const box = modal('🔐 رمز التحقق بخطوتين لرقم 931');
+      box.append(el('p', 'd', 'اختار 6 أرقام. الرمز بيروح لميتا على طول ومش بيتحفظ في أي مكان، فاحفظه انت.'));
+      const pin = el('input'); pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = '6 أرقام'; pin.style.direction = 'ltr';
+      pin.oninput = () => { pin.value = digits(pin.value).slice(0, 6); };
+      const acts = el('div', 'acts'); acts.style.marginTop = '10px';
+      acts.append(btn('main sm', 'غيّر الرمز', async b => { if (pin.value.length !== 6) return toast('الرمز لازم يكون 6 أرقام');
+        await busy(b, async () => { const r = await waSend({ action: 'pin', pin: pin.value }); pin.value = '';
+          if (r.ok) { toast('الرمز اتغيّر — احفظه في مكان آمن'); box.parentNode.remove(); } else toast(r.msg || 'الرمز متغيّرش'); }); }), btn('line sm', 'إلغاء', () => box.parentNode.remove()));
+      box.append(pin, acts); pin.focus();
+    }
+    q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { lastSig = ''; loadList(); }, 300); };
     loadList().then(() => { if (sel) openChat(true); });
-    waTimer = setInterval(() => { if (document.hidden) return; loadList(); if (sel) openChat(false); }, 5000);
+    loadQuick();
+    waTimer = setInterval(() => { if (document.hidden) return; loadList(); if (sel) openChat(false); }, 4000);
   };
 
   /* ---------- calculator and prices ---------- */
