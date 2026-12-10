@@ -32,35 +32,58 @@
   }
   const money = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج';
   // Puts a "pay from the wallet" box right after `anchor` when the signed-in customer has a wallet.
-  // o = { service, id, token, price, onPaid }
+  // o = { service, id, token, price, onPaid, first, onOther }
+  // first: when the balance covers the order, the wallet is the whole pay step — one tap pays,
+  //        and the transfer only shows if the customer picks it (onOther).
+  // Resolves { enough } so the page knows whether to show the transfer.
   async function offerWallet(anchor, o) {
-    const w = await wallet(); if (!w || !anchor || !anchor.isConnected) return;
+    const w = await wallet(); if (!w || !anchor || !anchor.isConnected) return { enough: false };
     const old = anchor.parentNode.querySelector('[data-wallet-box]'); if (old) old.remove();
     const box = document.createElement('div'); box.setAttribute('data-wallet-box', '');
-    box.style.cssText = 'margin:14px 0;padding:14px;border:1px solid rgba(46,242,194,.45);border-radius:14px;background:rgba(46,242,194,.07);text-align:center;font-size:15px;line-height:1.8';
     const enough = Number(w.balance) >= Number(o.price);
-    const line = document.createElement('div'); line.textContent = 'رصيد محفظتك: ' + money(w.balance); box.append(line);
+    const first = !!(o.first && enough);
+    box.style.cssText = first
+      ? 'margin:4px 0 14px;padding:18px 16px;border:1px solid rgba(46,242,194,.5);border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,rgba(46,242,194,.16),rgba(46,242,194,.04) 60%);text-align:center;font-size:15px;line-height:1.8'
+      : 'margin:14px 0;padding:14px;border:1px solid rgba(46,242,194,.45);border-radius:14px;background:rgba(46,242,194,.07);text-align:center;font-size:15px;line-height:1.8';
     const msg = document.createElement('div'); msg.style.cssText = 'font-size:13.5px;min-height:20px;color:#FF8A8A';
+    if (first) {
+      const row = (k, v, strong) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:2px 2px'; const a = document.createElement('span'); a.textContent = k; a.style.opacity = '.75'; const b = document.createElement('b'); b.textContent = v; if (strong) b.style.color = '#7CF5D8'; d.append(a, b); return d; };
+      const t = document.createElement('div'); t.textContent = 'هتدفع من رصيد محفظتك'; t.style.cssText = 'font-weight:700;font-size:17px;margin-bottom:8px';
+      box.append(t, row('رصيدك', money(w.balance)), row('المطلوب', money(o.price)), row('هيفضل معاك', money(Number(w.balance) - Number(o.price)), true));
+    } else {
+      const line = document.createElement('div'); line.textContent = 'رصيد محفظتك: ' + money(w.balance); box.append(line);
+    }
     if (enough) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = 'ادفع ' + money(o.price) + ' من المحفظة';
-      b.style.cssText = 'margin-top:8px;width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#10B981,#047857);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer';
-      let sure = false;
+      b.style.cssText = 'margin-top:10px;width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#10B981,#047857);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer';
+      // the wallet-first step pays on the first tap (the button names the amount); the side box asks twice
+      let sure = first;
       b.onclick = async () => {
         if (!sure) { sure = true; b.textContent = 'متأكد؟ دوس تاني وهيتخصم ' + money(o.price); return; }
         b.disabled = true; b.textContent = 'بندفع…'; msg.textContent = '';
         let r; try { r = (await sb.rpc('acct_pay_wallet', { p_service: o.service, p_id: o.id, p_token: o.token })).data; } catch (e) { r = null; }
         walAt = 0;
         if (r && r.ok) { box.textContent = 'اتدفع من المحفظة ✓'; if (o.onPaid) o.onPaid(); return; }
-        b.disabled = false; sure = false; b.textContent = 'ادفع ' + money(o.price) + ' من المحفظة';
+        b.disabled = false; sure = first; b.textContent = 'ادفع ' + money(o.price) + ' من المحفظة';
         msg.textContent = r && r.error === 'insufficient' ? 'الرصيد مش مكفي.' : r && r.error === 'not_waiting' ? 'الطلب ده مش مستني دفع.' : r && r.error === 'locked' ? 'الحساب موقوف. كلّم الدعم.' : 'الدفع ما تمّش. جرّب تاني.';
+        if (r && r.error === 'insufficient' && o.onOther) o.onOther();
       };
-      const or = document.createElement('div'); or.textContent = 'أو حوّل بالطريقة العادية تحت'; or.style.cssText = 'font-size:13px;opacity:.7;margin-top:6px';
-      box.append(b, msg, or);
+      box.append(b, msg);
+      if (first && o.onOther) {
+        const other = document.createElement('button'); other.type = 'button'; other.textContent = 'عايز أدفع بتحويل';
+        other.style.cssText = 'margin-top:2px;border:0;background:none;color:inherit;opacity:.7;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer';
+        other.onclick = () => { other.remove(); o.onOther(); };
+        box.append(other);
+      } else if (!first) {
+        const or = document.createElement('div'); or.textContent = 'أو حوّل بالطريقة العادية تحت'; or.style.cssText = 'font-size:13px;opacity:.7;margin-top:6px';
+        box.append(or);
+      }
     } else {
       const a = document.createElement('a'); a.href = '/account/'; a.textContent = 'الرصيد مش مكفي للطلب ده. اشحن المحفظة'; a.style.cssText = 'font-size:13.5px;color:#7CF5D8;text-decoration:underline';
       box.append(a);
     }
     anchor.after(box);
+    return { enough };
   }
   window.acct = {
     has, wallet, offerWallet,

@@ -1368,7 +1368,8 @@ function payStep(item, ord, st, o){
   const prov = { vodafone:'فودافون كاش', orange:'أورنج كاش', etisalat:'اتصالات كاش', we:'وي باي' }[st.vf_provider] || 'محفظة';
   const hasIp = !!st.instapay;
   let mode = 'wallet', proof = null;
-  openCk(`${head('الدفع')}${item}
+  const walletFirst = !!(window.acct && acct.has());
+  openCk(`${head('الدفع')}${item}<div id="pWal"></div><div id="pXfer"${walletFirst ? ' hidden' : ''}>
     ${hasIp ? `<div class="tabs"><button type="button" data-m="wallet" class="on">${prov}</button><button type="button" data-m="instapay">إنستاباي</button></div>` : ''}
     <div class="pay"><small id="pLbl">حوّل المبلغ على ${prov}</small>
       <div class="num" id="pNum">${st.vf_to}</div>
@@ -1380,12 +1381,14 @@ function payStep(item, ord, st, o){
     <label class="file" id="pFile"><input type="file" accept="image/*" hidden id="pImg"><span>📷 اختار صورة التحويل</span></label>
     <div class="err" id="pErr"></div>
     <button class="buy go" id="pGo" type="button">حوّلت — أكّد الطلب</button>
-    <div class="hint">${o.hint(st)}</div>`);
+    <div class="hint">${o.hint(st)}</div></div>`);
   const $ = id => document.getElementById(id);
-  if (window.acct) acct.offerWallet(ckBox.querySelector('.pay'), { service: o.svc, id: ord.id, token: ord.token, price: st.price, onPaid: () => {
+  const showXfer = () => { const x = document.getElementById('pXfer'); if (x) x.hidden = false; };
+  if (!window.acct) showXfer();
+  else acct.offerWallet(document.getElementById('pWal'), { service: o.svc, id: ord.id, token: ord.token, price: st.price, first: true, onOther: showXfer, onPaid: () => {
     track(`/checkout/${o.svc}/paid`); px('Purchase',{value:+st.price,content_category:o.svc}); if (ord.cart) clearCart();
     receipt(item, st, 'محفظة الموقع', o.wallet(st), true);
-  } });
+  } }).then(r => { if (!r || !r.enough) showXfer(); }, showXfer);
   const setMode = m => {
     mode = m;
     ckBox.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
