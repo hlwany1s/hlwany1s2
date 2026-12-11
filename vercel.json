@@ -119,6 +119,16 @@
   ],
   "redirects": [
     {
+      "source": "/whatsapp-crm",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/whatsapp-crm/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/admin-panel",
       "destination": "https://admin.7lwanystore.com/",
       "permanent": false
