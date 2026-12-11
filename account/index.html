@@ -427,13 +427,13 @@ a.o:hover,button.o:hover{background:var(--navy3)}
     wrong: 'الكود غلط. راجعه واكتبه تاني.', expired: 'الكود مدته خلصت. اطلب كود جديد.', too_many_tries: 'حاولت كتير. اطلب كود جديد.' };
   const tgErr = d => (d && TG_ERR[d.error]) || 'الدخول بالرقم مش متاح دلوقتي. ادخل بالإيميل.';
   // email sign-in goes through our own function: each code allows 3 tries, then a new one is needed
-  const mailCall = body => fetch(SB_URL + '/functions/v1/acct-login', { method: 'POST',
+  const loginCall = body => fetch(SB_URL + '/functions/v1/acct-login', { method: 'POST',
     headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
-  const MAIL_ERR = { ...TG_ERR, email_bad: 'اكتب إيميل صحيح، زي name@example.com',
+  const LOGIN_ERR = { ...TG_ERR, email_bad: 'اكتب إيميل صحيح، زي name@example.com',
     email_domain: 'الإيميل ده مش مقبول. استخدم Gmail أو Outlook أو Yahoo أو iCloud، أو ادخل بجوجل أو برقم موبايلك.',
     locked: 'الحساب موقوف. كلّم الدعم.', too_many_tries: 'جرّبت الكود 3 مرات غلط، فاتلغى. اطلب كود جديد.' };
-  const mailErr = d => d && d.error === 'wrong' && d.left ? 'الكود غلط. فاضل ' + (d.left === 1 ? 'محاولة واحدة' : 'محاولتين') + '.'
-    : (d && MAIL_ERR[d.error]) || 'الدخول بالإيميل مش متاح دلوقتي. جرّب كمان شوية.';
+  const loginErr = d => d && d.error === 'wrong' && d.left ? 'الكود غلط. فاضل ' + (d.left === 1 ? 'محاولة واحدة' : 'محاولتين') + '.'
+    : (d && LOGIN_ERR[d.error]) || 'الدخول بالإيميل مش متاح دلوقتي. جرّب كمان شوية.';
 
   const startCooldown = () => {
     resendAt = Date.now() + 60000;
@@ -456,8 +456,8 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (!d || !d.ok || (d.step === 'telegram' && !/^https:\/\/t\.me\//.test(d.url || ''))) throw tgErr(d);
       return d;
     }
-    const d = await mailCall({ action: 'mail_start', email: p.to });
-    if (!d || !d.ok) throw mailErr(d);
+    const d = await loginCall({ action: 'mail_start', email: p.to });
+    if (!d || !d.ok) throw loginErr(d);
     return { step: 'email' };
   };
 
@@ -519,8 +519,8 @@ a.o:hover,button.o:hover{background:var(--navy3)}
       if (!d || !d.ok) bad = tgErr(d);
       else { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'email' }); if (error) bad = explain(error); }
     } else {
-      const d = await mailCall({ action: 'mail_verify', email: pending.to, code: token });
-      if (!d || !d.ok) bad = mailErr(d);
+      const d = await loginCall({ action: 'mail_verify', email: pending.to, code: token });
+      if (!d || !d.ok) bad = loginErr(d);
       else { const { error } = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: 'magiclink' }); if (error) bad = explain(error); }
     }
     busy($('btnVerify'), false);
