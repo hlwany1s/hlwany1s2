@@ -178,7 +178,9 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           // Mobile: fixed drawer that slides in from the left.
           "fixed inset-y-0 start-0 z-40 flex h-full w-64 flex-col border-e border-border bg-card",
           "transition-transform duration-200 ease-out will-change-transform",
-          open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
+          // Closed drawer is pushed off-screen toward its own edge (left in LTR,
+          // right in RTL). Scoped to < lg so it never fights the desktop layout.
+          open ? "translate-x-0" : "max-lg:-translate-x-full max-lg:rtl:translate-x-full",
           // Desktop: static, always visible — reset all the mobile framing.
           "lg:static lg:z-0 lg:w-60 lg:translate-x-0 lg:transition-none",
         )}
