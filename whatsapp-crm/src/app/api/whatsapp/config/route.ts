@@ -457,7 +457,15 @@ export async function POST(request: Request) {
         })
         subscribedAppsAt = new Date().toISOString()
       } catch (err) {
-        return metaFailure(err, 'subscribe_waba', metaCtx)
+        // Meta can refuse a *re*-subscribe (#200) for a system-user token
+        // that is otherwise fully able to use the WABA, while the app is in
+        // fact already subscribed. What matters is the end state, so accept
+        // the save when this token's own app is already on the WABA.
+        if (await tokenAppAlreadySubscribed(waba_id, access_token)) {
+          subscribedAppsAt = new Date().toISOString()
+        } else {
+          return metaFailure(err, 'subscribe_waba', metaCtx)
+        }
       }
     }
 
@@ -578,5 +586,23 @@ export async function DELETE() {
     }
     console.error('Error in WhatsApp config DELETE:', error)
     return NextResponse.json({ error: t('common.internalServerError') }, { status: 500 })
+  }
+}
+
+
+/** True when the app that issued `accessToken` is already subscribed to `wabaId`. */
+async function tokenAppAlreadySubscribed(wabaId: string, accessToken: string): Promise<boolean> {
+  try {
+    const appRes = await fetch('https://graph.facebook.com/v21.0/app?fields=id', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!appRes.ok) return false
+    const app = (await appRes.json()) as { id?: unknown }
+    if (typeof app.id !== 'string' || !app.id) return false
+    const subs = await getSubscribedApps({ wabaId, accessToken })
+    return appSubscriptionState(subs, app.id).appIdMatch === true
+  } catch {
+    return false
   }
 }
