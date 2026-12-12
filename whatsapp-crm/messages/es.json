@@ -325,6 +325,19 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "usage": {
+        "title": "WhatsApp cost this month",
+        "description": "Replies Meta delivered this month — first 1,000 per number are free.",
+        "loadFailed": "Couldn't load this month's usage.",
+        "serviceSent": "Replies delivered",
+        "ofFree": "{used} / {free}",
+        "freeRemaining": "{count, plural, =0 {Free tier used up} one {# free reply left} other {# free replies left}}",
+        "costUsd": "Estimated cost (USD)",
+        "costEgp": "In EGP (1$ = {rate})",
+        "billable": "{count, plural, =0 {No billable replies yet} one {# billable reply} other {# billable replies}}",
+        "templates": "{count, plural, =0 {no templates} one {# template (billed separately)} other {# templates (billed separately)}}",
+        "note": "Estimate at $0.0036 per reply after the free 1,000, plus 14% VAT. Messages in the first 72h after a click-to-WhatsApp ad are free and aren't excluded here."
       }
     }
   },
