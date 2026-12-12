@@ -44,8 +44,13 @@ const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  icons: {
-    icon: [{ url: "/icon" }],
+  // icon.png / apple-icon.png / manifest.ts in this folder are picked up
+  // by Next's file conventions. appleWebApp makes "Add to Home Screen" on
+  // iPhone/iPad open as a full-screen app with the store's name.
+  appleWebApp: {
+    capable: true,
+    title: "واتساب 7lwany",
+    statusBarStyle: "black-translucent",
   },
   formatDetection: {
     email: false,
@@ -55,8 +60,13 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: "#051613",
   colorScheme: "dark light",
+  // Draw under the iPhone notch / home indicator; the dashboard shell
+  // pads itself with env(safe-area-inset-*) so nothing ends up hidden.
+  viewportFit: "cover",
+  width: "device-width",
+  initialScale: 1,
 };
 
 // Inline boot script — runs before React hydrates so the user's

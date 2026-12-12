@@ -229,6 +229,69 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+html[data-theme="lwany"] {
+  /* 7lwany Store brand teal, sampled from the store logo ring. */
+  --primary: #12c99b;
+  --primary-foreground: #03211a;
+  --primary-hover: #2fe0b3;
+  --primary-soft: rgb(18 201 155 / 0.12);
+  --primary-soft-2: rgb(18 201 155 / 0.22);
+  --ring: #12c99b;
+  --chart-1: #12c99b;
+  --chart-2: #4fd8f0;
+  --sidebar-primary: #12c99b;
+  --sidebar-primary-foreground: #03211a;
+  --sidebar-ring: #12c99b;
+}
+
+/* Dark surfaces for the brand theme get the logo's deep green-black
+   instead of the neutral slate, so the board matches the store. */
+html[data-theme="lwany"][data-mode="dark"] {
+  --background: #071a16;
+  --card: #0c2420;
+  --card-2: #0f2a25;
+  --popover: #0c2420;
+  --secondary: #123029;
+  --muted: #123029;
+  --muted-foreground: #8fb3aa;
+  --accent: #123029;
+  --border: #1b3d35;
+  --input: #1b3d35;
+  --sidebar: #051613;
+  --sidebar-accent: #123029;
+  --sidebar-border: #1b3d35;
+}
+
+/* Installed to the iPhone/iPad home screen the page draws edge to edge
+   (viewport-fit=cover); keep the app inside the safe area. */
+.safe-area-shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.safe-area-drawer {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 1024px) {
+  /* lg+: the sidebar sits inside the already-padded shell. */
+  .safe-area-drawer {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* iOS Safari zooms the page when a focused field's text is under 16px
+   (the composer, search boxes). Only on iOS/iPadOS touch devices. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

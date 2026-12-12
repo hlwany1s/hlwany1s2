@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "lwany",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "lwany";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -67,6 +68,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "lwany",
+    name: "7lwany",
+    tagline: "ألوان لوجو المحل — الافتراضي.",
+    swatch: "#12c99b",
+  },
   {
     id: "violet",
     name: "Violet",
