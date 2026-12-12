@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { useVisualViewportHeight } from "@/hooks/use-visual-viewport-height";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
@@ -22,6 +23,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   // Sidebar drawer state — only used on mobile. On lg+ the sidebar is
   // always visible and this stays at `false` (ignored by the component).
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useVisualViewportHeight();
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
   useEffect(() => {
@@ -44,12 +46,13 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    // h-dvh (not h-screen/100vh): on iPhone Safari 100vh is taller than
-    // the visible area, which pushed the composer under the toolbar and
-    // let the whole page scroll the header away. Safe-area padding keeps
+    // Height follows the visible viewport (--app-height, set by
+    // useVisualViewportHeight; falls back to 100dvh): 100vh is taller than
+    // the visible area on iPhone, and neither shrinks for the keyboard,
+    // which scrolled the chat header away and left a gap above the keys. Safe-area padding keeps
     // content clear of the notch, home indicator and landscape cutouts
     // when installed to the home screen (viewport-fit=cover).
-    <div className="safe-area-shell flex h-dvh overflow-hidden bg-background">
+    <div className="safe-area-shell flex h-[var(--app-height,100dvh)] overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless — renders nothing. */}
       <PresenceHeartbeat />

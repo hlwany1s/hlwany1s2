@@ -573,6 +573,31 @@ export function MessageThread({
     el.scrollTop = el.scrollHeight;
   }, [messages]);
 
+  // Keep the latest message in view when the thread area changes size —
+  // e.g. the phone keyboard opening shrinks it. Only if the reader was
+  // already at (or near) the bottom, so reading history isn't disturbed.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let lastHeight = el.clientHeight;
+    let wasAtBottom = true;
+    const onScroll = () => {
+      wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    };
+    const ro = new ResizeObserver(() => {
+      const shrank = el.clientHeight < lastHeight;
+      lastHeight = el.clientHeight;
+      if (shrank && wasAtBottom) el.scrollTop = el.scrollHeight;
+    });
+    el.addEventListener("scroll", onScroll, { passive: true });
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+    };
+    // contact gates whether the thread (and scrollRef) is rendered at all.
+  }, [conversationId, contact]);
+
   const handleSend = useCallback(
     async (text: string, replyToId?: string) => {
       if (!conversation) return;

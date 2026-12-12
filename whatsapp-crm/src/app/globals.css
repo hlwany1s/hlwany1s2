@@ -274,6 +274,11 @@ html[data-theme="lwany"][data-mode="dark"] {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* The keyboard covers the home indicator, so its padding would only
+   leave a gap between the composer and the keys. */
+html[data-keyboard-open] .safe-area-shell {
+  padding-bottom: 0;
+}
 @media (min-width: 1024px) {
   /* lg+: the sidebar sits inside the already-padded shell. */
   .safe-area-drawer {
